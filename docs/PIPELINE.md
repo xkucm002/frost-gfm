@@ -49,7 +49,8 @@ precede 12 and 13 (reproduction gates read `R2_stratified_auc.csv`); 13 must pre
 New step 14 `src/14_descriptives.py` (reads 04 `parcel_scores.csv`, `frost_dose_parcels.csv`;
 writes `results/14_descriptives/`). 00c writes `results/00c/aef_versions.csv`. 12 has
 `--exclude-east-of-18` (sensitivity, `results/12_aggregation_test/sens_excl_east18/`).
-13/t05 write `MAIN_decision_rule.csv` (was `MAIN_verdict.csv`) and `MAIN_s2_paired.csv`; t05
+13/t05 write `MAIN_decision_rule.csv` (was `MAIN_verdict.csv`), `MAIN_s2_paired.csv` and (v2-F10)
+`MAIN_label_noise_bound.csv`; 04/t02 write the F10 score columns (`fd_*`, `plc_*`, `x21_*`); t05
 reads `results/10_s2/s2_parcel_scores.csv` and `S2_auc.csv`.
 Steps 03 and 08 do not exist; no trace of them was found anywhere (see 01_inventory.md, B.5).
 

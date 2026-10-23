@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / "src"))  # for common/, tessera/ (v2-F3)
 from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 from common import population  # noqa: E402
 from common.embed_eval import l2_normalise  # noqa: E402  (v2-F8)
+from common.embed_eval import f10_scores  # noqa: E402  (v2-F10)
 from tessera.config_tessera import RAW_DIR as TESSERA_DIR, EMB_COLS as TESSERA_EMB_COLS  # noqa: E402
 CONFIG = dict(
     csv_dir=RAW_DIR / "gee_exports",
@@ -435,6 +436,12 @@ def main():
         sc[f"m_d_{y}"] = m_d[y]                             # v2-F1
     for k, v in SCORES.items():
         sc[k] = v
+    # v2-F10: first differences, placebo-2023 and excl-2021 matched scores (cosine);
+    # evaluated in 13_controls_ci.py, not here
+    for k, v in f10_scores(E, cosine_distance).items():
+        sc[k] = v
+    log("v2-F10: added fd_Y, plc_* (event 2023, B_p = 2019-2022) and x21_* "
+        "(B' = 2019, 2020, 2022, 2023) cosine score columns")
     sc.to_csv(OUT / "parcel_scores.csv", index=False)
     log(f"Saved parcel_scores.csv ({len(sc):,} rows)")
 

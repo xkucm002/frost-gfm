@@ -109,6 +109,7 @@ from tessera.config_tessera import (  # noqa: E402
 )
 from common.embed_eval import (  # noqa: E402
     cosine_distance,
+    f10_scores,
     l2_normalise,
     make_weights,
     weighted_auc,
@@ -612,6 +613,9 @@ def compute_tessera_scores(E, meta, base, ev):
         fail("Non-finite d_mahal.")
     by_metric["d_mahal"] = d_mahal
     by_metric["lw_shrinkage"] = float(lw.shrinkage_)
+    # v2-F10: fd_Y, placebo-2023 and excl-2021 matched scores, cosine on raw vectors
+    by_metric["f10_cosine"] = f10_scores(E, cosine_distance)
+    log("  v2-F10: fd_Y, plc_* (event 2023) and x21_* (no 2021) cosine scores computed")
     return by_metric
 
 
@@ -633,6 +637,8 @@ def save_tessera_parcel_scores(ids, meta, scores, base, ev):
         sc[f"z_m_{metric}"] = s["z_m"]
         sc[f"d_excess_m_{metric}"] = s["d_excess_m"]
     sc["d_mahal"] = scores["d_mahal"]
+    for k, v in scores["f10_cosine"].items():                # v2-F10
+        sc[f"{k}_cosine"] = v
     sc.to_csv(OUT / "tessera_parcel_scores.csv", index=False)
     log(f"\n  Saved tessera_parcel_scores.csv ({len(sc):,} rows, "
         f"{sc.shape[1]} columns)")

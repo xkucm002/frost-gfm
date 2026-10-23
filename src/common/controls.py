@@ -37,7 +37,8 @@ import geopandas as gpd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ on sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for config.py
-from common import agg_eval  # noqa: E402
+from common import agg_eval, population  # noqa: E402
+from common import embed_eval  # noqa: E402  (v2-F10 constants)
 from config import LPIS_SHP  # noqa: E402
 
 __all__ = [
@@ -47,6 +48,7 @@ __all__ = [
     "auc_row", "stability_split_one_set", "build_pmean_v0_wide",
     "a1_overall_and_by_class", "a1_event_time_profile",
     "a1_score_fn_parcel_mean", "a1_score_fn_pixel", "a1_cluster_auc",
+    "F10_NOISE_RATES", "f10_evaluate",
 ]
 
 # Identical to src/01_lpis_national_to_ee.py's STABLE_CUTOFF.
@@ -743,3 +745,105 @@ def a1_event_time_profile(
         log(f"  [{model_name}] k={k}: level={sel['level_name']}  n_pos={n_pos} n_neg={n_neg}  "
             f"AUC={res['auc']:.4f}  CI_two_stage=[{res['ci_low_two_stage']:.4f},{res['ci_high_two_stage']:.4f}]")
     return rows
+
+
+# =============================================================================
+# v2-F10: gap-matched (fd), placebo-2023, excl-2021 and label-noise rows.
+# Shared by 13_controls_ci.py (AEF) and t05_controls_ci.py (TESSERA cosine).
+# Population = the caller's common orchards; every two-stage call is built on
+# the same label/district arrays with the same seed, so its draws equal E1/E2's.
+# =============================================================================
+F10_NOISE_RATES = [0.0, 0.1, 0.2, 0.3]
+F10_NOISE_NOTE = ("U / (1 - a - b); a = P(claimed | undamaged), b = P(unclaimed | damaged); "
+                  "assumes non-differential label misclassification")
+
+
+def f10_evaluate(model: str, df: pd.DataFrame, col: Callable[[str], str], label: np.ndarray,
+                 district: np.ndarray, common_codes: np.ndarray, e2: dict, e1_draws,
+                 metric: str = "cosine", min_per_class: int = 20, n_boot: int = 2000,
+                 seed: int = 42, log=print) -> tuple[list[dict], list[dict], list[dict]]:
+    """v2-F10 a)-d) on one orchard population.
+
+    `col` maps an F10 score name (embed_eval.f10_scores keys) to the column of
+    `df`; `e2` is the E2 result of ``agg_eval.contrast_matched(...,
+    return_reps=True)`` on the same population (elig_codes already removed);
+    `e1_draws` the TwoStageDraws of E1. Returns (auc_rows, contrast_rows,
+    noise_rows)."""
+    ev = embed_eval.F10_EXCL_EVENT
+    fd_years, pb, xb = embed_eval.F10_FD_YEARS, embed_eval.F10_PLACEBO_BASE, embed_eval.F10_EXCL_BASE
+    pev = embed_eval.F10_PLACEBO_EVENT
+    label = np.asarray(label, dtype=np.float64)
+    n, n_damaged = len(label), int(label.sum())
+    population.assert_same_districts(population.eligible_districts(label, district, min_per_class),
+                                     common_codes, f"{model} F10 population")
+    arr = lambda k: df[col(k)].to_numpy()  # noqa: E731
+    for k in [f"fd_{y}" for y in fd_years] + [f"{p}_{t}_{y}" for p, b in (("plc", pb), ("x21", xb))
+                                              for t in ("p", "m") for y in b]:
+        if not np.isfinite(arr(k)).all():
+            raise AssertionError(f"{model} F10: non-finite {col(k)} among common orchards.")
+
+    auc_rows = []
+
+    def _auc(k: str, year: int, kind: str) -> None:
+        res = agg_eval.stratified_auc_two_stage(arr(k), label, district, min_per_class, n_boot, seed,
+                                                draws=e1_draws)
+        auc_rows.append(auc_row(model, col(k), metric, year, kind, n, n_damaged, res))
+        log(f"  [{model}] {col(k)} ({kind}, {year}): auc={res['auc']:.4f}  "
+            f"CI_two_stage=[{res['ci_low_two_stage']:.4f},{res['ci_high_two_stage']:.4f}]")
+
+    for y in fd_years:
+        _auc(f"fd_{y}", y, "fd_event (F10a)" if y == ev else "fd_pseudo (F10a)")
+    _auc("plc_d_event_m", pev, "placebo_event (F10b)")
+    for y in pb:
+        _auc(f"plc_p_{y}", y, "placebo_pseudo (F10b)")
+        _auc(f"plc_m_{y}", y, "placebo_matched_event (F10b)")
+    _auc("x21_d_event_m", ev, "excl_2021_event (F10c)")
+    for y in xb:
+        _auc(f"x21_p_{y}", y, "excl_2021_pseudo (F10c)")
+        _auc(f"x21_m_{y}", y, "excl_2021_matched_event (F10c)")
+
+    contrast_rows = []
+    # a) Contrast_fd = sum_k w_k [AUC_k(fd_2024) - mean_{Y<2024} AUC_k(fd_Y)] / sum_k w_k
+    fd = agg_eval.contrast_vs_pseudo({y: arr(f"fd_{y}") for y in fd_years}, label, district,
+                                     fd_years[:-1], ev, min_per_class, n_boot, seed)
+    assert fd["n"] == n and fd["n_eligible_districts"] == len(common_codes), (model, "fd", fd["n"])
+    contrast_rows.append(dict(model=model, score=col(f"fd_{ev}"), metric=metric,
+                              contrast_type="fd (F10a)", **fd))
+    # b) placebo end year 2023 and D_placebo = E2 - Contrast_m_placebo (paired replicates)
+    plc = agg_eval.contrast_matched({y: arr(f"plc_m_{y}") for y in pb}, {y: arr(f"plc_p_{y}") for y in pb},
+                                    label, district, pb, min_per_class, n_boot, seed, return_reps=True)
+    population.assert_same_districts(plc.pop("elig_codes"), common_codes, f"{model} placebo_2023")
+    plc_rf, plc_rt = plc.pop("reps_fixed"), plc.pop("reps_two_stage")
+    contrast_rows.append(dict(model=model, score=col("plc_d_event_m"), metric=metric,
+                              contrast_type="placebo_2023 (F10b)", **plc))
+    assert e2["n"] == n == plc["n"], (model, "D_placebo population", e2["n"], plc["n"], n)
+    lo_f, hi_f = agg_eval.ci95(e2["reps_fixed"] - plc_rf)
+    lo_t, hi_t = agg_eval.ci95(e2["reps_two_stage"] - plc_rt)
+    contrast_rows.append(dict(model=model, score=f"{col('d_event_m')} - {col('plc_d_event_m')}",
+                              metric=metric, contrast_type="D_placebo (F10b)",
+                              contrast=e2["contrast"] - plc["contrast"],
+                              contrast_e2=e2["contrast"], contrast_placebo=plc["contrast"],
+                              ci_low_fixed=lo_f, ci_high_fixed=hi_f,
+                              ci_low_two_stage=lo_t, ci_high_two_stage=hi_t,
+                              n=n, n_damaged=n_damaged, n_eligible_districts=plc["n_eligible_districts"]))
+    # c) baseline without 2021
+    x21 = agg_eval.contrast_matched({y: arr(f"x21_m_{y}") for y in xb}, {y: arr(f"x21_p_{y}") for y in xb},
+                                    label, district, xb, min_per_class, n_boot, seed)
+    population.assert_same_districts(x21.pop("elig_codes"), common_codes, f"{model} excl_2021")
+    contrast_rows.append(dict(model=model, score=col("x21_d_event_m"), metric=metric,
+                              contrast_type="excl_2021 (F10c)", **x21))
+    for r in contrast_rows:
+        log(f"  [{model}] {r['contrast_type']}: {r['contrast']:.4f}  "
+            f"CI_two_stage=[{r['ci_low_two_stage']:.4f},{r['ci_high_two_stage']:.4f}]")
+
+    # d) label-noise translation of the upper CI bound
+    noise_rows = []
+    for quantity, ctype, res in (("E2 Contrast_m", "matched (v2-F1, E2)", e2),
+                                 ("Contrast_fd", "fd (F10a)", fd)):
+        U = float(res["ci_high_two_stage"])
+        for a in F10_NOISE_RATES:
+            for b in F10_NOISE_RATES:
+                noise_rows.append(dict(model=model, metric=metric, quantity=quantity, contrast_type=ctype,
+                                       estimate=res["contrast"], U_ci_high_two_stage=U, a=a, b=b,
+                                       U_adjusted=U / (1.0 - a - b), assumption=F10_NOISE_NOTE))
+    return auc_rows, contrast_rows, noise_rows

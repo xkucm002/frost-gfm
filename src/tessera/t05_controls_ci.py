@@ -352,8 +352,9 @@ def part1_tessera(meta_orch: pd.DataFrame):
         cm = agg_eval.contrast_matched(
             {y: meta_orch[m_fmt.format(y=y)].to_numpy() for y in BASELINE_YEARS},
             {y: meta_orch[loo_fmt.format(y=y)].to_numpy() for y in BASELINE_YEARS},
-            label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED)
+            label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED, return_reps=True)
         population.assert_same_districts(cm.pop("elig_codes"), common_codes, f"TESSERA contrast_m {metric}")
+        e2_reps = {k: cm.pop(k) for k in ("reps_fixed", "reps_two_stage")}
         contrast_rows.append(dict(model="TESSERA", score="d_event_m", metric=metric,
                                   contrast_type="matched (v2-F1, E2)", **cm))
         log(f"  d_event_m_{metric} Contrast_m: {cm['contrast']:.4f}  "
@@ -373,7 +374,15 @@ def part1_tessera(meta_orch: pd.DataFrame):
             "TESSERA", "d_event_m", metric, f"z_m_{metric}", "existing",
             res_2024[f"d_event_m_{metric}"], cm, res_2024[f"z_m_{metric}"]))
 
-    return auc_rows, contrast_rows, verdict_rows, res_2024
+        if metric == "cosine":
+            # v2-F10 (amendment A): fd, placebo 2023, D_placebo, excl 2021, label-noise bound
+            header("PART 1 (B15) - TESSERA: v2-F10 gap-matched, placebo and baseline-sensitivity contrasts")
+            f10_auc, f10_con, noise_rows = controls.f10_evaluate(
+                "TESSERA", meta_orch, lambda k: f"{k}_cosine", label, district, common_codes,
+                {**cm, **e2_reps}, res_2024["d_event_m_cosine"]["draws"], "cosine",
+                MIN_PER_CLASS, N_BOOT, SEED, log=log)
+
+    return auc_rows + f10_auc, contrast_rows + f10_con, verdict_rows, res_2024, noise_rows
 
 
 def decision_rule_row(model: str, score: str, metric: str, z_score: str, z_source: str,
@@ -654,8 +663,10 @@ def main() -> None:
     step1_unit_checks()
 
     meta, meta_orch = load_tessera()
-    auc_rows, contrast_rows, verdict_rows, part1_res_2024 = part1_tessera(meta_orch)
+    auc_rows, contrast_rows, verdict_rows, part1_res_2024, noise_rows = part1_tessera(meta_orch)
     write_main_tables(auc_rows, contrast_rows, verdict_rows)
+    pd.DataFrame(noise_rows).to_csv(OUT / "MAIN_label_noise_bound.csv", index=False)   # v2-F10d
+    log(f"  Saved MAIN_label_noise_bound.csv ({len(noise_rows)} rows)")
     part1_s2_paired(meta)
 
     a2_rows, ref_primary, ref_z = part2_a2_tessera(meta, dates_full)

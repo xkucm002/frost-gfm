@@ -23,6 +23,7 @@ and the synthetic checks, not computed on 2024 data; it is a prediction to test 
 | F8 L2 normalisation | d96e6ff | test_v2_F8.py | PASS: cosine max \|Δ\| = 0.000e+00 |
 | F9 hygiene | 4cf973a | test_v2_F9.py | PASS |
 | F5 AEF grid sensitivity | ab5f02c | ee_f5_grid_sensitivity.py, test_v2_F5.py | PASS: ρ ≥ 0.99, no re-export |
+| F10 gap-matched, placebo, excl-2021, label noise (D15) | see STATUS.md | test_v2_F10.py | PASS: see F10 |
 
 ## Housekeeping (6445b18)
 
@@ -247,6 +248,46 @@ d_event_m and for p_Y (pooled and every year): **no re-export; the EPSG:4326 gri
 is documented as a limitation.** 12 has `--exclude-east-of-18` (12:595-631): drops parcels with centroid
 lon > 18° E, writes `results/12_aggregation_test/sens_excl_east18/`, skips the reproduction gate;
 default runs unchanged. It is listed in run_plan_R2.md.
+
+## F10 — gap-matched, placebo and baseline-sensitivity contrasts (D15, 2c)
+
+Prompt `docs/prompts/04_amendment_R2_3b.md` (F10, rationale 1–3). Parcel level, cosine, AEF and TESSERA,
+common orchards, eligible districts asserted against `common_eligible_districts.csv`.
+- Scores: `embed_eval.f10_scores` (src/common/embed_eval.py:189) with constants :166-170 and
+  `embed_eval.matched_scores` (:173). Columns `fd_{2020..2024}`, `plc_p_{2019..2022}`, `plc_m_{…}`,
+  `plc_d_event_m`, `x21_p_{2019,2020,2022,2023}`, `x21_m_{…}`, `x21_d_event_m`: 04 `parcel_scores.csv`
+  (src/04_validate_szif.py:439-444); t02 `tessera_parcel_scores.csv` with suffix `_cosine`
+  (src/tessera/t02_validate.py:616-618, :640-641; raw vectors, as the other cosine scores).
+- Evaluation: `controls.f10_evaluate` (src/common/controls.py:751-), called by 13 `part1_aef`
+  (src/13_controls_ci.py:367-374) and t05 `part1_tessera` for cosine only (src/tessera/t05_controls_ci.py:377-385).
+  AUC rows (two-stage, E1's draws reused) go to `MAIN_auc_two_stage.csv` with `kind` = `fd_event (F10a)`,
+  `fd_pseudo (F10a)`, `placebo_event|placebo_pseudo|placebo_matched_event (F10b)`,
+  `excl_2021_event|excl_2021_pseudo|excl_2021_matched_event (F10c)`. Contrast rows go to `MAIN_contrast.csv`
+  with `contrast_type` `fd (F10a)` (`agg_eval.contrast_vs_pseudo`, fd_2024 vs fd_2020..2023),
+  `placebo_2023 (F10b)` and `excl_2021 (F10c)` (`agg_eval.contrast_matched`), `D_placebo (F10b)` = E2 −
+  Contrast_m_placebo with the CI from the difference of the paired two-stage replicates
+  (`contrast_matched(..., return_reps=True)`, src/common/agg_eval.py; same label/district arrays and seed,
+  so the same draws; asserted equal n). (d) `MAIN_label_noise_bound.csv` (13, t05): U = upper two-stage
+  bound of E2 and of Contrast_fd, U / (1 − a − b) for a, b ∈ {0, 0.1, 0.2, 0.3}, column `assumption`
+  (non-differential misclassification).
+Check (`PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B tools/verify/test_v2_F10.py`,
+200 simulations per scenario; 12 districts × 25 claimed × 25 unclaimed, dim 16). Part A: 23 columns equal an
+explicit loop reference, max |Δ| = 7.772e-16; call sites present. Part B: D_placebo = E2 − placebo exactly,
+CI from paired replicates reproduced, Contrast_fd = hand value (0.000100), 32 label-noise rows, 23 AUC rows.
+Part C, mean (SE):
+
+| Scenario | Contrast_m | Contrast_fd | Contrast_m_placebo | D_placebo | Criteria |
+|---|---|---|---|---|---|
+| S1 label-linked variance | +0.00048 (0.00098) | +0.00002 (0.00108) | +0.00018 (0.00105) | +0.00031 (0.00147) | all \|mean\| < 3 SE: PASS |
+| S2 label-linked linear trend | +0.01717 (0.00129) | −0.00216 (0.00137) | +0.01144 (0.00143) | +0.00573 (0.00198) | fd −1.58 SE, D_placebo +2.89 SE: PASS |
+| S3 2024 event, claimed only | +0.01745 (0.00125) | +0.00931 (0.00130) | −0.00278 (0.00131) | +0.02023 (0.00178) | +14.01 / +7.14 / +11.36 SE, placebo −2.12 SE: PASS |
+
+Note on S2: D_placebo passes the criterion only narrowly (+2.89 SE; +0.00573 is 33 % of the Contrast_m
+bias +0.01717). Reasoned cause: the placebo design does not match the main design's gaps (mean |gap| of
+m_Y / p_Y 3.0 / 1.5 years in the main design, 2.5 / 1.33 in the placebo design), so under a linear trend
+D_placebo removes most but not all of the trend bias. Contrast_fd (gap 1 for every term) is unbiased in S2.
+Expected effect on R2: none on existing rows (new columns and rows only; existing calls unchanged apart
+from `return_reps=True`, which only adds replicate arrays that are removed before the row is written).
 
 ## Open items
 

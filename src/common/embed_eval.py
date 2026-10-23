@@ -160,3 +160,49 @@ def stratified_auc(score, label, district, min_per_class=20, n_boot=2000, seed=4
     boot = (Wd @ (auc_k * weights)) / (Wd @ weights)   # per-district AUCs fixed
     ci_low, ci_high = ci95(boot)
     return auc, ci_low, ci_high, n_eligible, share_covered
+
+
+# v2-F10: gap-matched, placebo and baseline-sensitivity scores (parcel level).
+F10_FD_YEARS = [2020, 2021, 2022, 2023, 2024]          # fd_Y = dist(e_Y, e_{Y-1})
+F10_PLACEBO_EVENT = 2023                                # placebo event year
+F10_PLACEBO_BASE = [2019, 2020, 2021, 2022]             # B_p
+F10_EXCL_EVENT = 2024
+F10_EXCL_BASE = [2019, 2020, 2022, 2023]                # B' = B without 2021
+
+
+def matched_scores(E, ref_years, event_year, dist_fn):
+    """v2-F1 matched scores for one reference set: for every Y in `ref_years`,
+    c_-Y = mean of e_b over ref_years minus {Y} (not renormalised),
+    p_Y = dist(e_Y, c_-Y), m_Y = dist(e_event, c_-Y); d_event_m = mean_Y m_Y.
+    Returns (p, m, d_event_m) with p, m dicts keyed by Y."""
+    Eb = np.stack([E[y] for y in ref_years])
+    s = Eb.sum(axis=0)
+    p, m = {}, {}
+    for i, y in enumerate(ref_years):
+        cen = (s - Eb[i]) / (len(ref_years) - 1)
+        p[y] = dist_fn(Eb[i], cen)
+        m[y] = dist_fn(E[event_year], cen)
+    d_event_m = np.column_stack([m[y] for y in ref_years]).mean(axis=1)
+    return p, m, d_event_m
+
+
+def f10_scores(E, dist_fn):
+    """v2-F10 score columns (names without metric suffix), from parcel vectors
+    E[year] (n, dim) aligned on the same parcels:
+      fd_{Y}            a) first differences dist(e_Y, e_{Y-1}), Y in F10_FD_YEARS;
+      plc_p_{Y}, plc_m_{Y}, plc_d_event_m
+                        b) placebo: event 2023, reference years F10_PLACEBO_BASE;
+      x21_p_{Y}, x21_m_{Y}, x21_d_event_m
+                        c) event 2024, reference years F10_EXCL_BASE (no 2021)."""
+    out = {}
+    for y in F10_FD_YEARS:
+        out[f"fd_{y}"] = dist_fn(E[y], E[y - 1])
+    for pref, base, ev in (("plc", F10_PLACEBO_BASE, F10_PLACEBO_EVENT),
+                           ("x21", F10_EXCL_BASE, F10_EXCL_EVENT)):
+        p, m, dm = matched_scores(E, base, ev, dist_fn)
+        for y in base:
+            out[f"{pref}_p_{y}"] = p[y]
+        for y in base:
+            out[f"{pref}_m_{y}"] = m[y]
+        out[f"{pref}_d_event_m"] = dm
+    return out

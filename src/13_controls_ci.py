@@ -344,8 +344,9 @@ def part1_aef(meta_orch: pd.DataFrame):
     cm = agg_eval.contrast_matched(
         {y: meta_orch[f"m_d_{y}"].to_numpy() for y in BASELINE_YEARS},
         {y: meta_orch[f"loo_d_{y}"].to_numpy() for y in BASELINE_YEARS},
-        label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED)
+        label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED, return_reps=True)
     population.assert_same_districts(cm.pop("elig_codes"), common_codes, "AEF contrast_m")
+    e2_reps = {k: cm.pop(k) for k in ("reps_fixed", "reps_two_stage")}
     contrast_rows.append(dict(model="AEF", score="d_event_m", metric="cosine",
                               contrast_type="matched (v2-F1, E2)", **cm))
     log(f"  Contrast_m (mean_Y AUC(m_Y) - AUC(p_Y)): {cm['contrast']:.4f}  "
@@ -362,7 +363,15 @@ def part1_aef(meta_orch: pd.DataFrame):
 
     verdict_rows.append(decision_rule_row("AEF", "d_event_m", "cosine", "z_m", "existing",
                                           res_2024["d_event_m"], cm, res_2024["z_m"]))
-    return auc_rows, contrast_rows, verdict_rows, res_2024
+
+    # v2-F10 (amendment A): fd, placebo 2023, D_placebo, excl 2021, label-noise bound
+    header("PART 1 (B15) - AEF: v2-F10 gap-matched, placebo and baseline-sensitivity contrasts")
+    f_auc, f_con, noise_rows = controls.f10_evaluate(
+        "AEF", meta_orch, lambda k: k, label, district, common_codes, {**cm, **e2_reps},
+        res_2024["d_event_m"]["draws"], "cosine", MIN_PER_CLASS, N_BOOT, SEED, log=log)
+    auc_rows += f_auc
+    contrast_rows += f_con
+    return auc_rows, contrast_rows, verdict_rows, res_2024, noise_rows
 
 
 def decision_rule_row(model: str, score: str, metric: str, z_score: str, z_source: str,
@@ -754,13 +763,15 @@ def main() -> None:
     step1_unit_checks()
 
     meta, meta_orch = load_aef()
-    auc_rows_aef, contrast_rows_aef, verdict_rows_aef, part1_res_2024 = part1_aef(meta_orch)
+    auc_rows_aef, contrast_rows_aef, verdict_rows_aef, part1_res_2024, noise_rows = part1_aef(meta_orch)
 
     s2, score_names, score_meta = load_s2()
     auc_rows_s2, contrast_rows_s2, verdict_rows_s2 = part1_s2(s2, score_names, score_meta, meta)
 
     write_main_tables(auc_rows_aef + auc_rows_s2, contrast_rows_aef + contrast_rows_s2,
                        verdict_rows_aef + verdict_rows_s2)
+    pd.DataFrame(noise_rows).to_csv(OUT / "MAIN_label_noise_bound.csv", index=False)   # v2-F10d
+    log(f"  Saved MAIN_label_noise_bound.csv ({len(noise_rows)} rows)")
 
     a2_rows, ref_primary, ref_z = part2_a2_aef(meta, dates_full)
     check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024)

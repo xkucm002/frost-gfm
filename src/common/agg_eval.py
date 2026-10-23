@@ -632,6 +632,7 @@ def contrast_matched(
     event_by_year: dict[int, np.ndarray], pseudo_by_year: dict[int, np.ndarray],
     label: np.ndarray, district: np.ndarray, baseline_years: list[int],
     min_per_class: int = 20, n_boot: int = 2000, seed: int = 42,
+    return_reps: bool = False,
 ) -> dict:
     """v2-F1 matched contrast.
 
@@ -652,7 +653,9 @@ def contrast_matched(
     dict with keys: contrast, auc_event_mean (mean_Y AUC(m_Y)),
     auc_pseudo_mean (mean_Y AUC(p_Y)), ci_low_fixed, ci_high_fixed,
     ci_low_two_stage, ci_high_two_stage, n, n_damaged, n_eligible_districts,
-    elig_codes.
+    elig_codes; with `return_reps` also reps_fixed / reps_two_stage, the
+    (n_boot,) replicate arrays of the contrast (v2-F10, paired differences
+    between contrasts on the same population).
     """
     label = np.asarray(label, dtype=np.float64)
     district = np.asarray(district)
@@ -681,13 +684,17 @@ def contrast_matched(
         d_fixed.append(f_m - f_p)
         d_ts.append(t_m - t_p)
     contrast = float(np.mean(a_ev) - np.mean(a_ps))
-    ci_low_fixed, ci_high_fixed = ci95(np.mean(d_fixed, axis=0))
-    ci_low_ts, ci_high_ts = ci95(np.mean(d_ts, axis=0))
-    return dict(contrast=contrast, auc_event_mean=float(np.mean(a_ev)),
-                auc_pseudo_mean=float(np.mean(a_ps)),
-                ci_low_fixed=ci_low_fixed, ci_high_fixed=ci_high_fixed,
-                ci_low_two_stage=ci_low_ts, ci_high_two_stage=ci_high_ts,
-                n=n, n_damaged=n_damaged, n_eligible_districts=K, elig_codes=draws.elig_codes)
+    reps_fixed, reps_ts = np.mean(d_fixed, axis=0), np.mean(d_ts, axis=0)
+    ci_low_fixed, ci_high_fixed = ci95(reps_fixed)
+    ci_low_ts, ci_high_ts = ci95(reps_ts)
+    out = dict(contrast=contrast, auc_event_mean=float(np.mean(a_ev)),
+               auc_pseudo_mean=float(np.mean(a_ps)),
+               ci_low_fixed=ci_low_fixed, ci_high_fixed=ci_high_fixed,
+               ci_low_two_stage=ci_low_ts, ci_high_two_stage=ci_high_ts,
+               n=n, n_damaged=n_damaged, n_eligible_districts=K, elig_codes=draws.elig_codes)
+    if return_reps:
+        out.update(reps_fixed=reps_fixed, reps_two_stage=reps_ts)
+    return out
 
 
 # =============================================================================
