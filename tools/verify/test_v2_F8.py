@@ -26,7 +26,7 @@ from sklearn.covariance import LedoitWolf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from common.embed_eval import cosine_distance, l2_normalise  # noqa: E402
+from common.embed_eval import cosine_distance, f10_scores, l2_normalise  # noqa: E402
 
 BASE_REV = "be9bdbe"
 BASE = [2019, 2020, 2021, 2022, 2023]
@@ -48,6 +48,7 @@ def load_funcs(src: str) -> dict:
         raise AssertionError(msg)
 
     ns = dict(np=np, cosine_distance=cosine_distance, l2_normalise=l2_normalise, LedoitWolf=LedoitWolf,
+              f10_scores=f10_scores,  # v2-F10: called by compute_tessera_scores since 9b5a2bf
               CONFIG={"orchard": "o"}, log=lambda *a: None, header=lambda *a: None, fail=fail)
     exec(compile(ast.Module(body=body, type_ignores=[]), "t02_validate.py", "exec"), ns)
     ns["DIST_FNS"] = {"cosine": cosine_distance, "euclidean": ns["euclidean_distance"]}
