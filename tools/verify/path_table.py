@@ -2,10 +2,13 @@
 
 For every script in ``src/`` the module-level statements that define paths are
 evaluated statically (imports of os/sys/pathlib/config/tessera, ``sys.path``
-manipulations and assignments; nothing else is executed, so no script side
-effect runs). This is done once on a pristine checkout of a git revision
-(the pre-refactor code) and once on the working tree, each in a fresh
-subprocess so that ``config`` / ``config_tessera`` are not shared. Values that
+manipulations and assignments). This is done once on a pristine checkout of a
+git revision (the pre-refactor code) and once on a copy of the working tree,
+each in a fresh subprocess so that ``config`` / ``config_tessera`` are not
+shared. Both trees are temporary copies and ``open`` is blocked during
+evaluation: several scripts open (and truncate) ``run_log.txt`` in a
+module-level assignment, and an earlier version of this tool truncated six
+original run logs that way (restored from _frozen, see 06_refactor_note.md). Values that
 are relative paths (cwd-relative scripts 00b and 02b) are resolved against the
 repo root, which is where those scripts must be run from.
 
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import builtins
 import json
 import os
 import subprocess
@@ -62,7 +66,12 @@ def evaluate_file(script: Path, tree_root: Path) -> dict[str, str]:
     """
     src = script.read_text(encoding="utf-8")
     mod = ast.parse(src)
-    ns: dict[str, object] = {"__file__": str(script), "__name__": "__pathtable__"}
+    def _blocked_open(*args: object, **kwargs: object) -> None:
+        raise PermissionError("open() is blocked in path_table evaluation")
+
+    safe_builtins = dict(vars(builtins), open=_blocked_open)
+    ns: dict[str, object] = {"__file__": str(script), "__name__": "__pathtable__",
+                             "__builtins__": safe_builtins}
     for node in mod.body:
         keep = False
         if isinstance(node, ast.Import):
@@ -136,8 +145,11 @@ def main() -> None:
                               cwd=repo, check=True, capture_output=True).stdout
         subprocess.run(["tar", "-x", "-C", str(old_root)], input=arch, check=True)
         old = run_tree(old_root, {})
-    new = run_tree(repo, {})
-    alt = run_tree(repo, {"FROST_OUT": a.frost_out}) if a.frost_out else {}
+        new_root = Path(td) / "new"
+        new_root.mkdir()
+        subprocess.run(["cp", "-r", str(repo / "src"), str(repo / "config.py"), str(new_root)], check=True)
+        new = run_tree(new_root, {})
+        alt = run_tree(new_root, {"FROST_OUT": a.frost_out}) if a.frost_out else {}
 
     hdr = "| script | constant | original | refactored, FROST_OUT unset | equal |"
     if a.frost_out:

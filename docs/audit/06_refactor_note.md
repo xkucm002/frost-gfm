@@ -271,3 +271,23 @@ After 2a.3:
 - (iv) `path_table.py --base-rev 8188673`: `Total constants: 147; equal: 143; different: 4`. The four
   differences are exactly the D2 rows: 00b/02a/02b `SHP_PATH` (/mnt/c → `<ROOT>/data/raw/...shp`,
   identical bytes) and 01 `SHP_PATH_SOURCE` (/mnt/c → env var, empty by default).
+
+## E. Incident during the acceptance checks (reported, repaired)
+
+The first version of `tools/verify/path_table.py` (commit 7b49735) executed module-level
+assignments of the working-tree scripts in place. In six scripts one of those assignments is
+`_LOG = open(OUT / "run_log.txt", "w")` (04:64, 05:101, 07:88, 10:120, t02:147; t00 likewise).
+At 2026-10-23 14:50:57-14:50:58 CEST it therefore **truncated six original run logs** in `results/`:
+`04_validate_szif`, `05_robustness`, `07_dose_response`, `10_s2`, `tessera/t00_pilot`,
+`tessera/t02_validate` (`run_log.txt`, all 0 bytes afterwards; found with
+`find results data/processed outputs -type f -newer docs/audit/02_methods_facts.md`, which listed
+these six files and no others).
+
+Repair: each file was copied back from `_frozen/2026-10-23/` with `cp --preserve=timestamps`. sha256
+equals `docs/audit/00_manifest_original.csv` for all six. Sizes and mtimes are back to the
+originals (e.g. 04 8660 bytes, 2026-09-30 13:54:30; t02 40656 bytes, 2026-10-05 22:44:24). A full
+re-hash of all 6464 manifest entries afterwards gave `ok=6464 bad=0 missing=0`.
+
+Fix: the tool now evaluates temporary copies of both trees and blocks `open()`. The rerun produced
+the same table with no file in the repo newer than a marker created just before it (`find ... -newer`:
+no output).
