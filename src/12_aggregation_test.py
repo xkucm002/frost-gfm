@@ -170,9 +170,12 @@ def log_df(df: pd.DataFrame) -> None:
 # Step 0 - decision rule (verbatim, BEFORE loading any results)
 # =============================================================================
 def step0_decision_rule() -> None:
-    header("STEP 0 - PRE-DECLARED DECISION RULE (verbatim; written before "
-           "loading any results)")
+    header(f"STEP 0 - {agg_eval.DECISION_RULE_LABEL}; verbatim text, logged "
+           "before loading any results")
     log(DECISION_RULE)
+    log("v2-F4 (D8): conditions (1)-(3) are reported under both readings (point "
+        "estimate and two-stage CI lower bound) in AGG_verdict.csv; no binary "
+        "verdict is a primary result.")
     header("Methodology notes / design choices not literal in the original "
            "spec text (logged for auditability)")
     log("  - 'parcel_mean' has no V0/V1 split (it is the single existing "
@@ -476,18 +479,18 @@ def step6_verdict(auc_table, contrast_table, raw_keys):
     rows = []
     for score in raw_keys:
         has_auc = score in raw2024.index
-        cond1 = bool(has_auc and raw2024.loc[score, "ci_low_two_stage"] > 0.5)
-        has_contrast = score in contrasts.index and pd.notna(contrasts.loc[score, "ci_low_two_stage"])
-        cond2 = bool(has_contrast and contrasts.loc[score, "ci_low_two_stage"] > 0)
+        has_contrast = score in contrasts.index
         zkey = f"{score}_z"
-        has_z = zkey in zrows.index and pd.notna(zrows.loc[zkey, "ci_low_two_stage"])
-        cond3 = bool(has_z and zrows.loc[zkey, "ci_low_two_stage"] > 0.5)
+        has_z = zkey in zrows.index
+        conds = agg_eval.decision_rule_conditions(   # v2-F4 (D8): both readings
+            raw2024.loc[score, "auc"] if has_auc else np.nan,
+            raw2024.loc[score, "ci_low_two_stage"] if has_auc else np.nan,
+            contrasts.loc[score, "contrast"] if has_contrast else np.nan,
+            contrasts.loc[score, "ci_low_two_stage"] if has_contrast else np.nan,
+            zrows.loc[zkey, "auc"] if has_z else np.nan,
+            zrows.loc[zkey, "ci_low_two_stage"] if has_z else np.nan)
         rows.append(dict(
-            score=score, is_primary=(score == PRIMARY_SCORE),
-            cond1_auc2024_ci_low_gt_0p5=cond1,
-            cond2_contrast_ci_low_gt_0=cond2,
-            cond3_z_auc2024_ci_low_gt_0p5=cond3,
-            all_conditions_hold=bool(cond1 and cond2 and cond3),
+            score=score, is_primary=(score == PRIMARY_SCORE), **conds,
             auc_2024=raw2024.loc[score, "auc"] if has_auc else np.nan,
             auc_2024_ci_low_two_stage=raw2024.loc[score, "ci_low_two_stage"] if has_auc else np.nan,
             auc_2024_ci_high_two_stage=raw2024.loc[score, "ci_high_two_stage"] if has_auc else np.nan,
@@ -502,15 +505,12 @@ def step6_verdict(auc_table, contrast_table, raw_keys):
     log_df(verdict)
 
     prim = verdict[verdict["is_primary"]]
-    if len(prim) and bool(prim.iloc[0]["all_conditions_hold"]):
-        log("\n  CONCLUSION (per the pre-declared decision rule): pixel-"
-            f"first aggregation ({PRIMARY_SCORE}) IS considered to reveal a "
-            "frost signal for AEF.")
+    if len(prim):
+        log(f"\n  Decision-rule conditions for the primary score {PRIMARY_SCORE} (AEF; "
+            f"secondary, both readings): all_point={bool(prim.iloc[0]['all_point'])}, "
+            f"all_ci_low={bool(prim.iloc[0]['all_ci_low'])}")
     else:
-        log("\n  CONCLUSION (per the pre-declared decision rule): pixel-"
-            f"first aggregation ({PRIMARY_SCORE}) is NOT considered to "
-            "reveal a frost signal for AEF (>=1 condition failed, or "
-            "the primary score could not be evaluated).")
+        log(f"\n  Primary score {PRIMARY_SCORE} could not be evaluated.")
     return verdict
 
 

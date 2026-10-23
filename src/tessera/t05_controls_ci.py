@@ -34,7 +34,9 @@ population (checked against data/processed/common_population.csv); the
 eligible districts must equal data/processed/common_eligible_districts.csv;
 the A1 pool is restricted to the common population.
 
-Part 2 (A2) and Part 3 (A1) use the same pre-declared rules as 13
+Part 2 (A2) and Part 3 (A1) use the same rules as 13 (v2-F4: decision rule
+labelled agg_eval.DECISION_RULE_LABEL, both readings; A1 fallback (Y, OKRES_KOD),
+then (Y))
 (decision rule copied verbatim from the 12/t04 logs; A1 rule copied
 verbatim from the spec). A1 figure: if 13's A1_event_time_profile.csv
 exists, AEF and TESSERA are drawn in one panel; otherwise TESSERA alone.
@@ -76,7 +78,7 @@ DPI = 300
 
 A1_MIN_PER_STRATUM = 10
 A1_MIN_ELIGIBLE_STRATA = 5
-A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "KULTURANAZ"), ("Y",)]
+A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "OKRES_KOD"), ("Y",)]   # v2-F4: as the written rule
 A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
 A1_K_RANGE = [-2, -1, 0, 1, 2]
 
@@ -119,7 +121,7 @@ A1_RULE_VERBATIM = (
     "in its change year Y (loo_d_Y for Y \u2264 2023, d_raw for 2024) and compared "
     "with negatives scored in the same year Y. Strata = (Y, OKRES_KOD, "
     "KULTURANAZ), min 10 positives and 10 negatives per stratum. If fewer "
-    "than 5 strata are eligible, fall back to (Y, KULTURANAZ), then to (Y); "
+    "than 5 strata are eligible, fall back to (Y, OKRES_KOD), then to (Y); "
     "the level used is logged. The pipeline is considered sensitive to "
     "known parcel-level change for a model if the stratified AUC two-stage "
     "CI lower bound is > 0.5 for the primary score (parcel-mean cosine "
@@ -179,26 +181,26 @@ auc_row = controls.auc_row
 
 
 # =============================================================================
-# STEP 0 - pre-declared rules (verbatim; logged BEFORE any result is computed)
+# STEP 0 - decision rule + A1 rule (verbatim; logged before any result is computed)
 # =============================================================================
-def step0_predeclared_rules() -> None:
-    header("STEP 0 - PRE-DECLARED RULES (verbatim; written before any result "
-           "in this script is computed)")
+def step0_decision_rules() -> None:
+    header(f"STEP 0 - {agg_eval.DECISION_RULE_LABEL}; verbatim text, logged before any "
+           "result in this script is computed")
     log("\n[B15 decision rule -- copied verbatim from src/12_aggregation_test.py "
         "/ src/tessera/t04_aggregation_test.py's DECISION_RULE, which is also "
         "the string written to those scripts' run logs]")
     log(DECISION_RULE_VERBATIM)
-    log("\nAdapted application in THIS script (not part of the original string, "
-        "logged separately for auditability): applied to every TESSERA score "
-        "that has pseudo-years, i.e. d_raw_cosine and d_raw_euclidean. "
-        "Condition (1) = that score's own 2024 stratified AUC two-stage CI "
-        "lower bound > 0.5. Condition (2) = the contrast (2024 - "
-        "mean(pseudo-years)) two-stage CI lower bound > 0. Condition (3) = "
-        "the EXISTING z-version (z_parcel_cosine / z_parcel_euclidean) 2024 "
-        "stratified AUC two-stage CI lower bound > 0.5. z_source='existing'.")
+    log("\nApplication in THIS script (v2-F1/F4; not part of the historical string): "
+        "conditions (i)-(iii) are reported under BOTH readings (D8) -- point estimate "
+        "and two-stage CI lower bound -- in MAIN_decision_rule.csv, a secondary table; "
+        "no binary verdict is a primary result. Scores: d_event_m_cosine and "
+        "d_event_m_euclidean; (i) = 2024 AUC of d_event_m, (ii) = Contrast_m (matched "
+        "reference years), (iii) = 2024 AUC of z_m. z_source='existing'.")
 
     header("STEP 0 (cont.) - A1 positive-control rule (verbatim)")
     log(A1_RULE_VERBATIM)
+    log("v2-F4: fallback (Y, OKRES_KOD), then (Y), as in 13's rule text (the v1 copy of "
+        "this text and the v1 code said (Y, KULTURANAZ)).")
 
 
 # =============================================================================
@@ -371,15 +373,15 @@ def part1_tessera(meta_orch: pd.DataFrame):
 
 def decision_rule_row(model: str, score: str, metric: str, z_score: str, z_source: str,
                       res_e: dict, res_c: dict, res_z: dict) -> dict:
-    """One decision-rule row (event AUC, matched contrast, z-version AUC); as in 13."""
-    cond1 = bool(res_e["ci_low_two_stage"] > 0.5)
-    cond2 = bool(res_c["ci_low_two_stage"] > 0)
-    cond3 = bool(res_z["ci_low_two_stage"] > 0.5)
-    log(f"  {model} {score}_{metric} decision-rule conditions: cond1={cond1} cond2={cond2} cond3={cond3}")
+    """One row of the decision-rule table (v2-F4, D8): conditions (i)-(iii) under
+    the point-estimate and the two-stage-lower-bound reading. Secondary table."""
+    conds = agg_eval.decision_rule_conditions(
+        res_e["auc"], res_e["ci_low_two_stage"], res_c["contrast"], res_c["ci_low_two_stage"],
+        res_z["auc"], res_z["ci_low_two_stage"])
+    log(f"  {model} {score} ({metric}) decision-rule conditions: point={conds['all_point']} "
+        f"ci_low={conds['all_ci_low']} {conds}")
     return dict(
-        model=model, score=score, metric=metric, z_score=z_score, z_source=z_source,
-        cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
-        cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
+        model=model, score=score, metric=metric, z_score=z_score, z_source=z_source, **conds,
         auc_2024=res_e["auc"], auc_2024_ci_low_two_stage=res_e["ci_low_two_stage"],
         auc_2024_ci_high_two_stage=res_e["ci_high_two_stage"],
         contrast=res_c["contrast"], contrast_ci_low_two_stage=res_c["ci_low_two_stage"],
@@ -426,7 +428,7 @@ def part1_s2_paired(meta: pd.DataFrame) -> None:
 
 
 def write_main_tables(auc_rows, contrast_rows, verdict_rows) -> None:
-    header("PART 1 (B15) - Saving MAIN_auc_two_stage.csv / MAIN_contrast.csv / MAIN_verdict.csv")
+    header("PART 1 (B15) - Saving MAIN_auc_two_stage.csv / MAIN_contrast.csv / MAIN_decision_rule.csv")
     A = pd.DataFrame(auc_rows)
     A.to_csv(OUT / "MAIN_auc_two_stage.csv", index=False)
     log(f"  Saved MAIN_auc_two_stage.csv ({len(A)} rows)")
@@ -437,11 +439,12 @@ def write_main_tables(auc_rows, contrast_rows, verdict_rows) -> None:
     log_df(C[["model", "score", "metric", "contrast", "ci_low_two_stage", "ci_high_two_stage"]])
 
     V = pd.DataFrame(verdict_rows)
-    V.to_csv(OUT / "MAIN_verdict.csv", index=False)
-    log(f"  Saved MAIN_verdict.csv ({len(V)} rows)")
-    log_df(V[["model", "score", "metric", "z_source", "cond1_auc2024_ci_low_gt_0p5",
-               "cond2_contrast_ci_low_gt_0", "cond3_z_auc2024_ci_low_gt_0p5",
-               "all_conditions_hold"]])
+    V.to_csv(OUT / "MAIN_decision_rule.csv", index=False)   # v2-F4 (D8): secondary table
+    log(f"  Saved MAIN_decision_rule.csv ({len(V)} rows; both readings, secondary table)")
+    log_df(V[["model", "score", "metric", "z_source", "cond1_auc2024_point_gt_0p5",
+               "cond1_auc2024_ci_low_gt_0p5", "cond2_contrast_point_gt_0", "cond2_contrast_ci_low_gt_0",
+               "cond3_z_auc2024_point_gt_0p5", "cond3_z_auc2024_ci_low_gt_0p5",
+               "all_point", "all_ci_low"]])
 
     width_fixed = A["ci_high_fixed"] - A["ci_low_fixed"]
     width_two_stage = A["ci_high_two_stage"] - A["ci_low_two_stage"]
@@ -504,7 +507,7 @@ def write_a2_table(rows: list[dict]) -> None:
     log(f"\n  Saved A2_stability.csv ({len(df)} rows)")
     log_df(df[df["kind"] == "summary"][
         ["parcel_set", "model", "score", "n", "n_damaged", "auc", "ci_low_two_stage",
-         "ci_high_two_stage", "contrast", "all_conditions_hold"]])
+         "ci_high_two_stage", "contrast", "all_point", "all_ci_low"]])
 
 
 # =============================================================================
@@ -625,7 +628,7 @@ def main() -> None:
     header(f"t05_controls_ci.py run started {dt.datetime.now().isoformat(timespec='seconds')}")
     t_start = time.time()
 
-    step0_predeclared_rules()
+    step0_decision_rules()
     dates_full = part0_lpis_dates()
 
     step1_unit_checks()

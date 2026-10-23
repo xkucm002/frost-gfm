@@ -502,10 +502,10 @@ def stability_split_one_set(
     auc, ci_low_fixed, ci_high_fixed, ci_low_two_stage, ci_high_two_stage,
     share_covered, contrast, contrast_ci_low_two_stage,
     contrast_ci_high_two_stage, z_score, z_auc, z_ci_low_two_stage,
-    z_ci_high_two_stage, cond1_auc2024_ci_low_gt_0p5,
-    cond2_contrast_ci_low_gt_0, cond3_z_auc2024_ci_low_gt_0p5,
-    all_conditions_hold (the last 10 columns are NaN except on the one
-    "summary" row per parcel_set).
+    z_ci_high_two_stage, the v2-F4 decision-rule columns of
+    ``agg_eval.decision_rule_conditions`` (both readings: point estimate and
+    two-stage CI lower bound, plus all_point / all_ci_low) -- NaN except on
+    the one "summary" row per parcel_set).
     """
     label = df[label_col].to_numpy()
     district = df[district_col].to_numpy()
@@ -514,8 +514,8 @@ def stability_split_one_set(
     def blank():
         return dict(contrast=np.nan, contrast_ci_low_two_stage=np.nan, contrast_ci_high_two_stage=np.nan,
                      z_score=np.nan, z_auc=np.nan, z_ci_low_two_stage=np.nan, z_ci_high_two_stage=np.nan,
-                     cond1_auc2024_ci_low_gt_0p5=np.nan, cond2_contrast_ci_low_gt_0=np.nan,
-                     cond3_z_auc2024_ci_low_gt_0p5=np.nan, all_conditions_hold=np.nan)
+                     **{k: np.nan for k in agg_eval.decision_rule_conditions(
+                         np.nan, np.nan, np.nan, np.nan, np.nan, np.nan)})
 
     rows = []
     arr_primary = df[score_primary].to_numpy()
@@ -560,9 +560,9 @@ def stability_split_one_set(
         scores_by_year[event_year] = arr_primary
         cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, baseline_years, event_year,
                                             min_per_class, n_boot, seed)
-    cond1 = bool(res_primary["ci_low_two_stage"] > 0.5)
-    cond2 = bool(cres["ci_low_two_stage"] > 0)
-    cond3 = bool(res_z["ci_low_two_stage"] > 0.5)
+    conds = agg_eval.decision_rule_conditions(
+        res_primary["auc"], res_primary["ci_low_two_stage"], cres["contrast"], cres["ci_low_two_stage"],
+        res_z["auc"], res_z["ci_low_two_stage"])
     rows.append(dict(parcel_set=set_name, model=model, score=score_primary, metric=metric,
                       year=np.nan, kind="summary", n=cres["n"], n_damaged=cres["n_damaged"],
                       n_eligible_districts=cres["n_eligible_districts"], auc=res_primary["auc"],
@@ -575,12 +575,11 @@ def stability_split_one_set(
                       z_score=score_z, z_auc=res_z["auc"],
                       z_ci_low_two_stage=res_z["ci_low_two_stage"],
                       z_ci_high_two_stage=res_z["ci_high_two_stage"],
-                      cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
-                      cond3_z_auc2024_ci_low_gt_0p5=cond3,
-                      all_conditions_hold=bool(cond1 and cond2 and cond3)))
+                      **conds))
     log(f"  [{set_name}/{model}] n={n} n_damaged={nd}  {score_primary} 2024 AUC={res_primary['auc']:.4f} "
         f"CI_two_stage=[{res_primary['ci_low_two_stage']:.4f},{res_primary['ci_high_two_stage']:.4f}]  "
-        f"contrast={cres['contrast']:.4f}  verdict={cond1 and cond2 and cond3}")
+        f"contrast={cres['contrast']:.4f}  conditions point={conds['all_point']} "
+        f"ci_low={conds['all_ci_low']}")
     return rows, res_primary, res_z, cres
 
 

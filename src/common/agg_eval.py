@@ -85,7 +85,14 @@ __all__ = [
     "TwoStageDraws", "make_two_stage_draws", "stratified_auc_two_stage",
     "stratified_diff", "contrast_vs_pseudo", "contrast_matched",
     "cluster_two_stage_stratified_auc", "run_unit_checks",
+    "DECISION_RULE_LABEL", "decision_rule_conditions",
 ]
+
+# v2-F4 (D8): the decision rule was written on 2026-10-07 (pixel test) and
+# applied to the parcel-level scores on 2026-10-12, after preliminary 2024
+# results existed (01_inventory.md F). It is reported under both readings as
+# a secondary table; no binary verdict is a primary result.
+DECISION_RULE_LABEL = "DECISION RULE (formulated 2026-10-07/12, after preliminary results)"
 
 MIN_PX_PER_PARCEL_VARIANT = 5   # spec Part 4.1: "n_px < 5 in a variant -> NaN"
 EDGE_DIST_MIN_M = 10.0          # spec Part 4.1: V1 = pixels with edge_dist_m >= 10
@@ -810,6 +817,29 @@ def cluster_two_stage_stratified_auc(
     return dict(auc=point, ci_low_fixed=lo_f, ci_high_fixed=hi_f, ci_low_two_stage=lo_t,
                 ci_high_two_stage=hi_t, n_eligible=len(elig), share_covered=share_covered,
                 n_districts=D)
+
+
+# =============================================================================
+# v2-F4 decision_rule_conditions()  (D8: both readings)
+# =============================================================================
+def decision_rule_conditions(auc: float, auc_ci_low: float, contrast: float, contrast_ci_low: float,
+                             z_auc: float, z_auc_ci_low: float) -> dict:
+    """Conditions (i)-(iii) of the decision rule under both readings (D8):
+    point estimate and two-stage CI lower bound. (i) 2024 AUC > 0.5,
+    (ii) contrast > 0, (iii) z-version 2024 AUC > 0.5. NaN -> False.
+    `all_point` / `all_ci_low` summarise each reading; neither is a primary result."""
+    def gt(x, thr):
+        return bool(pd.notna(x) and x > thr)
+    out = dict(
+        cond1_auc2024_point_gt_0p5=gt(auc, 0.5), cond1_auc2024_ci_low_gt_0p5=gt(auc_ci_low, 0.5),
+        cond2_contrast_point_gt_0=gt(contrast, 0.0), cond2_contrast_ci_low_gt_0=gt(contrast_ci_low, 0.0),
+        cond3_z_auc2024_point_gt_0p5=gt(z_auc, 0.5), cond3_z_auc2024_ci_low_gt_0p5=gt(z_auc_ci_low, 0.5),
+    )
+    out["all_point"] = bool(out["cond1_auc2024_point_gt_0p5"] and out["cond2_contrast_point_gt_0"]
+                            and out["cond3_z_auc2024_point_gt_0p5"])
+    out["all_ci_low"] = bool(out["cond1_auc2024_ci_low_gt_0p5"] and out["cond2_contrast_ci_low_gt_0"]
+                             and out["cond3_z_auc2024_ci_low_gt_0p5"])
+    return out
 
 
 # =============================================================================
