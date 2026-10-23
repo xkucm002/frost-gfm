@@ -46,7 +46,7 @@ __all__ = [
     "select_stratification_level", "build_a1_pool", "zscore_from_pseudo",
     "auc_row", "stability_split_one_set", "build_pmean_v0_wide",
     "a1_overall_and_by_class", "a1_event_time_profile",
-    "a1_score_fn_parcel_mean", "a1_score_fn_pixel",
+    "a1_score_fn_parcel_mean", "a1_score_fn_pixel", "a1_cluster_auc",
 ]
 
 # Identical to src/01_lpis_national_to_ee.py's STABLE_CUTOFF.
@@ -334,7 +334,9 @@ def select_stratification_level(
     """Try `levels` (finest first); use the first level with
     >= min_eligible_strata eligible strata (each needing
     >= min_per_class positives AND negatives -- agg_eval's own
-    eligibility rule, reused verbatim via make_two_stage_draws).
+    eligibility rule). v2-F2b: only the eligible strata are counted here;
+    the bootstrap is ``agg_eval.cluster_two_stage_stratified_auc`` (see
+    ``a1_cluster_auc``), so `draws` is None.
 
     If even the coarsest level does not reach the threshold, use it anyway
     (logged as a WARNING -- not a hard failure; the caller still gets a
@@ -350,8 +352,9 @@ def select_stratification_level(
     for i, cols in enumerate(levels):
         cols = list(cols)
         codes = make_stratum_codes(df, cols)
-        draws = agg_eval.make_two_stage_draws(label, codes, min_per_class, n_boot, seed)
-        n_elig = len(draws.elig_codes)
+        g = pd.DataFrame({"s": codes, "label": label}).groupby("s")["label"].agg(n1="sum", n="count")
+        n_elig = int(((g["n1"] >= min_per_class) & ((g["n"] - g["n1"]) >= min_per_class)).sum())
+        draws = None
         name = _LEVEL_NAMES.get(tuple(cols), str(cols))
         log(f"    level {i} {name}: {n_elig} eligible strata "
             f"(>= {min_per_class} positives AND negatives each)")
@@ -636,6 +639,18 @@ def build_pmean_v0_wide(pixel_parquet_path: Path, years: list[int], id_col: str 
     return wide
 
 
+def a1_cluster_auc(pool: pd.DataFrame, sel: dict, min_per_stratum: int, n_boot: int, seed: int,
+                   id_col: str = "ID_DPB", district_col: str = "OKRES_KOD") -> dict:
+    """v2-F2b: stratified AUC of one A1 pool with the two-stage cluster
+    bootstrap (stage 1 districts, stage 2 parcels within district; a parcel
+    keeps all of its year-stratum rows)."""
+    return agg_eval.cluster_two_stage_stratified_auc(
+        pool["score"].to_numpy(), pool["label"].to_numpy(), sel["stratum_codes"],
+        pool[district_col].to_numpy(), pool[id_col].to_numpy(),
+        strata_within_district=district_col in sel["level_cols"],
+        min_per_class=min_per_stratum, n_boot=n_boot, seed=seed)
+
+
 # =============================================================================
 # Part 3 (A1) - overall + by-class AUC for one (model, score_source) pair,
 # shared by both scripts.
@@ -654,9 +669,7 @@ def a1_overall_and_by_class(
         f"dropping NaN score: {n_before} -> {len(pool)}")
     sel = select_stratification_level(
         pool, "label", levels_full, min_per_stratum, min_eligible_strata, n_boot, seed, log=log)
-    res = agg_eval.stratified_auc_two_stage(
-        pool["score"].to_numpy(), pool["label"].to_numpy(), sel["stratum_codes"],
-        min_per_stratum, n_boot, seed, draws=sel["draws"])
+    res = a1_cluster_auc(pool, sel, min_per_stratum, n_boot, seed)
     n_pos, n_neg = int((pool["label"] == 1).sum()), int((pool["label"] == 0).sum())
     rows.append(dict(model=model_name, score_source=score_source, split_type="overall", split_value="all",
                       level_used=sel["level_name"], n_eligible_strata=sel["n_eligible"],
@@ -678,9 +691,7 @@ def a1_overall_and_by_class(
         pool_c = pool_c.dropna(subset=["score"]).reset_index(drop=True)
         sel_c = select_stratification_level(
             pool_c, "label", levels_by_class, min_per_stratum, min_eligible_strata, n_boot, seed, log=log)
-        res_c = agg_eval.stratified_auc_two_stage(
-            pool_c["score"].to_numpy(), pool_c["label"].to_numpy(), sel_c["stratum_codes"],
-            min_per_stratum, n_boot, seed, draws=sel_c["draws"])
+        res_c = a1_cluster_auc(pool_c, sel_c, min_per_stratum, n_boot, seed)
         n_pos_c, n_neg_c = int((pool_c["label"] == 1).sum()), int((pool_c["label"] == 0).sum())
         rows.append(dict(model=model_name, score_source=score_source, split_type="by_class", split_value=cls,
                           level_used=sel_c["level_name"], n_eligible_strata=sel_c["n_eligible"],
@@ -714,9 +725,7 @@ def a1_event_time_profile(
         pool = pool.dropna(subset=["score"]).reset_index(drop=True)
         sel = select_stratification_level(
             pool, "label", levels_full, min_per_stratum, min_eligible_strata, n_boot, seed, log=log)
-        res = agg_eval.stratified_auc_two_stage(
-            pool["score"].to_numpy(), pool["label"].to_numpy(), sel["stratum_codes"],
-            min_per_stratum, n_boot, seed, draws=sel["draws"])
+        res = a1_cluster_auc(pool, sel, min_per_stratum, n_boot, seed)
         n_pos, n_neg = int((pool["label"] == 1).sum()), int((pool["label"] == 0).sum())
         rows.append(dict(model=model_name, k=k, level_used=sel["level_name"],
                           n_eligible_strata=sel["n_eligible"], n_pos=n_pos, n_neg=n_neg,

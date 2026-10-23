@@ -32,11 +32,21 @@ Two-stage bootstrap design
 Stage 1 resamples WHICH eligible districts count in a replicate (exactly
 ``embed_eval.make_weights``'s mechanism: a multinomial draw over the K
 eligible districts, same seed => identical draws across every score, which
-is what makes every comparison in this module paired). Stage 2, run ONCE
-per eligible district (independent of stage 1), resamples the district's
-damaged and undamaged parcels separately with replacement (two more
-multinomial draws, seeded deterministically from ``(seed, district_code)``
-so they too are identical across scores/years for one parcel population).
+is what makes every comparison in this module paired). Stage 2 (v2-F2a):
+for replicate r and a district k drawn n_{r,k} times, n_{r,k} INDEPENDENT
+within-district resamples are drawn (damaged and undamaged parcels
+separately, class sizes fixed), seeded ``default_rng([seed, r, k_code, j,
+class])`` (j = copy, class 0 = damaged, 1 = undamaged), so they are identical
+across scores/years for one parcel population. Each copy enters the
+replicate as its own district with weight n1_k * n0_k. (Before v2-F2 one
+stage-2 resample per district was drawn and reused for every replicate and
+every copy.)
+
+``cluster_two_stage_stratified_auc`` (v2-F2b) is the positive-control
+version: stage 1 resamples districts, stage 2 resamples parcels within each
+drawn district copy, and every parcel keeps all of its (year, ...) stratum
+rows; the statistic is the n1*n0-weighted stratified AUC over the original
+eligible strata, recomputed on each resampled data set.
 
 Given a score array, the per-district pairwise comparison matrix
 ``M[i, j] = 1[s1_i > s0_j] + 0.5 * 1[s1_i == s0_j]`` is built once per
@@ -73,7 +83,8 @@ from common.embed_eval import (  # noqa: E402
 __all__ = [
     "aggregate", "tau_from_pseudo_years", "z_score", "per_district_aucs",
     "TwoStageDraws", "make_two_stage_draws", "stratified_auc_two_stage",
-    "stratified_diff", "contrast_vs_pseudo", "contrast_matched", "run_unit_checks",
+    "stratified_diff", "contrast_vs_pseudo", "contrast_matched",
+    "cluster_two_stage_stratified_auc", "run_unit_checks",
 ]
 
 MIN_PX_PER_PARCEL_VARIANT = 5   # spec Part 4.1: "n_px < 5 in a variant -> NaN"
@@ -280,10 +291,13 @@ class TwoStageDraws:
         Stage-1 district draw counts, `make_weights(arange(K), n_boot, seed)`
         -- IDENTICAL mechanism/seed to `embed_eval.stratified_auc`'s own
         internal bootstrap, so CI_fixed derived from this matches it exactly.
-    C1, C0 : dict[Any, np.ndarray], shape (n_boot, n1_k) / (n_boot, n0_k)
-        Stage-2 multinomial resample counts per eligible district, for the
-        damaged (C1) / undamaged (C0) parcels, seeded from `(seed, district
-        code, 0-or-1)`.
+    C1, C0 : dict[Any, np.ndarray], shape (n_copies_k, n1_k) / (n_copies_k, n0_k)
+        Stage-2 multinomial resample counts per eligible district, one row
+        per (replicate r, copy j) with j < W1[r, k] (v2-F2a), for the damaged
+        (C1) / undamaged (C0) parcels, seeded from `(seed, r, district code,
+        j, 0-or-1)`.
+    rep : dict[Any, np.ndarray], shape (n_copies_k,)
+        Replicate index r of every row of C1[dk] / C0[dk].
     """
     elig_codes: np.ndarray
     idx1: dict
@@ -294,6 +308,7 @@ class TwoStageDraws:
     W1: np.ndarray
     C1: dict
     C0: dict
+    rep: dict
     n_boot: int
     seed: int
     min_per_class: int
@@ -322,25 +337,35 @@ def make_two_stage_draws(
     n0_arr = elig["n0"].to_numpy(dtype=np.float64)
     weights = n1_arr * n0_arr
 
-    idx1, idx0, C1, C0 = {}, {}, {}, {}
-    for dk in elig_codes:
+    W1 = make_weights(np.arange(K), n_boot, seed) if K > 0 else np.zeros((n_boot, 0))
+
+    idx1, idx0, C1, C0, rep = {}, {}, {}, {}, {}
+    for k_i, dk in enumerate(elig_codes):
         in_d = np.flatnonzero(district == dk)
         i1 = in_d[label[in_d] == 1]
         i0 = in_d[label[in_d] == 0]
         idx1[dk], idx0[dk] = i1, i0
         dk_int = int(dk) & 0x7FFFFFFF
-        rng1 = np.random.default_rng([int(seed), dk_int, 0])
-        rng0 = np.random.default_rng([int(seed), dk_int, 1])
-        C1[dk] = rng1.multinomial(len(i1), np.full(len(i1), 1.0 / len(i1)), size=n_boot).astype(np.float64)
-        C0[dk] = rng0.multinomial(len(i0), np.full(len(i0), 1.0 / len(i0)), size=n_boot).astype(np.float64)
-
-    W1 = make_weights(np.arange(K), n_boot, seed) if K > 0 else np.zeros((n_boot, 0))
+        copies = [(r, j) for r in range(n_boot) for j in range(int(W1[r, k_i]))]
+        rep[dk] = np.array([r for r, _j in copies], dtype=np.int64)
+        C1[dk] = _stage2_counts(len(i1), copies, seed, dk_int, 0)
+        C0[dk] = _stage2_counts(len(i0), copies, seed, dk_int, 1)
 
     return TwoStageDraws(
         elig_codes=elig_codes, idx1=idx1, idx0=idx0, n1=n1_arr, n0=n0_arr,
-        weights=weights, W1=W1, C1=C1, C0=C0, n_boot=n_boot, seed=seed,
+        weights=weights, W1=W1, C1=C1, C0=C0, rep=rep, n_boot=n_boot, seed=seed,
         min_per_class=min_per_class, n_total=n,
     )
+
+
+def _stage2_counts(n_units: int, copies: list, seed: int, code: int, cls: int) -> np.ndarray:
+    """v2-F2: one multinomial resample of `n_units` per (replicate r, copy j),
+    seeded default_rng([seed, r, code, j, cls]). Shape (len(copies), n_units)."""
+    out = np.empty((len(copies), n_units), dtype=np.float64)
+    p = np.full(n_units, 1.0 / n_units)
+    for i, (r, j) in enumerate(copies):
+        out[i] = np.random.default_rng([int(seed), int(r), int(code), int(j), int(cls)]).multinomial(n_units, p)
+    return out
 
 
 def _two_stage_core(
@@ -368,7 +393,7 @@ def _two_stage_core(
     K = len(draws.elig_codes)
     n_boot = draws.n_boot
     auc_k_fixed = np.empty(K, dtype=np.float64)
-    per_district_boot = np.empty((K, n_boot), dtype=np.float64)
+    num_two_stage = np.zeros(n_boot, dtype=np.float64)   # sum over copies of w_k * AUC_copy
 
     for k_i, dk in enumerate(draws.elig_codes):
         i1, i0 = draws.idx1[dk], draws.idx0[dk]
@@ -384,12 +409,14 @@ def _two_stage_core(
         auc_k_fixed[k_i] = M.sum() / denom
 
         C1k, C0k = draws.C1[dk], draws.C0[dk]
-        out = np.empty(n_boot, dtype=np.float64)
-        for start in range(0, n_boot, chunk_size):
-            end = min(start + chunk_size, n_boot)
+        n_copies = C1k.shape[0]
+        out = np.empty(n_copies, dtype=np.float64)
+        for start in range(0, n_copies, chunk_size):
+            end = min(start + chunk_size, n_copies)
             Z = C1k[start:end] @ M                       # (chunk, n0_k)
             out[start:end] = (Z * C0k[start:end]).sum(axis=1) / denom
-        per_district_boot[k_i] = out
+        # v2-F2a: every copy of district k in replicate r counts with weight w_k
+        np.add.at(num_two_stage, draws.rep[dk], draws.weights[k_i] * out)
 
     if K == 0:
         return auc_k_fixed, np.full(n_boot, np.nan), np.full(n_boot, np.nan)
@@ -397,7 +424,7 @@ def _two_stage_core(
     WW = draws.W1 * draws.weights[None, :]                # (n_boot, K)
     denom_b = WW.sum(axis=1)
     boot_fixed = (WW * auc_k_fixed[None, :]).sum(axis=1) / denom_b
-    boot_two_stage = (WW * per_district_boot.T).sum(axis=1) / denom_b
+    boot_two_stage = num_two_stage / denom_b
     return auc_k_fixed, boot_fixed, boot_two_stage
 
 
@@ -657,6 +684,135 @@ def contrast_matched(
 
 
 # =============================================================================
+# v2-F2b cluster_two_stage_stratified_auc()  (positive control)
+# =============================================================================
+def cluster_two_stage_stratified_auc(
+    score: np.ndarray, label: np.ndarray, stratum: np.ndarray, district: np.ndarray,
+    parcel: np.ndarray, strata_within_district: bool,
+    min_per_class: int = 10, n_boot: int = 2000, seed: int = 42,
+) -> dict:
+    """Stratified AUC with a two-stage CLUSTER bootstrap (v2-F2b).
+
+    Rows are (parcel, stratum) occurrences; a parcel may occur in several strata
+    (e.g. an A1 negative in every year-stratum). Eligible strata (>= min_per_class
+    rows with label 1 AND label 0) and their weights are fixed from the data:
+
+        AUC = sum_s n1_s n0_s AUC_s / sum_s n1_s n0_s = sum_s num_s / sum_s den_s.
+
+    Replicate r: stage 1 draws the districts of the eligible rows with
+    replacement (``make_weights``); for a district drawn n_{r,d} times, n_{r,d}
+    independent stage-2 resamples of its parcels are drawn, label-1 and label-0
+    parcels separately (``default_rng([seed, r, d_code, j, class])``). A parcel's
+    count multiplies ALL of its rows. The statistic is recomputed on the
+    resampled data set, num_s = c1' M_s c0, den_s = (sum c1)(sum c0). If the
+    strata are nested in districts (`strata_within_district`), every copy of a
+    district is its own pseudo-district; otherwise (e.g. strata = (Y)) the copies
+    are pooled into the cross-district strata.
+
+    CI_fixed = the same with every stage-2 count set to 1 (district resampling
+    only). Returns dict(auc, ci_low_fixed, ci_high_fixed, ci_low_two_stage,
+    ci_high_two_stage, n_eligible, share_covered, n_districts).
+    """
+    score = np.asarray(score, dtype=np.float64)
+    label = np.asarray(label, dtype=np.float64)
+    stratum, district, parcel = np.asarray(stratum), np.asarray(district), np.asarray(parcel)
+    n = len(score)
+    if not np.isfinite(score).all():
+        raise ValueError("Non-finite score; drop NaN rows before the cluster bootstrap.")
+
+    g = pd.DataFrame({"s": stratum, "label": label}).groupby("s")["label"].agg(n1="sum", n="count")
+    g["n0"] = g["n"] - g["n1"]
+    elig = g[(g["n1"] >= min_per_class) & (g["n0"] >= min_per_class)].index.to_numpy()
+    nan_out = dict(auc=np.nan, ci_low_fixed=np.nan, ci_high_fixed=np.nan, ci_low_two_stage=np.nan,
+                   ci_high_two_stage=np.nan, n_eligible=0, share_covered=0.0, n_districts=0)
+    if len(elig) == 0:
+        return nan_out
+    keep = np.isin(stratum, elig)
+    share_covered = float(keep.sum() / n)
+    sc, lab, st, di, pa = score[keep], label[keep], stratum[keep], district[keep], parcel[keep]
+
+    # parcel tables per district and class (a parcel has one label)
+    lab_by_parcel = pd.Series(lab).groupby(pa).agg(["min", "max"])
+    if (lab_by_parcel["min"] != lab_by_parcel["max"]).any():
+        raise ValueError("A parcel carries both labels; cluster bootstrap needs one label per parcel.")
+    dist_by_parcel = pd.Series(di).groupby(pa).nunique()
+    if (dist_by_parcel > 1).any():
+        raise ValueError("A parcel lies in more than one district.")
+    d_codes = np.unique(di)
+    D = len(d_codes)
+    d_index = {d: i for i, d in enumerate(d_codes)}
+    units = {}                                         # (d, cls) -> sorted parcel ids
+    for d in d_codes:
+        for cls, lv in ((0, 1.0), (1, 0.0)):
+            units[(d, cls)] = np.unique(pa[(di == d) & (lab == lv)])
+    pos_in_unit = {}
+    for (d, cls), ids in units.items():
+        pos_in_unit[(d, cls)] = pd.Series(np.arange(len(ids)), index=ids)
+
+    # per-stratum pieces: rows of each class, their district and unit position
+    strata = []
+    for s_code in elig:
+        m_s = st == s_code
+        i1, i0 = np.flatnonzero(m_s & (lab == 1)), np.flatnonzero(m_s & (lab == 0))
+        M = (sc[i1][:, None] > sc[i0][None, :]).astype(np.float64)
+        M += 0.5 * (sc[i1][:, None] == sc[i0][None, :])
+        strata.append(dict(i1=i1, i0=i0, M=M, d1=di[i1], d0=di[i0],
+                           u1=np.array([pos_in_unit[(di[i], 0)][pa[i]] for i in i1]),
+                           u0=np.array([pos_in_unit[(di[i], 1)][pa[i]] for i in i0])))
+    num0 = sum(float(x["M"].sum()) for x in strata)
+    den0 = sum(float(len(x["i1"]) * len(x["i0"])) for x in strata)
+    point = num0 / den0
+
+    W1 = make_weights(np.arange(D), n_boot, seed)      # (n_boot, D)
+    copies = {d: [(r, j) for r in range(n_boot) for j in range(int(W1[r, d_index[d]]))] for d in d_codes}
+
+    def replicate_stats(stage2: bool) -> np.ndarray:
+        cnt = {}
+        for d in d_codes:
+            for cls in (0, 1):
+                n_u = len(units[(d, cls)])
+                if stage2 and n_u:
+                    cnt[(d, cls)] = _stage2_counts(n_u, copies[d], seed, int(d) & 0x7FFFFFFF, cls)
+                else:
+                    cnt[(d, cls)] = np.ones((len(copies[d]), n_u))
+        num, den = np.zeros(n_boot), np.zeros(n_boot)
+        if strata_within_district:
+            for x in strata:
+                d = x["d1"][0]
+                if not ((x["d1"] == d).all() and (x["d0"] == d).all()):
+                    raise ValueError("strata_within_district=True but a stratum spans districts.")
+                rep = np.array([r for r, _j in copies[d]], dtype=np.int64)
+                if len(rep) == 0:
+                    continue
+                P, N = cnt[(d, 0)][:, x["u1"]], cnt[(d, 1)][:, x["u0"]]
+                np.add.at(num, rep, ((P @ x["M"]) * N).sum(axis=1))
+                np.add.at(den, rep, P.sum(axis=1) * N.sum(axis=1))
+        else:
+            tot = {}
+            for (d, cls), c in cnt.items():
+                t = np.zeros((n_boot, c.shape[1]))
+                rep = np.array([r for r, _j in copies[d]], dtype=np.int64)
+                if len(rep):
+                    np.add.at(t, rep, c)
+                tot[(d, cls)] = t
+            for x in strata:
+                P = np.column_stack([tot[(d, 0)][:, u] for d, u in zip(x["d1"], x["u1"])])
+                N = np.column_stack([tot[(d, 1)][:, u] for d, u in zip(x["d0"], x["u0"])])
+                num += ((P @ x["M"]) * N).sum(axis=1)
+                den += P.sum(axis=1) * N.sum(axis=1)
+        out = np.full(n_boot, np.nan)
+        ok = den > 0
+        out[ok] = num[ok] / den[ok]
+        return out
+
+    lo_f, hi_f = ci95(replicate_stats(stage2=False))
+    lo_t, hi_t = ci95(replicate_stats(stage2=True))
+    return dict(auc=point, ci_low_fixed=lo_f, ci_high_fixed=hi_f, ci_low_two_stage=lo_t,
+                ci_high_two_stage=hi_t, n_eligible=len(elig), share_covered=share_covered,
+                n_districts=D)
+
+
+# =============================================================================
 # Unit checks (spec Part 4, "Reproduction gates" / "Order of steps" step 2):
 # run once at the start of every runner, BEFORE any new result is computed.
 # =============================================================================
@@ -705,7 +861,7 @@ def run_unit_checks(seed: int = 42, n_boot: int = 2000, log=print) -> None:
         n1=draws.n1, n0=draws.n0, weights=draws.weights, W1=draws.W1,
         C1={dk: np.ones_like(draws.C1[dk]) for dk in draws.elig_codes},
         C0={dk: np.ones_like(draws.C0[dk]) for dk in draws.elig_codes},
-        n_boot=draws.n_boot, seed=draws.seed, min_per_class=draws.min_per_class,
+        rep=draws.rep, n_boot=draws.n_boot, seed=draws.seed, min_per_class=draws.min_per_class,
         n_total=draws.n_total,
     )
     _auc_k, boot_fixed, boot_two_stage_degenerate = _two_stage_core(score, degenerate)
