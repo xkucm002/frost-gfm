@@ -7,6 +7,8 @@
 | 2a Path refactor + R1 | done | 2026-10-23 | 8188673 mission list; 7b49735 path refactor (147/147 paths equal); f7a8aa1 shapefile /mnt/c → data/raw (sha256 identical); d24d9b4 path_table fix + incident; e092ce9 M16 EE probe; 7aba836 run_plan.md; runs/R1_20261023/RUN_REPORT.md (15/15 steps exit 0, F.1 no writes outside the run dir) |
 | 3a Verification of R1 | done | 2026-10-23 | 03_comparison.md, 04_claims_ledger.csv (79 rows: 68 MATCH, 3 MISMATCH, 4 AMBIGUOUS, 3 NOT_COMPUTED_BY_CODE, 1 NOT_FOUND), 05_sanity_checks.md, tools/verify/* |
 | 2b v2 fixes + R2 | fixes done, **R2 not run** | 2026-10-23 | housekeeping 6445b18; F0 27c03e1; F6 7d24797; F3 445924d; F1 298da49; F2 62be6c9; F4 44e20f3; F7 be9bdbe; F8 d96e6ff; F9 4cf973a; F5 ab5f02c; 07_v2_changes.md + PIPELINE 29c16fa; **v2_analysis_plan.md 4ddfbe1 (committed alone, before any v2 2024 value)**; run_plan_R2.md |
+| 2c F10 + amendment A | done | 2026-10-23 | v2-F10 9b5a2bf (test_v2_F10.py PASS); **amendment A a12c6d1 (v2_analysis_plan.md §7, committed alone, before any v2 2024 value)**; run_plan_R2.md updated (D13, D14, F10) |
+| R2 run | in progress | 2026-10-23 | |
 | 3b Verification of R2 | not started | | |
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
