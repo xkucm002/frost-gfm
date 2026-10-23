@@ -91,6 +91,8 @@ T_PSEUDO_YEARS_CSV = T02_DIR / "T_pseudo_years.csv"
 TESSERA_PIXEL_PARQUET = PROCESSED_DIR / "tessera_pixel_distances.parquet"
 
 AEF_13_DIR = frost_config.RESULTS_DIR / "13_controls_ci"
+S2_PARCEL_SCORES_CSV = frost_config.RESULTS_DIR / "10_s2" / "s2_parcel_scores.csv"   # D7
+S2_AUC_CSV = frost_config.RESULTS_DIR / "10_s2" / "S2_auc.csv"                       # D7
 
 OUT = RESULTS_DIR / "t05_controls_ci"
 FIG = OUT / "figures"
@@ -125,7 +127,15 @@ A1_RULE_VERBATIM = (
 )
 
 # (score_name_in_COMPARE, metric, column in tessera_parcel_scores.csv)
+# v2-F1: d_event_m (primary, E1), z_m, d_excess_m; the unmatched d_raw /
+# z_parcel / d_excess are kept as descriptive rows.
 TESSERA_SCORES_2024 = [
+    ("d_event_m", "cosine", "d_event_m_cosine"),
+    ("z_m", "cosine", "z_m_cosine"),
+    ("d_excess_m", "cosine", "d_excess_m_cosine"),
+    ("d_event_m", "euclidean", "d_event_m_euclidean"),
+    ("z_m", "euclidean", "z_m_euclidean"),
+    ("d_excess_m", "euclidean", "d_excess_m_euclidean"),
     ("d_raw", "cosine", "d_raw_cosine"),
     ("z_parcel", "cosine", "z_parcel_cosine"),
     ("d_excess", "cosine", "d_excess_cosine"),
@@ -219,6 +229,8 @@ def load_tessera():
     header("PART 1 (B15) - TESSERA: load + reproduction gate")
     meta = pd.read_csv(TESSERA_PARCEL_SCORES_CSV)
     need = [ID_COL, CLASS_COL, DISTRICT_COL, "label", "d_mahal",
+            *[f"m_d_{y}_{m}" for y in BASELINE_YEARS for m in ("cosine", "euclidean")],
+            *[f"{s}_{m}" for s in ("d_event_m", "z_m", "d_excess_m") for m in ("cosine", "euclidean")],
             *[f"loo_d_{y}_cosine" for y in BASELINE_YEARS],
             *[f"loo_d_{y}_euclidean" for y in BASELINE_YEARS],
             "d_raw_cosine", "z_parcel_cosine", "d_excess_cosine",
@@ -321,44 +333,96 @@ def part1_tessera(meta_orch: pd.DataFrame):
             f"CI_fixed=[{res['ci_low_fixed']:.4f},{res['ci_high_fixed']:.4f}]  "
             f"CI_two_stage=[{res['ci_low_two_stage']:.4f},{res['ci_high_two_stage']:.4f}]")
 
-    for metric, event_col, loo_fmt, z_col in (
-        ("cosine", "d_raw_cosine", "loo_d_{y}_cosine", "z_parcel_cosine"),
-        ("euclidean", "d_raw_euclidean", "loo_d_{y}_euclidean", "z_parcel_euclidean"),
-    ):
+    for metric in ("cosine", "euclidean"):
+        loo_fmt, m_fmt = f"loo_d_{{y}}_{metric}", f"m_d_{{y}}_{metric}"
         for y in BASELINE_YEARS:
-            arr = meta_orch[loo_fmt.format(y=y)].to_numpy()
-            res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
-            auc_rows.append(auc_row("TESSERA", "d_raw", metric, y, "pseudo", n, n_damaged, res))
+            for kind, fmt in (("pseudo", loo_fmt), ("matched_event", m_fmt)):
+                arr = meta_orch[fmt.format(y=y)].to_numpy()
+                res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+                auc_rows.append(auc_row("TESSERA", fmt.format(y=y), metric, y, kind, n, n_damaged, res))
 
+        # E2 (v2-F1): matched contrast
+        cm = agg_eval.contrast_matched(
+            {y: meta_orch[m_fmt.format(y=y)].to_numpy() for y in BASELINE_YEARS},
+            {y: meta_orch[loo_fmt.format(y=y)].to_numpy() for y in BASELINE_YEARS},
+            label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED)
+        population.assert_same_districts(cm.pop("elig_codes"), common_codes, f"TESSERA contrast_m {metric}")
+        contrast_rows.append(dict(model="TESSERA", score="d_event_m", metric=metric,
+                                  contrast_type="matched (v2-F1, E2)", **cm))
+        log(f"  d_event_m_{metric} Contrast_m: {cm['contrast']:.4f}  "
+            f"CI_two_stage=[{cm['ci_low_two_stage']:.4f},{cm['ci_high_two_stage']:.4f}]")
+
+        # unmatched v1 contrast (d_raw vs loo_d_Y), descriptive only
         scores_by_year = {y: meta_orch[loo_fmt.format(y=y)].to_numpy() for y in BASELINE_YEARS}
-        scores_by_year[EVENT_YEAR] = meta_orch[event_col].to_numpy()
+        scores_by_year[EVENT_YEAR] = meta_orch[f"d_raw_{metric}"].to_numpy()
         cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, BASELINE_YEARS, EVENT_YEAR,
                                             MIN_PER_CLASS, N_BOOT, SEED)
-        contrast_rows.append(dict(model="TESSERA", score="d_raw", metric=metric, **cres))
-        log(f"  d_raw_{metric} contrast (2024 - mean(pseudo)): {cres['contrast']:.4f}  "
+        contrast_rows.append(dict(model="TESSERA", score="d_raw", metric=metric,
+                                  contrast_type="unmatched d_raw (v1, descriptive)", **cres))
+        log(f"  d_raw_{metric} contrast (unmatched, descriptive): {cres['contrast']:.4f}  "
             f"CI_two_stage=[{cres['ci_low_two_stage']:.4f},{cres['ci_high_two_stage']:.4f}]")
 
-        cond1 = bool(res_2024[event_col]["ci_low_two_stage"] > 0.5)
-        cond2 = bool(cres["ci_low_two_stage"] > 0)
-        cond3 = bool(res_2024[z_col]["ci_low_two_stage"] > 0.5)
-        verdict_rows.append(dict(
-            model="TESSERA", score="d_raw", metric=metric, z_score=z_col, z_source="existing",
-            cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
-            cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
-            auc_2024=res_2024[event_col]["auc"],
-            auc_2024_ci_low_two_stage=res_2024[event_col]["ci_low_two_stage"],
-            auc_2024_ci_high_two_stage=res_2024[event_col]["ci_high_two_stage"],
-            contrast=cres["contrast"], contrast_ci_low_two_stage=cres["ci_low_two_stage"],
-            z_auc_2024=res_2024[z_col]["auc"],
-            z_auc_2024_ci_low_two_stage=res_2024[z_col]["ci_low_two_stage"],
-        ))
-        log(f"  TESSERA d_raw_{metric} verdict: cond1={cond1} cond2={cond2} cond3={cond3} "
-            f"all_conditions_hold={cond1 and cond2 and cond3}")
+        verdict_rows.append(decision_rule_row(
+            "TESSERA", "d_event_m", metric, f"z_m_{metric}", "existing",
+            res_2024[f"d_event_m_{metric}"], cm, res_2024[f"z_m_{metric}"]))
 
-    log("  T_pseudo_years.csv has no euclidean loo_d_Y rows; euclidean "
-        "pseudo-year AUCs are computed from loo_d_Y_euclidean (ungated, no "
-        "reference CSV).")
     return auc_rows, contrast_rows, verdict_rows, res_2024
+
+
+def decision_rule_row(model: str, score: str, metric: str, z_score: str, z_source: str,
+                      res_e: dict, res_c: dict, res_z: dict) -> dict:
+    """One decision-rule row (event AUC, matched contrast, z-version AUC); as in 13."""
+    cond1 = bool(res_e["ci_low_two_stage"] > 0.5)
+    cond2 = bool(res_c["ci_low_two_stage"] > 0)
+    cond3 = bool(res_z["ci_low_two_stage"] > 0.5)
+    log(f"  {model} {score}_{metric} decision-rule conditions: cond1={cond1} cond2={cond2} cond3={cond3}")
+    return dict(
+        model=model, score=score, metric=metric, z_score=z_score, z_source=z_source,
+        cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
+        cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
+        auc_2024=res_e["auc"], auc_2024_ci_low_two_stage=res_e["ci_low_two_stage"],
+        auc_2024_ci_high_two_stage=res_e["ci_high_two_stage"],
+        contrast=res_c["contrast"], contrast_ci_low_two_stage=res_c["ci_low_two_stage"],
+        contrast_ci_high_two_stage=res_c["ci_high_two_stage"],
+        z_auc_2024=res_z["auc"], z_auc_2024_ci_low_two_stage=res_z["ci_low_two_stage"],
+    )
+
+
+# =============================================================================
+# D7: TESSERA on exactly the parcels / districts of every Sentinel-2 score
+# =============================================================================
+def part1_s2_paired(meta: pd.DataFrame) -> None:
+    header("PART 1 (B15) - D7: TESSERA d_event_m_cosine on each Sentinel-2 score's population")
+    s2 = pd.read_csv(S2_PARCEL_SCORES_CSV)
+    names = pd.read_csv(S2_AUC_CSV)["score"].tolist()
+    is_orch = ((s2[CLASS_COL] == ORCHARD_LABEL) & s2["in_common"]).to_numpy()
+    label_all, okres_all = s2["label"].to_numpy(), s2[DISTRICT_COL].to_numpy()
+    tes = meta.set_index(ID_COL)["d_event_m_cosine"].reindex(s2[ID_COL]).to_numpy()
+    rows = []
+    for name in names:
+        evm = s2[f"{name}_eventm"].to_numpy()
+        m = is_orch & np.isfinite(evm)
+        if not np.isfinite(tes[m]).all():
+            fail(f"TESSERA d_event_m_cosine missing on the {name}_eventm population.")
+        lab, dist = label_all[m], okres_all[m]
+        r_s2 = agg_eval.stratified_auc_two_stage(-evm[m], lab, dist, MIN_PER_CLASS, N_BOOT, SEED)
+        r_t = agg_eval.stratified_auc_two_stage(tes[m], lab, dist, MIN_PER_CLASS, N_BOOT, SEED,
+                                                draws=r_s2["draws"])
+        d = agg_eval.stratified_diff(-evm[m], tes[m], lab, dist, MIN_PER_CLASS, N_BOOT, SEED)
+        rows.append(dict(
+            s2_score=f"{name}_eventm", n=int(m.sum()), n_damaged=int(lab.sum()),
+            n_eligible=r_s2["n_eligible"],
+            eligible_districts=";".join(str(c) for c in r_s2["draws"].elig_codes),
+            s2_auc=r_s2["auc"], s2_ci_low_two_stage=r_s2["ci_low_two_stage"],
+            s2_ci_high_two_stage=r_s2["ci_high_two_stage"],
+            tessera_score="d_event_m_cosine", tessera_auc=r_t["auc"],
+            tessera_ci_low_two_stage=r_t["ci_low_two_stage"],
+            tessera_ci_high_two_stage=r_t["ci_high_two_stage"],
+            diff_s2_minus_tessera=d["diff"], diff_ci_low_two_stage=d["ci_low_two_stage"],
+            diff_ci_high_two_stage=d["ci_high_two_stage"]))
+    P = pd.DataFrame(rows)
+    P.to_csv(OUT / "MAIN_s2_paired.csv", index=False)
+    log(f"  Saved MAIN_s2_paired.csv ({len(P)} rows)")
 
 
 def write_main_tables(auc_rows, contrast_rows, verdict_rows) -> None:
@@ -414,9 +478,10 @@ def part2_a2_tessera(meta: pd.DataFrame, dates_full: pd.DataFrame):
     ref_primary = ref_z = None
     for set_name, df in sets.items():
         rows, res_primary, res_z, _cres = controls.stability_split_one_set(
-            set_name, "TESSERA", df, "d_raw_cosine", "z_parcel_cosine", "loo_d_{y}_cosine",
+            set_name, "TESSERA", df, "d_event_m_cosine", "z_m_cosine", "loo_d_{y}_cosine",
             BASELINE_YEARS, EVENT_YEAR, MIN_PER_CLASS, N_BOOT, SEED,
-            label_col="label", district_col=DISTRICT_COL, metric="cosine", log=log)
+            label_col="label", district_col=DISTRICT_COL, metric="cosine", log=log,
+            matched_col_fmt="m_d_{y}_cosine")   # v2-F1
         all_rows.extend(rows)
         if set_name == "all":
             ref_primary, ref_z = res_primary, res_z
@@ -425,12 +490,12 @@ def part2_a2_tessera(meta: pd.DataFrame, dates_full: pd.DataFrame):
 
 def check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024) -> None:
     header("PART 2 (A2) - consistency check: subset 'all' must reproduce Part 1")
-    assert abs(ref_primary["auc"] - part1_res_2024["d_raw_cosine"]["auc"]) < 1e-9, (
-        "A2 'all' d_raw_cosine AUC does not reproduce Part 1.")
-    assert abs(ref_z["auc"] - part1_res_2024["z_parcel_cosine"]["auc"]) < 1e-9, (
-        "A2 'all' z_parcel_cosine AUC does not reproduce Part 1.")
+    assert abs(ref_primary["auc"] - part1_res_2024["d_event_m_cosine"]["auc"]) < 1e-9, (
+        "A2 'all' d_event_m_cosine AUC does not reproduce Part 1.")
+    assert abs(ref_z["auc"] - part1_res_2024["z_m_cosine"]["auc"]) < 1e-9, (
+        "A2 'all' z_m_cosine AUC does not reproduce Part 1.")
     log("  CONFIRMED: A2 subset 'all' reproduces Part 1's TESSERA "
-        "d_raw_cosine / z_parcel_cosine point estimates exactly.")
+        "d_event_m_cosine / z_m_cosine point estimates exactly.")
 
 
 def write_a2_table(rows: list[dict]) -> None:
@@ -568,6 +633,7 @@ def main() -> None:
     meta, meta_orch = load_tessera()
     auc_rows, contrast_rows, verdict_rows, part1_res_2024 = part1_tessera(meta_orch)
     write_main_tables(auc_rows, contrast_rows, verdict_rows)
+    part1_s2_paired(meta)
 
     a2_rows, ref_primary, ref_z = part2_a2_tessera(meta, dates_full)
     check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024)

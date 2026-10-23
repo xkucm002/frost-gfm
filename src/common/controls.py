@@ -485,9 +485,14 @@ def stability_split_one_set(
     loo_col_fmt: str, baseline_years: list[int], event_year: int,
     min_per_class: int, n_boot: int, seed: int,
     label_col: str = "label", district_col: str = "OKRES_KOD", metric: str = "cosine",
-    log=print,
+    log=print, matched_col_fmt: Optional[str] = None,
 ):
     """Returns (rows, res_primary, res_z, cres) for one parcel_set.
+
+    v2-F1: if `matched_col_fmt` is given (e.g. "m_d_{y}"), the contrast is the
+    matched contrast ``agg_eval.contrast_matched`` of m_Y (that column) vs p_Y
+    (`loo_col_fmt`); otherwise the unmatched ``contrast_vs_pseudo`` of
+    `score_primary` vs p_Y.
 
     `rows` is a list of dicts with columns: parcel_set, model, score, metric,
     year, kind (event/pseudo/summary), n, n_damaged, n_eligible_districts,
@@ -541,10 +546,17 @@ def stability_split_one_set(
                           ci_high_two_stage=resY["ci_high_two_stage"],
                           share_covered=resY["share_covered"], **blank()))
 
-    scores_by_year = {y: df[loo_col_fmt.format(y=y)].to_numpy() for y in baseline_years}
-    scores_by_year[event_year] = arr_primary
-    cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, baseline_years, event_year,
-                                        min_per_class, n_boot, seed)
+    if matched_col_fmt is not None:
+        cres = agg_eval.contrast_matched(
+            {y: df[matched_col_fmt.format(y=y)].to_numpy() for y in baseline_years},
+            {y: df[loo_col_fmt.format(y=y)].to_numpy() for y in baseline_years},
+            label, district, baseline_years, min_per_class, n_boot, seed)
+        cres.pop("elig_codes")
+    else:
+        scores_by_year = {y: df[loo_col_fmt.format(y=y)].to_numpy() for y in baseline_years}
+        scores_by_year[event_year] = arr_primary
+        cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, baseline_years, event_year,
+                                            min_per_class, n_boot, seed)
     cond1 = bool(res_primary["ci_low_two_stage"] > 0.5)
     cond2 = bool(cres["ci_low_two_stage"] > 0)
     cond3 = bool(res_z["ci_low_two_stage"] > 0.5)

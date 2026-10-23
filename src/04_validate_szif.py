@@ -375,26 +375,36 @@ def main():
 
     # ---------------------------------------------------------------- Step 2
     header("STEP 2 - Scores per parcel")
-    # NOTE: loo distances use 4-year centroids and d_raw a 5-year centroid, which
-    # makes z_parcel and d_excess slightly conservative; this is intentional, do
-    # not correct it.
+    # NOTE: loo distances use 4-year centroids and d_raw a 5-year centroid, so
+    # z_parcel and d_excess compare scores with different reference sets.
+    # v2-F1: the matched scores below fix this (m_Y uses the same reference
+    # years B minus {Y} as p_Y = loo_d_Y); d_raw / z_parcel / d_excess are kept
+    # as descriptive scores.
     Eb = np.stack([E[y] for y in base])                     # (5, n, dim)
     sum5 = Eb.sum(axis=0)
     centroid5 = sum5 / len(base)                            # not renormalised
-    loo_d, delta_b = {}, {}
+    loo_d, delta_b, m_d = {}, {}, {}
     for i, y in enumerate(base):
         cen_m = (sum5 - Eb[i]) / (len(base) - 1)
-        loo_d[y] = cosine_distance(Eb[i], cen_m)
+        loo_d[y] = cosine_distance(Eb[i], cen_m)            # p_Y
+        m_d[y] = cosine_distance(E[ev], cen_m)              # m_Y (v2-F1)
         delta_b[y] = Eb[i] - cen_m
     d_raw = cosine_distance(E[ev], centroid5)
     delta_ev = E[ev] - centroid5
     LOO = np.column_stack([loo_d[y] for y in base])
     loo_mean, loo_sd = LOO.mean(axis=1), LOO.std(axis=1, ddof=1)
     sd0 = loo_sd == 0
-    log(f"Parcels with sd(loo_d) == 0 (z_parcel set to NaN): {int(sd0.sum())}")
+    log(f"Parcels with sd(loo_d) == 0 (z_parcel, z_m set to NaN): {int(sd0.sum())}")
     z_parcel = np.full(len(ids), np.nan)
     z_parcel[~sd0] = (d_raw[~sd0] - loo_mean[~sd0]) / loo_sd[~sd0]
     d_excess = d_raw - loo_mean
+    # v2-F1 matched event scores
+    d_event_m = np.column_stack([m_d[y] for y in base]).mean(axis=1)
+    z_m = np.full(len(ids), np.nan)
+    z_m[~sd0] = (d_event_m[~sd0] - loo_mean[~sd0]) / loo_sd[~sd0]
+    d_excess_m = d_event_m - loo_mean
+    log("v2-F1: m_Y = cos_dist(e_2024, c_-Y); d_event_m = mean_Y m_Y; "
+        "z_m = (d_event_m - mean p_Y) / sd(p_Y, ddof=1); d_excess_m = d_event_m - mean p_Y")
 
     is_orch = is_common_orch                                # v2-F3: common orchards only
     X = np.vstack([delta_b[y][is_orch] for y in base])      # pooled baseline changes
@@ -407,12 +417,15 @@ def main():
     if not np.isfinite(d_mahal).all():
         fail("Non-finite d_mahal.")
 
-    SCORES = {"d_raw": d_raw, "z_parcel": z_parcel, "d_excess": d_excess, "d_mahal": d_mahal}
+    SCORES = {"d_event_m": d_event_m, "z_m": z_m, "d_excess_m": d_excess_m,   # v2-F1
+              "d_raw": d_raw, "z_parcel": z_parcel, "d_excess": d_excess, "d_mahal": d_mahal}
     sc = meta[[idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "geom_area_m2",
                "width_proxy_m", "stability_flag", "stable", "label",
                "szif_vymera_ha_total", "tessera_valid", "in_common"]].copy()
     for y in base:
         sc[f"loo_d_{y}"] = loo_d[y]
+    for y in base:
+        sc[f"m_d_{y}"] = m_d[y]                             # v2-F1
     for k, v in SCORES.items():
         sc[k] = v
     sc.to_csv(OUT / "parcel_scores.csv", index=False)

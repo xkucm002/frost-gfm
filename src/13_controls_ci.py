@@ -253,7 +253,8 @@ def load_aef():
     header("PART 1 (B15) - AEF: load + reproduction gate")
     meta = pd.read_csv(PARCEL_SCORES_CSV)
     need = [ID_COL, CLASS_COL, DISTRICT_COL, "label", "in_common",
-            *[f"loo_d_{y}" for y in BASELINE_YEARS], "d_raw", "z_parcel", "d_excess", "d_mahal"]
+            *[f"loo_d_{y}" for y in BASELINE_YEARS], *[f"m_d_{y}" for y in BASELINE_YEARS],
+            "d_event_m", "z_m", "d_excess_m", "d_raw", "z_parcel", "d_excess", "d_mahal"]
     missing = [c for c in need if c not in meta.columns]
     assert not missing, f"{PARCEL_SCORES_CSV}: missing columns {missing}."
     assert meta[ID_COL].is_unique, f"{PARCEL_SCORES_CSV}: {ID_COL} not unique."
@@ -311,7 +312,10 @@ def part1_aef(meta_orch: pd.DataFrame):
     n, n_damaged = len(meta_orch), int(label.sum())
 
     auc_rows, contrast_rows, verdict_rows = [], [], []
-    SCORES = {"d_raw": "cosine", "z_parcel": "cosine", "d_excess": "cosine", "d_mahal": "mahalanobis"}
+    # v2-F1: d_event_m (primary, E1), z_m, d_excess_m; d_raw / z_parcel / d_excess
+    # (unmatched 5-year centroid) kept as descriptive rows.
+    SCORES = {"d_event_m": "cosine", "z_m": "cosine", "d_excess_m": "cosine",
+              "d_raw": "cosine", "z_parcel": "cosine", "d_excess": "cosine", "d_mahal": "mahalanobis"}
     res_2024 = {}
     for name, metric in SCORES.items():
         arr = meta_orch[name].to_numpy()
@@ -324,35 +328,53 @@ def part1_aef(meta_orch: pd.DataFrame):
             f"CI_two_stage=[{res['ci_low_two_stage']:.4f},{res['ci_high_two_stage']:.4f}]")
 
     for y in BASELINE_YEARS:
-        arr = meta_orch[f"loo_d_{y}"].to_numpy()
-        res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
-        auc_rows.append(auc_row("AEF", "d_raw", "cosine", y, "pseudo", n, n_damaged, res))
+        for kind, fmt in (("pseudo", "loo_d_{y}"), ("matched_event", "m_d_{y}")):
+            arr = meta_orch[fmt.format(y=y)].to_numpy()
+            res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+            auc_rows.append(auc_row("AEF", fmt.format(y=y), "cosine", y, kind, n, n_damaged, res))
 
+    # E2 (v2-F1): matched contrast, paired two-stage replicates for all terms
+    cm = agg_eval.contrast_matched(
+        {y: meta_orch[f"m_d_{y}"].to_numpy() for y in BASELINE_YEARS},
+        {y: meta_orch[f"loo_d_{y}"].to_numpy() for y in BASELINE_YEARS},
+        label, district, BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED)
+    population.assert_same_districts(cm.pop("elig_codes"), common_codes, "AEF contrast_m")
+    contrast_rows.append(dict(model="AEF", score="d_event_m", metric="cosine",
+                              contrast_type="matched (v2-F1, E2)", **cm))
+    log(f"  Contrast_m (mean_Y AUC(m_Y) - AUC(p_Y)): {cm['contrast']:.4f}  "
+        f"CI_two_stage=[{cm['ci_low_two_stage']:.4f},{cm['ci_high_two_stage']:.4f}]")
+    # unmatched v1 contrast d_raw vs loo_d_Y, descriptive only
     scores_by_year = {y: meta_orch[f"loo_d_{y}"].to_numpy() for y in BASELINE_YEARS}
     scores_by_year[EVENT_YEAR] = meta_orch["d_raw"].to_numpy()
     cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, BASELINE_YEARS, EVENT_YEAR,
                                         MIN_PER_CLASS, N_BOOT, SEED)
-    contrast_rows.append(dict(model="AEF", score="d_raw", metric="cosine", **cres))
-    log(f"  d_raw contrast (2024 - mean(pseudo)): {cres['contrast']:.4f}  "
+    contrast_rows.append(dict(model="AEF", score="d_raw", metric="cosine",
+                              contrast_type="unmatched d_raw (v1, descriptive)", **cres))
+    log(f"  d_raw contrast (unmatched, descriptive): {cres['contrast']:.4f}  "
         f"CI_two_stage=[{cres['ci_low_two_stage']:.4f},{cres['ci_high_two_stage']:.4f}]")
 
-    cond1 = bool(res_2024["d_raw"]["ci_low_two_stage"] > 0.5)
-    cond2 = bool(cres["ci_low_two_stage"] > 0)
-    cond3 = bool(res_2024["z_parcel"]["ci_low_two_stage"] > 0.5)
-    verdict_rows.append(dict(
-        model="AEF", score="d_raw", metric="cosine", z_score="z_parcel", z_source="existing",
+    verdict_rows.append(decision_rule_row("AEF", "d_event_m", "cosine", "z_m", "existing",
+                                          res_2024["d_event_m"], cm, res_2024["z_m"]))
+    return auc_rows, contrast_rows, verdict_rows, res_2024
+
+
+def decision_rule_row(model: str, score: str, metric: str, z_score: str, z_source: str,
+                      res_e: dict, res_c: dict, res_z: dict) -> dict:
+    """One decision-rule row (event AUC, matched contrast, z-version AUC)."""
+    cond1 = bool(res_e["ci_low_two_stage"] > 0.5)
+    cond2 = bool(res_c["ci_low_two_stage"] > 0)
+    cond3 = bool(res_z["ci_low_two_stage"] > 0.5)
+    log(f"  {model} {score} decision-rule conditions: cond1={cond1} cond2={cond2} cond3={cond3}")
+    return dict(
+        model=model, score=score, metric=metric, z_score=z_score, z_source=z_source,
         cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
         cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
-        auc_2024=res_2024["d_raw"]["auc"],
-        auc_2024_ci_low_two_stage=res_2024["d_raw"]["ci_low_two_stage"],
-        auc_2024_ci_high_two_stage=res_2024["d_raw"]["ci_high_two_stage"],
-        contrast=cres["contrast"], contrast_ci_low_two_stage=cres["ci_low_two_stage"],
-        z_auc_2024=res_2024["z_parcel"]["auc"],
-        z_auc_2024_ci_low_two_stage=res_2024["z_parcel"]["ci_low_two_stage"],
-    ))
-    log(f"  AEF d_raw verdict: cond1={cond1} cond2={cond2} cond3={cond3} "
-        f"all_conditions_hold={cond1 and cond2 and cond3}")
-    return auc_rows, contrast_rows, verdict_rows, res_2024
+        auc_2024=res_e["auc"], auc_2024_ci_low_two_stage=res_e["ci_low_two_stage"],
+        auc_2024_ci_high_two_stage=res_e["ci_high_two_stage"],
+        contrast=res_c["contrast"], contrast_ci_low_two_stage=res_c["ci_low_two_stage"],
+        contrast_ci_high_two_stage=res_c["ci_high_two_stage"],
+        z_auc_2024=res_z["auc"], z_auc_2024_ci_low_two_stage=res_z["ci_low_two_stage"],
+    )
 
 
 # =============================================================================
@@ -435,74 +457,93 @@ def confirm_s2_pseudo_is_loo() -> None:
 # =============================================================================
 # Sentinel-2: Part 1 (B15) MAIN rows (incl. constructed z-version)
 # =============================================================================
-def part1_s2(s2: pd.DataFrame, score_names: list[str], score_meta: dict):
+def part1_s2(s2: pd.DataFrame, score_names: list[str], score_meta: dict, meta: pd.DataFrame):
     header("PART 1 (B15) - Sentinel-2: MAIN tables (incl. constructed z-version)")
     confirm_s2_pseudo_is_loo()
 
     is_orch = ((s2[CLASS_COL] == ORCHARD) & s2["in_common"]).to_numpy()   # v2-F3 / D7
     label_all = s2["label"].to_numpy()
     okres_all = s2[DISTRICT_COL].to_numpy()
+    # D7: AEF d_event_m aligned to the S2 rows (same parcels, same districts)
+    aef_ev = meta.set_index(ID_COL)["d_event_m"].reindex(s2[ID_COL]).to_numpy()
 
-    auc_rows, contrast_rows, verdict_rows = [], [], []
+    auc_rows, contrast_rows, verdict_rows, paired_rows = [], [], [], []
     for name in score_names:
         metric = score_meta[name]["metric"]
+        # descriptive: the original 2024 score (5-year reference)
         raw2024 = s2[name].to_numpy()
         mask2024 = is_orch & np.isfinite(raw2024)
-        dmg2024 = -raw2024[mask2024]
-        lab2024, dist2024 = label_all[mask2024], okres_all[mask2024]
-        res2024 = agg_eval.stratified_auc_two_stage(dmg2024, lab2024, dist2024, MIN_PER_CLASS, N_BOOT, SEED)
-        auc_rows.append(auc_row("Sentinel-2", name, metric, EVENT_YEAR, "event",
-                                 int(mask2024.sum()), int(lab2024.sum()), res2024))
+        res_raw = agg_eval.stratified_auc_two_stage(
+            -raw2024[mask2024], label_all[mask2024], okres_all[mask2024], MIN_PER_CLASS, N_BOOT, SEED)
+        auc_rows.append(auc_row("Sentinel-2", name, metric, EVENT_YEAR, "event_unmatched",
+                                 int(mask2024.sum()), int(label_all[mask2024].sum()), res_raw))
 
-        orch_idx = np.flatnonzero(is_orch)
-        lab_orch, dist_orch = label_all[orch_idx], okres_all[orch_idx]
-        scores_by_year = {}
+        # v2-F1: matched event score {name}_eventm (E1 analogue)
+        evm = s2[f"{name}_eventm"].to_numpy()
+        maskm = is_orch & np.isfinite(evm)
+        lab_m, dist_m = label_all[maskm], okres_all[maskm]
+        res2024 = agg_eval.stratified_auc_two_stage(-evm[maskm], lab_m, dist_m, MIN_PER_CLASS, N_BOOT, SEED)
+        auc_rows.append(auc_row("Sentinel-2", f"{name}_eventm", metric, EVENT_YEAR, "event",
+                                 int(maskm.sum()), int(lab_m.sum()), res2024))
+        # D7: AEF on exactly the same parcels / districts (same draws => paired)
+        if not np.isfinite(aef_ev[maskm]).all():
+            raise AssertionError(f"AEF d_event_m missing on the {name}_eventm population.")
+        res_aef = agg_eval.stratified_auc_two_stage(aef_ev[maskm], lab_m, dist_m, MIN_PER_CLASS,
+                                                    N_BOOT, SEED, draws=res2024["draws"])
+        dres = agg_eval.stratified_diff(-evm[maskm], aef_ev[maskm], lab_m, dist_m, MIN_PER_CLASS, N_BOOT, SEED)
+        paired_rows.append(dict(
+            s2_score=f"{name}_eventm", metric=metric, n=int(maskm.sum()), n_damaged=int(lab_m.sum()),
+            n_eligible=res2024["n_eligible"],
+            eligible_districts=";".join(str(c) for c in res2024["draws"].elig_codes),
+            s2_auc=res2024["auc"], s2_ci_low_two_stage=res2024["ci_low_two_stage"],
+            s2_ci_high_two_stage=res2024["ci_high_two_stage"],
+            aef_score="d_event_m", aef_auc=res_aef["auc"],
+            aef_ci_low_two_stage=res_aef["ci_low_two_stage"], aef_ci_high_two_stage=res_aef["ci_high_two_stage"],
+            diff_s2_minus_aef=dres["diff"], diff_ci_low_two_stage=dres["ci_low_two_stage"],
+            diff_ci_high_two_stage=dres["ci_high_two_stage"]))
+
+        pseudo_by_year, event_by_year = {}, {}
         for y in BASELINE_YEARS:
             col = f"{name}_pseudo{y}"
             rawY = s2[col].to_numpy()
             maskY = is_orch & np.isfinite(rawY)
-            dmgY = -rawY[maskY]
             resY = agg_eval.stratified_auc_two_stage(
-                dmgY, label_all[maskY], okres_all[maskY], MIN_PER_CLASS, N_BOOT, SEED)
-            auc_rows.append(auc_row("Sentinel-2", name, metric, y, "pseudo",
+                -rawY[maskY], label_all[maskY], okres_all[maskY], MIN_PER_CLASS, N_BOOT, SEED)
+            auc_rows.append(auc_row("Sentinel-2", col, metric, y, "pseudo",
                                      int(maskY.sum()), int(label_all[maskY].sum()), resY))
-            scores_by_year[y] = -s2[col].to_numpy()[orch_idx]
-        scores_by_year[EVENT_YEAR] = -s2[name].to_numpy()[orch_idx]
+            pseudo_by_year[y] = -rawY[is_orch]
+            event_by_year[y] = -s2[f"{name}_event{y}"].to_numpy()[is_orch]
 
-        cres = agg_eval.contrast_vs_pseudo(scores_by_year, lab_orch, dist_orch,
-                                            BASELINE_YEARS, EVENT_YEAR, MIN_PER_CLASS, N_BOOT, SEED)
-        contrast_rows.append(dict(model="Sentinel-2", score=name, metric=metric, **cres))
+        orch_idx = np.flatnonzero(is_orch)
+        lab_orch, dist_orch = label_all[orch_idx], okres_all[orch_idx]
+        cm = agg_eval.contrast_matched(event_by_year, pseudo_by_year, lab_orch, dist_orch,
+                                       BASELINE_YEARS, MIN_PER_CLASS, N_BOOT, SEED)
+        cm.pop("elig_codes")
+        contrast_rows.append(dict(model="Sentinel-2", score=f"{name}_eventm", metric=metric,
+                                  contrast_type="matched (v2-F1, E2)", **cm))
 
-        # --- constructed z-version (per supervisor's 2026-10-12 instruction) ---
+        # --- constructed z-version (supervisor's 2026-10-12 instruction), v2-F1:
+        # event = the matched {name}_eventm instead of the 5-year-reference score
         pseudo_mat = np.column_stack([s2[f"{name}_pseudo{y}"].to_numpy() for y in BASELINE_YEARS])
-        event_raw_full = s2[name].to_numpy()
-        z_raw, n_insufficient = controls.zscore_from_pseudo(event_raw_full, pseudo_mat, min_valid=3)
+        z_raw, n_insufficient = controls.zscore_from_pseudo(evm, pseudo_mat, min_valid=3)
         damage_z = -z_raw  # same fixed sign convention as the raw scores, never flipped
         maskz = is_orch & np.isfinite(damage_z)
         resz = agg_eval.stratified_auc_two_stage(
             damage_z[maskz], label_all[maskz], okres_all[maskz], MIN_PER_CLASS, N_BOOT, SEED)
-        zscore_name = f"{name}_z"
+        zscore_name = f"{name}_z_m"
         auc_rows.append(auc_row("Sentinel-2", zscore_name, metric, EVENT_YEAR, "event",
                                  int(maskz.sum()), int(label_all[maskz].sum()), resz))
-        log(f"  {name}: constructed z -- {n_insufficient} orchard parcel(s) with "
+        log(f"  {name}: constructed z_m -- {n_insufficient} orchard parcel(s) with "
             f"< 3 non-NaN pseudo-year values (z=NaN there, excluded); z AUC "
             f"n={int(maskz.sum())} orchards.")
 
-        cond1 = bool(res2024["ci_low_two_stage"] > 0.5)
-        cond2 = bool(cres["ci_low_two_stage"] > 0)
-        cond3 = bool(resz["ci_low_two_stage"] > 0.5)
-        verdict_rows.append(dict(
-            model="Sentinel-2", score=name, metric=metric, z_score=zscore_name,
-            z_source="constructed_in_13",
-            cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
-            cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
-            auc_2024=res2024["auc"], auc_2024_ci_low_two_stage=res2024["ci_low_two_stage"],
-            auc_2024_ci_high_two_stage=res2024["ci_high_two_stage"],
-            contrast=cres["contrast"], contrast_ci_low_two_stage=cres["ci_low_two_stage"],
-            z_auc_2024=resz["auc"], z_auc_2024_ci_low_two_stage=resz["ci_low_two_stage"],
-        ))
+        verdict_rows.append(decision_rule_row("Sentinel-2", f"{name}_eventm", metric, zscore_name,
+                                              "constructed_in_13", res2024, cm, resz))
     log(f"\n  Computed MAIN rows for all {len(score_names)} Sentinel-2 scores "
-        f"(event + {len(BASELINE_YEARS)} pseudo + contrast + constructed-z).")
+        f"(event + {len(BASELINE_YEARS)} pseudo + matched contrast + constructed z_m + D7 AEF pairing).")
+    P = pd.DataFrame(paired_rows)
+    P.to_csv(OUT / "MAIN_s2_paired.csv", index=False)
+    log(f"  Saved MAIN_s2_paired.csv ({len(P)} rows; D7: AEF d_event_m on each S2 population)")
     return auc_rows, contrast_rows, verdict_rows
 
 
@@ -556,9 +597,10 @@ def part2_a2_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
     ref_primary = ref_z = None
     for set_name, df in sets.items():
         rows, res_primary, res_z, _cres = controls.stability_split_one_set(
-            set_name, "AEF", df, "d_raw", "z_parcel", "loo_d_{y}",
+            set_name, "AEF", df, "d_event_m", "z_m", "loo_d_{y}",
             BASELINE_YEARS, EVENT_YEAR, MIN_PER_CLASS, N_BOOT, SEED,
-            label_col="label", district_col=DISTRICT_COL, metric="cosine", log=log)
+            label_col="label", district_col=DISTRICT_COL, metric="cosine", log=log,
+            matched_col_fmt="m_d_{y}")   # v2-F1
         all_rows.extend(rows)
         if set_name == "all":
             ref_primary, ref_z = res_primary, res_z
@@ -568,11 +610,11 @@ def part2_a2_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
 
 def check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024) -> None:
     header("PART 2 (A2) - consistency check: subset 'all' must reproduce Part 1")
-    assert abs(ref_primary["auc"] - part1_res_2024["d_raw"]["auc"]) < 1e-9, (
-        "A2 'all' d_raw AUC does not reproduce Part 1's AEF d_raw AUC.")
-    assert abs(ref_z["auc"] - part1_res_2024["z_parcel"]["auc"]) < 1e-9, (
-        "A2 'all' z_parcel AUC does not reproduce Part 1's AEF z_parcel AUC.")
-    log("  CONFIRMED: A2 subset 'all' reproduces Part 1's AEF d_raw / z_parcel point estimates exactly.")
+    assert abs(ref_primary["auc"] - part1_res_2024["d_event_m"]["auc"]) < 1e-9, (
+        "A2 'all' d_event_m AUC does not reproduce Part 1's AEF d_event_m AUC.")
+    assert abs(ref_z["auc"] - part1_res_2024["z_m"]["auc"]) < 1e-9, (
+        "A2 'all' z_m AUC does not reproduce Part 1's AEF z_m AUC.")
+    log("  CONFIRMED: A2 subset 'all' reproduces Part 1's AEF d_event_m / z_m point estimates exactly.")
 
 
 def write_a2_table(rows: list[dict]) -> None:
@@ -692,7 +734,7 @@ def main() -> None:
     auc_rows_aef, contrast_rows_aef, verdict_rows_aef, part1_res_2024 = part1_aef(meta_orch)
 
     s2, score_names, score_meta = load_s2()
-    auc_rows_s2, contrast_rows_s2, verdict_rows_s2 = part1_s2(s2, score_names, score_meta)
+    auc_rows_s2, contrast_rows_s2, verdict_rows_s2 = part1_s2(s2, score_names, score_meta, meta)
 
     write_main_tables(auc_rows_aef + auc_rows_s2, contrast_rows_aef + contrast_rows_s2,
                        verdict_rows_aef + verdict_rows_s2)

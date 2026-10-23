@@ -21,6 +21,8 @@ Contents
 - ``stratified_auc_two_stage``  point AUC + CI_fixed + CI_two_stage.
 - ``stratified_diff``           paired AUC difference of two scores.
 - ``contrast_vs_pseudo``        AUC(2024) - mean(AUC(pseudo-years)), paired.
+- ``contrast_matched``          v2-F1: mean_Y [AUC(m_Y) - AUC(p_Y)], paired,
+                                 with matched reference years per Y.
 - ``run_unit_checks``           the three unit checks required before any
                                  runner computes a new result (spec Part 4
                                  "Reproduction gates" / "Order of steps").
@@ -71,7 +73,7 @@ from common.embed_eval import (  # noqa: E402
 __all__ = [
     "aggregate", "tau_from_pseudo_years", "z_score", "per_district_aucs",
     "TwoStageDraws", "make_two_stage_draws", "stratified_auc_two_stage",
-    "stratified_diff", "contrast_vs_pseudo", "run_unit_checks",
+    "stratified_diff", "contrast_vs_pseudo", "contrast_matched", "run_unit_checks",
 ]
 
 MIN_PX_PER_PARCEL_VARIANT = 5   # spec Part 4.1: "n_px < 5 in a variant -> NaN"
@@ -587,6 +589,71 @@ def contrast_vs_pseudo(
                 ci_low_fixed=ci_low_fixed, ci_high_fixed=ci_high_fixed,
                 ci_low_two_stage=ci_low_ts, ci_high_two_stage=ci_high_ts,
                 n=n, n_damaged=n_damaged, n_eligible_districts=K)
+
+
+# =============================================================================
+# v2-F1 contrast_matched()
+# =============================================================================
+def contrast_matched(
+    event_by_year: dict[int, np.ndarray], pseudo_by_year: dict[int, np.ndarray],
+    label: np.ndarray, district: np.ndarray, baseline_years: list[int],
+    min_per_class: int = 20, n_boot: int = 2000, seed: int = 42,
+) -> dict:
+    """v2-F1 matched contrast.
+
+    For every reference year Y in `baseline_years`, the event score m_Y
+    (event year vs the reference years B minus {Y}) and the pseudo score p_Y
+    (year Y vs the same reference years) use identical reference sets, so the
+    two are exchangeable when there is no event effect:
+
+        Contrast_m = sum_k w_k mean_Y [AUC_k(m_Y) - AUC_k(p_Y)] / sum_k w_k,
+        w_k = n1_k * n0_k.
+
+    ONE set of two-stage draws (stage 1 + stage 2) is shared by all 2 x |B|
+    score arrays, so every term is paired. Population = parcels with a finite
+    value in all 2 x |B| arrays.
+
+    Returns
+    -------
+    dict with keys: contrast, auc_event_mean (mean_Y AUC(m_Y)),
+    auc_pseudo_mean (mean_Y AUC(p_Y)), ci_low_fixed, ci_high_fixed,
+    ci_low_two_stage, ci_high_two_stage, n, n_damaged, n_eligible_districts,
+    elig_codes.
+    """
+    label = np.asarray(label, dtype=np.float64)
+    district = np.asarray(district)
+    ok = np.ones(len(label), dtype=bool)
+    for y in baseline_years:
+        ok &= np.isfinite(np.asarray(event_by_year[y], dtype=np.float64))
+        ok &= np.isfinite(np.asarray(pseudo_by_year[y], dtype=np.float64))
+    lab, dist = label[ok], district[ok]
+    n, n_damaged = len(lab), int(lab.sum())
+
+    draws = make_two_stage_draws(lab, dist, min_per_class, n_boot, seed)
+    K = len(draws.elig_codes)
+    if K == 0:
+        return dict(contrast=np.nan, auc_event_mean=np.nan, auc_pseudo_mean=np.nan,
+                    ci_low_fixed=np.nan, ci_high_fixed=np.nan,
+                    ci_low_two_stage=np.nan, ci_high_two_stage=np.nan,
+                    n=n, n_damaged=n_damaged, n_eligible_districts=0, elig_codes=draws.elig_codes)
+
+    weights = draws.weights
+    d_fixed, d_ts, a_ev, a_ps = [], [], [], []
+    for y in baseline_years:
+        k_m, f_m, t_m = _two_stage_core(np.asarray(event_by_year[y], dtype=np.float64)[ok], draws)
+        k_p, f_p, t_p = _two_stage_core(np.asarray(pseudo_by_year[y], dtype=np.float64)[ok], draws)
+        a_ev.append(float((k_m * weights).sum() / weights.sum()))
+        a_ps.append(float((k_p * weights).sum() / weights.sum()))
+        d_fixed.append(f_m - f_p)
+        d_ts.append(t_m - t_p)
+    contrast = float(np.mean(a_ev) - np.mean(a_ps))
+    ci_low_fixed, ci_high_fixed = ci95(np.mean(d_fixed, axis=0))
+    ci_low_ts, ci_high_ts = ci95(np.mean(d_ts, axis=0))
+    return dict(contrast=contrast, auc_event_mean=float(np.mean(a_ev)),
+                auc_pseudo_mean=float(np.mean(a_ps)),
+                ci_low_fixed=ci_low_fixed, ci_high_fixed=ci_high_fixed,
+                ci_low_two_stage=ci_low_ts, ci_high_two_stage=ci_high_ts,
+                n=n, n_damaged=n_damaged, n_eligible_districts=K, elig_codes=draws.elig_codes)
 
 
 # =============================================================================

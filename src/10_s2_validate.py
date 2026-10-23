@@ -427,6 +427,16 @@ def run_step2(cfg, ids, classes, X, meta):
         log(f"Pseudo-year {y}: event = {y}, baseline = {other} (leave-one-out of B)")
         SCORES_PSEUDO[y] = compute_scores_for_point(cfg, X, y, other)
 
+    # v2-F1: matched event versions -- event year scored against the SAME
+    # reference years B minus {Y} as pseudo-year Y (>= min_valid_baseline valid
+    # reference years, as for the pseudo-years). `_eventm` = mean over Y of the
+    # five matched versions, NaN unless all five are finite.
+    SCORES_EVENT_M = {}
+    for y in cfg["baseline_years"]:
+        other = [b for b in cfg["baseline_years"] if b != y]
+        log(f"Matched event version for Y={y}: event = {cfg['event_year']}, baseline = {other}")
+        SCORES_EVENT_M[y] = compute_scores_for_point(cfg, X, cfg["event_year"], other)
+
     is_orch = classes == cfg["orchard"]
     is_vin = classes == cfg["vinice"]
     rows = []
@@ -453,11 +463,21 @@ def run_step2(cfg, ids, classes, X, meta):
     for y in cfg["baseline_years"]:
         for name in SCORE_NAMES:
             sc[f"{name}_pseudo{y}"] = SCORES_PSEUDO[y][name]
+    for y in cfg["baseline_years"]:                      # v2-F1 matched event versions
+        for name in SCORE_NAMES:
+            sc[f"{name}_event{y}"] = SCORES_EVENT_M[y][name]
+    for name in SCORE_NAMES:
+        mat = np.column_stack([SCORES_EVENT_M[y][name] for y in cfg["baseline_years"]])
+        sc[f"{name}_eventm"] = np.where(np.isfinite(mat).all(axis=1), mat.mean(axis=1), np.nan)
+    log("v2-F1: added {score}_event{Y} (2024 vs B minus {Y}) and {score}_eventm "
+        "(mean of the five, NaN unless all five are finite)")
     sc.to_csv(OUT / "s2_parcel_scores.csv", index=False)
     log(f"\nSaved s2_parcel_scores.csv ({len(sc):,} rows, {sc.shape[1]} columns: "
         f"{len(['ID_DPB','KULTURANAZ','OKRES_KOD','VYSKA','SVAZITOST','stable','label','d_raw','in_common'])} "
         f"metadata + {len(SCORE_NAMES)} event-year scores + "
-        f"{len(cfg['baseline_years'])}x{len(SCORE_NAMES)} pseudo-year scores)")
+        f"{len(cfg['baseline_years'])}x{len(SCORE_NAMES)} pseudo-year scores + "
+        f"{len(cfg['baseline_years'])}x{len(SCORE_NAMES)} matched event versions + "
+        f"{len(SCORE_NAMES)} _eventm)")
 
     return SCORES_EVENT, SCORES_PSEUDO
 

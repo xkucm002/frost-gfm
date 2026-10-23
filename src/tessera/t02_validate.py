@@ -218,7 +218,8 @@ def load_and_align():
     # --- AEF parcel_scores.csv ----------------------------------------------
     aef = pd.read_csv(cfg["parcel_scores_csv"])
     need_aef = [idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "stable",
-                "label", "d_raw", "z_parcel", "d_excess", "d_mahal", "tessera_valid", "in_common"]
+                "label", "d_raw", "z_parcel", "d_excess", "d_mahal", "tessera_valid", "in_common",
+                "d_event_m", "z_m", "d_excess_m"]
     missing = [c for c in need_aef if c not in aef.columns]
     if missing:
         fail(f"{cfg['parcel_scores_csv']}: missing expected columns {missing}.")
@@ -546,8 +547,11 @@ def compute_deltas(E, base, ev):
 
 
 def metric_scores(Eb, centroid5, cen_m, base, E_ev, dist_fn):
-    """loo_d_y / d_raw / z_parcel / d_excess under one distance function."""
+    """loo_d_y / d_raw / z_parcel / d_excess under one distance function, plus
+    the v2-F1 matched scores m_d_y = dist(e_2024, c_-y), d_event_m = mean_y m_d_y,
+    z_m and d_excess_m (same reference years as loo_d_y = p_y)."""
     loo_d = {y: dist_fn(Eb[i], cen_m[y]) for i, y in enumerate(base)}
+    m_d = {y: dist_fn(E_ev, cen_m[y]) for y in base}
     d_raw = dist_fn(E_ev, centroid5)
     LOO = np.column_stack([loo_d[y] for y in base])
     loo_mean, loo_sd = LOO.mean(axis=1), LOO.std(axis=1, ddof=1)
@@ -555,7 +559,12 @@ def metric_scores(Eb, centroid5, cen_m, base, E_ev, dist_fn):
     z_parcel = np.full(len(d_raw), np.nan)
     z_parcel[~sd0] = (d_raw[~sd0] - loo_mean[~sd0]) / loo_sd[~sd0]
     d_excess = d_raw - loo_mean
-    return loo_d, d_raw, z_parcel, d_excess, sd0
+    d_event_m = np.column_stack([m_d[y] for y in base]).mean(axis=1)
+    z_m = np.full(len(d_raw), np.nan)
+    z_m[~sd0] = (d_event_m[~sd0] - loo_mean[~sd0]) / loo_sd[~sd0]
+    d_excess_m = d_event_m - loo_mean
+    matched = dict(m_d=m_d, d_event_m=d_event_m, z_m=z_m, d_excess_m=d_excess_m)
+    return loo_d, d_raw, z_parcel, d_excess, sd0, matched
 
 
 def compute_tessera_scores(E, meta, base, ev):
@@ -570,7 +579,7 @@ def compute_tessera_scores(E, meta, base, ev):
 
     by_metric = {}
     for metric, dist_fn in DIST_FNS.items():
-        loo_d, d_raw, z_parcel, d_excess, sd0 = metric_scores(
+        loo_d, d_raw, z_parcel, d_excess, sd0, matched = metric_scores(
             Eb, centroid5, cen_m, base, E[ev], dist_fn)
         log(f"  [{metric}] parcels with sd(loo_d) == 0 (z_parcel -> NaN): "
             f"{int(sd0.sum())}")
@@ -578,7 +587,7 @@ def compute_tessera_scores(E, meta, base, ev):
             fail(f"[{metric}] d_raw <= 0 for some valid parcel; "
                  "log(d_raw) would be undefined downstream (Analysis D).")
         by_metric[metric] = dict(loo_d=loo_d, d_raw=d_raw, z_parcel=z_parcel,
-                                  d_excess=d_excess, sd0=sd0)
+                                  d_excess=d_excess, sd0=sd0, **matched)
 
     is_orch = (meta["KULTURANAZ"] == cfg["orchard"]).to_numpy()
     X = np.vstack([delta_b[y][is_orch] for y in base])
@@ -608,6 +617,11 @@ def save_tessera_parcel_scores(ids, meta, scores, base, ev):
         sc[f"d_raw_{metric}"] = s["d_raw"]
         sc[f"z_parcel_{metric}"] = s["z_parcel"]
         sc[f"d_excess_{metric}"] = s["d_excess"]
+        for y in base:                                       # v2-F1
+            sc[f"m_d_{y}_{metric}"] = s["m_d"][y]
+        sc[f"d_event_m_{metric}"] = s["d_event_m"]
+        sc[f"z_m_{metric}"] = s["z_m"]
+        sc[f"d_excess_m_{metric}"] = s["d_excess_m"]
     sc["d_mahal"] = scores["d_mahal"]
     sc.to_csv(OUT / "tessera_parcel_scores.csv", index=False)
     log(f"\n  Saved tessera_parcel_scores.csv ({len(sc):,} rows, "
@@ -637,7 +651,7 @@ def analysis_a(meta, scores):
     score_specs = []
     for metric in ("cosine", "euclidean"):
         s = scores[metric]
-        for name in ("d_raw", "z_parcel", "d_excess"):
+        for name in ("d_event_m", "z_m", "d_excess_m", "d_raw", "z_parcel", "d_excess"):  # v2-F1
             score_specs.append((name, metric, s[name][is_orch]))
     score_specs.append(("d_mahal", "mahalanobis", scores["d_mahal"][is_orch]))
 
@@ -921,6 +935,9 @@ def analysis_e(meta, scores, T_auc):
 
     rows = []
     aef_scores = {
+        "d_event_m": ("cosine", meta.loc[is_orch, "d_event_m"].to_numpy()),    # v2-F1
+        "z_m": ("cosine", meta.loc[is_orch, "z_m"].to_numpy()),
+        "d_excess_m": ("cosine", meta.loc[is_orch, "d_excess_m"].to_numpy()),
         "d_raw": ("cosine", meta.loc[is_orch, "d_raw"].to_numpy()),
         "z_parcel": ("cosine", meta.loc[is_orch, "z_parcel"].to_numpy()),
         "d_excess": ("cosine", meta.loc[is_orch, "d_excess"].to_numpy()),
@@ -964,7 +981,7 @@ def analysis_e(meta, scores, T_auc):
                                    "ci_low", "ci_high", "n_eligible_districts",
                                    "parcel_set_note"]]
     COMPARE.to_csv(OUT / "COMPARE_models.csv", index=False)
-    log(f"\n  Saved COMPARE_models.csv ({len(COMPARE)} rows = 4 AEF + "
+    log(f"\n  Saved COMPARE_models.csv ({len(COMPARE)} rows = {len(aef_scores)} AEF + "
         f"{len(T_auc)} TESSERA + {len(s2)} Sentinel-2)")
     log_df(COMPARE)
     return COMPARE
