@@ -80,6 +80,7 @@ import matplotlib.pyplot as plt
 # regardless of how this script is invoked.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tessera.config_tessera import frost_config  # noqa: E402  (config.py paths)
 from tessera.config_tessera import (  # noqa: E402
     ROOT, RAW_DIR, RESULTS_DIR, PROCESSED_DIR, LPIS_GPKG,
     ID_COL, CLASS_COL, DISTRICT_COL, ORCHARD_LABEL, EMB_COLS, YEARS,
@@ -106,8 +107,8 @@ TESSERA_PARCEL_SCORES_CSV = T02_DIR / "tessera_parcel_scores.csv"
 EXCLUDED_PARCELS_CSV = T02_DIR / "excluded_parcels.csv"
 COMPARE_MODELS_CSV = T02_DIR / "COMPARE_models.csv"
 T_PSEUDO_YEARS_CSV = T02_DIR / "T_pseudo_years.csv"
-AEF_PARCEL_SCORES_CSV = ROOT / "results" / "04_validate_szif" / "parcel_scores.csv"
-AEF_OUT_DIR = ROOT / "results" / "12_aggregation_test"
+AEF_PARCEL_SCORES_CSV = frost_config.RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv"
+AEF_OUT_DIR = frost_config.RESULTS_DIR / "12_aggregation_test"
 
 OUT = RESULTS_DIR / "t04_aggregation_test"
 FIG = OUT / "figures"

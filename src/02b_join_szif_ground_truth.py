@@ -20,17 +20,22 @@ Spoustej z korene projektu (~/frost-gfm), skript pouziva relativni cesty.
 """
 
 import os
+import sys
+from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
+from config import RAW_DIR, PROCESSED_DIR  # noqa: E402
+
 SHP_PATH = r"<windows-data>/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
-SZIF_CSV = "data/raw/szif_jarni_mrazy_2024.csv"
-FILTERED_GPKG = "data/processed/lpis_filtered_national.gpkg"
+SZIF_CSV = str(RAW_DIR / "szif_jarni_mrazy_2024.csv")
+FILTERED_GPKG = str(PROCESSED_DIR / "lpis_filtered_national.gpkg")
 
-OUT_SZIF_BY_DPB = "data/processed/szif_ground_truth_by_dpb.csv"
-OUT_JOINED_GPKG = "data/processed/lpis_filtered_national_with_szif.gpkg"
+OUT_SZIF_BY_DPB = str(PROCESSED_DIR / "szif_ground_truth_by_dpb.csv")
+OUT_JOINED_GPKG = str(PROCESSED_DIR / "lpis_filtered_national_with_szif.gpkg")
 
-os.makedirs("data/processed", exist_ok=True)
+os.makedirs(PROCESSED_DIR, exist_ok=True)
 
 
 def norm_zkod(series):

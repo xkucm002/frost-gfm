@@ -40,6 +40,9 @@ from urllib.parse import unquote, urljoin, urlparse
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
+from config import RAW_DIR  # noqa: E402
+
 BASE = "https://opendata.chmi.cz/meteorology/climate/historical_csv/"
 
 # řádek výpisu: <a href="x">x</a>   04-Sep-2026 08:35   9114630
@@ -188,7 +191,7 @@ def frost_jobs(a):
 
 
 def run_preset(a):
-    out = Path(a.out or "data/raw/chmi")
+    out = Path(a.out or RAW_DIR / "chmi")
     print(f"cílová složka: {out.resolve()}")
     celkem_souboru, celkem_b, chyby = 0, 0, 0
     for popis, url, rx in frost_jobs(a):

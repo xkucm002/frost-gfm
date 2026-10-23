@@ -43,10 +43,12 @@ import pandas as pd
 # Paths / config
 # --------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RAW_META_DIR = REPO_ROOT / "data/raw/chmi/metadata"
-RAW_DAILY_DIR = REPO_ROOT / "data/raw/chmi/data/daily/temperature"
-PROCESSED_DIR = REPO_ROOT / "data/processed"
-RESULTS_DIR = REPO_ROOT / "results/06_chmi"
+sys.path.insert(0, str(REPO_ROOT))  # repo root, for config.py
+import config  # noqa: E402
+RAW_META_DIR = config.RAW_DIR / "chmi/metadata"
+RAW_DAILY_DIR = config.RAW_DIR / "chmi/data/daily/temperature"
+PROCESSED_DIR = config.PROCESSED_DIR
+RESULTS_DIR = config.RESULTS_DIR / "06_chmi"
 LPIS_PATH = PROCESSED_DIR / "lpis_filtered_national.gpkg"
 
 DAILY_PARQUET = PROCESSED_DIR / "chmi_daily_2019_2024.parquet"

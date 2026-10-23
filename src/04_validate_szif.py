@@ -28,10 +28,12 @@ import statsmodels.formula.api as smf
 # CONFIG
 # =============================================================================
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # repo root, for config.py
+from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 CONFIG = dict(
-    csv_dir=ROOT / "data" / "raw" / "gee_exports",
-    szif_csv=ROOT / "data" / "processed" / "szif_ground_truth_by_dpb.csv",
-    out_dir=ROOT / "results" / "04_validate_szif",
+    csv_dir=RAW_DIR / "gee_exports",
+    szif_csv=PROCESSED_DIR / "szif_ground_truth_by_dpb.csv",
+    out_dir=RESULTS_DIR / "04_validate_szif",
     years=[2019, 2020, 2021, 2022, 2023, 2024],
     baseline_years=[2019, 2020, 2021, 2022, 2023],
     event_year=2024,

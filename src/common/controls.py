@@ -36,7 +36,9 @@ import pandas as pd
 import geopandas as gpd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ on sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for config.py
 from common import agg_eval  # noqa: E402
+from config import LPIS_SHP  # noqa: E402
 
 __all__ = [
     "STABLE_CUTOFF", "get_shp_path_local", "derive_stability_groups",
@@ -61,9 +63,9 @@ def get_shp_path_local(log=print) -> Path:
     ``src/01_lpis_national_to_ee.py``, WITHOUT importing that module.
 
     Parses 01's source with ``ast``, locates the
-    ``SHP_PATH_LOCAL = os.path.join(PROJECT_ROOT, ...)`` assignment, and
+    ``SHP_PATH_LOCAL = ...`` assignment, and
     evaluates just that one expression in a minimal namespace with ``os``
-    and ``PROJECT_ROOT`` bound exactly as 01 itself binds them (``PROJECT_ROOT
+    and ``PROJECT_ROOT`` / ``LPIS_SHP`` (config.py) bound as 01 binds them (``PROJECT_ROOT
     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))``, i.e.
     the repo root two levels above 01's own file). If 01's path
     construction ever changes, this follows it automatically; nothing here
@@ -76,7 +78,7 @@ def get_shp_path_local(log=print) -> Path:
     tree = ast.parse(src, filename=str(script_01))
 
     project_root = str(script_01.resolve().parents[1])
-    namespace = {"os": os, "PROJECT_ROOT": project_root}
+    namespace = {"os": os, "PROJECT_ROOT": project_root, "LPIS_SHP": LPIS_SHP}
 
     value_node = None
     for node in ast.walk(tree):

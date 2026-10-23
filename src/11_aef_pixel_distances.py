@@ -102,17 +102,18 @@ from config import (  # noqa: E402
     EVENT_YEAR,
     ALL_YEARS,
 )
+from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 
 ROOT = Path(PROJECT_ROOT)
 
 # =============================================================================
 # CONFIG
 # =============================================================================
-GPKG_PATH = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"
-OUT = ROOT / "results" / "11_aef_pixel_distances"
-CSV_DIR = ROOT / "data" / "raw" / "gee_exports_pixel"
-PARQUET_OUT = ROOT / "data" / "processed" / "agg" / "aef_pixel_distances.parquet"
-PARCEL_SCORES_CSV = ROOT / "results" / "04_validate_szif" / "parcel_scores.csv"
+GPKG_PATH = PROCESSED_DIR / "lpis_filtered_national.gpkg"
+OUT = RESULTS_DIR / "11_aef_pixel_distances"
+CSV_DIR = RAW_DIR / "gee_exports_pixel"
+PARQUET_OUT = PROCESSED_DIR / "agg" / "aef_pixel_distances.parquet"
+PARCEL_SCORES_CSV = RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv"
 TASK_IDS_PATH = OUT / "task_ids.txt"
 
 # See module docstring "NOTE on CZECHIA_BBOX" above: copied from
@@ -1005,7 +1006,7 @@ def verify_pixel_csv_inputs() -> None:
     # ---- A.1: the 60 original parcel-mean CSVs (unrelated to pixel export) ---
     header("A.1 - Original parcel-mean CSVs in data/raw/gee_exports/ "
            "(10 per year, 2019-2024)")
-    pm_dir = ROOT / "data" / "raw" / "gee_exports"
+    pm_dir = RAW_DIR / "gee_exports"
     total_pm = 0
     all_ok = True
     for y in ALL_YEARS:

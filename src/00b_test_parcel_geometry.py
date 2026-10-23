@@ -8,9 +8,14 @@ Nic tady nezapisuje do GEE, jen lokální diagnostika nad shapefile.
 """
 
 import os
+import sys
+from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
+from config import OUTPUTS_DIR  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 1. Načtení a základní kontrola CRS
@@ -145,10 +150,10 @@ print(
 # ---------------------------------------------------------------------------
 # 8. Export pro pozdější referenci
 # ---------------------------------------------------------------------------
-os.makedirs("outputs", exist_ok=True)
-df_threshold.to_csv("outputs/geometry_test_threshold.csv", index=False)
-df_buffer.to_csv("outputs/geometry_test_buffer.csv", index=False)
+os.makedirs(OUTPUTS_DIR, exist_ok=True)
+df_threshold.to_csv(OUTPUTS_DIR / "geometry_test_threshold.csv", index=False)
+df_buffer.to_csv(OUTPUTS_DIR / "geometry_test_buffer.csv", index=False)
 gdf[["ID_DPB", "KULTURANAZ", "geom_area_m2", "vymera_m2", "area_diff_pct",
-     "width_proxy_m"]].to_csv("outputs/geometry_diagnostic_full.csv", index=False)
+     "width_proxy_m"]].to_csv(OUTPUTS_DIR / "geometry_diagnostic_full.csv", index=False)
 
 print("\nHotovo. Výstupy uloženy do outputs/.")

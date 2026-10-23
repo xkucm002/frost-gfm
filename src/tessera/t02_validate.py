@@ -83,6 +83,7 @@ import statsmodels.formula.api as smf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tessera import extract_lib  # noqa: E402
+from tessera.config_tessera import frost_config  # noqa: E402  (config.py paths)
 from tessera.config_tessera import (  # noqa: E402
     ROOT,
     RAW_DIR,
@@ -114,9 +115,9 @@ from common.embed_eval import (  # noqa: E402
 # =============================================================================
 CONFIG = dict(
     tessera_dir=RAW_DIR,
-    parcel_scores_csv=ROOT / "results" / "04_validate_szif" / "parcel_scores.csv",
-    frost_dose_csv=ROOT / "data" / "processed" / "frost_dose_parcels.csv",
-    s2_auc_csv=ROOT / "results" / "10_s2" / "S2_auc.csv",
+    parcel_scores_csv=frost_config.RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv",
+    frost_dose_csv=frost_config.PROCESSED_DIR / "frost_dose_parcels.csv",
+    s2_auc_csv=frost_config.RESULTS_DIR / "10_s2" / "S2_auc.csv",
     out_dir=RESULTS_DIR / "t02_validate",
     id_col=ID_COL,
     class_col=CLASS_COL,

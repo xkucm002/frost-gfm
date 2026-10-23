@@ -50,6 +50,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tessera.config_tessera import frost_config  # noqa: E402  (config.py paths)
 from tessera.config_tessera import (  # noqa: E402
     ROOT, RESULTS_DIR, PROCESSED_DIR, LPIS_GPKG,
     ID_COL, CLASS_COL, DISTRICT_COL, ORCHARD_LABEL, YEARS,
@@ -74,7 +75,7 @@ A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "KULTURANAZ"), ("Y",)]
 A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
 A1_K_RANGE = [-2, -1, 0, 1, 2]
 
-LPIS_DATES_CSV = ROOT / "data" / "processed" / "lpis_dates.csv"
+LPIS_DATES_CSV = frost_config.PROCESSED_DIR / "lpis_dates.csv"
 
 T02_DIR = RESULTS_DIR / "t02_validate"
 TESSERA_PARCEL_SCORES_CSV = T02_DIR / "tessera_parcel_scores.csv"
@@ -82,7 +83,7 @@ COMPARE_MODELS_CSV = T02_DIR / "COMPARE_models.csv"
 T_PSEUDO_YEARS_CSV = T02_DIR / "T_pseudo_years.csv"
 TESSERA_PIXEL_PARQUET = PROCESSED_DIR / "tessera_pixel_distances.parquet"
 
-AEF_13_DIR = ROOT / "results" / "13_controls_ci"
+AEF_13_DIR = frost_config.RESULTS_DIR / "13_controls_ci"
 
 OUT = RESULTS_DIR / "t05_controls_ci"
 FIG = OUT / "figures"

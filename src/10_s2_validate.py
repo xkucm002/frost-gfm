@@ -72,12 +72,14 @@ import statsmodels.formula.api as smf
 # CONFIG
 # =============================================================================
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # repo root, for config.py
+from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 CONFIG = dict(
-    s2_dir=ROOT / "data" / "raw" / "s2_exports",
-    szif_csv=ROOT / "data" / "processed" / "szif_ground_truth_by_dpb.csv",
-    parcel_scores_csv=ROOT / "results" / "04_validate_szif" / "parcel_scores.csv",
-    frost_dose_csv=ROOT / "data" / "processed" / "frost_dose_parcels.csv",
-    out_dir=ROOT / "results" / "10_s2",
+    s2_dir=RAW_DIR / "s2_exports",
+    szif_csv=PROCESSED_DIR / "szif_ground_truth_by_dpb.csv",
+    parcel_scores_csv=RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv",
+    frost_dose_csv=PROCESSED_DIR / "frost_dose_parcels.csv",
+    out_dir=RESULTS_DIR / "10_s2",
     id_col="ID_DPB",
     class_col="KULTURANAZ",
     years=[2019, 2020, 2021, 2022, 2023, 2024],

@@ -89,6 +89,7 @@ sys.path.insert(0, PROJECT_ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # src/ for common.*
 
 from config import ALL_YEARS  # noqa: E402
+from config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 from common import agg_eval  # noqa: E402
 from common.embed_eval import stratified_auc  # noqa: E402
 
@@ -113,12 +114,12 @@ CLASS_COL = "KULTURANAZ"
 DISTRICT_COL = "OKRES_KOD"
 ORCHARD_LABEL = "ovocn\u00fd sad"
 
-PIXEL_PARQUET = ROOT / "data" / "processed" / "agg" / "aef_pixel_distances.parquet"
-PARCEL_SCORES_CSV = ROOT / "results" / "04_validate_szif" / "parcel_scores.csv"
-LPIS_GPKG = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"
-R2_STRATIFIED_AUC_CSV = ROOT / "results" / "05_robustness" / "R2_stratified_auc.csv"
+PIXEL_PARQUET = PROCESSED_DIR / "agg" / "aef_pixel_distances.parquet"
+PARCEL_SCORES_CSV = RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv"
+LPIS_GPKG = PROCESSED_DIR / "lpis_filtered_national.gpkg"
+R2_STRATIFIED_AUC_CSV = RESULTS_DIR / "05_robustness" / "R2_stratified_auc.csv"
 
-OUT = ROOT / "results" / "12_aggregation_test"
+OUT = RESULTS_DIR / "12_aggregation_test"
 FIG = OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)

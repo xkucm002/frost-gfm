@@ -8,7 +8,11 @@ here; no path should be hard-coded elsewhere in the TESSERA pipeline.
 This mirrors (but is independent of) the AlphaEarth pipeline's conventions in
 src/04_validate_szif.py (CONFIG dict, ROOT = parents[1] of the script file).
 """
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for config.py
+import config as frost_config  # noqa: E402
 
 # =============================================================================
 # Dataset identity
@@ -33,17 +37,19 @@ EMB_COLS = [f"{COLUMN_PREFIX}{i:03d}" for i in range(EMB_DIM)]
 # =============================================================================
 # Paths
 # =============================================================================
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = frost_config.FROST_ROOT
 
 # --- TESSERA-specific data ---------------------------------------------------
-RAW_DIR = ROOT / "data" / "raw" / "tessera" / DATASET_NAME
-PROCESSED_DIR = ROOT / "data" / "processed" / "tessera"
-RESULTS_DIR = ROOT / "results" / "tessera"
+# RAW_DIR holds TESSERA extraction products written by t00/t01/t03, so it
+# follows FROST_OUT (derived outputs), not FROST_ROOT.
+RAW_DIR = frost_config.FROST_OUT / "data" / "raw" / "tessera" / DATASET_NAME
+PROCESSED_DIR = frost_config.PROCESSED_DIR / "tessera"
+RESULTS_DIR = frost_config.RESULTS_DIR / "tessera"
 
 # --- Shared inputs, produced by the AlphaEarth/LPIS pipeline (src/01-02*.py);
 #     read-only from TESSERA scripts, never written to. ----------------------
-LPIS_GPKG = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"   # EPSG:5514
-SZIF_CSV = ROOT / "data" / "processed" / "szif_ground_truth_by_dpb.csv"
+LPIS_GPKG = frost_config.PROCESSED_DIR / "lpis_filtered_national.gpkg"   # EPSG:5514
+SZIF_CSV = frost_config.PROCESSED_DIR / "szif_ground_truth_by_dpb.csv"
 
 # =============================================================================
 # Shared LPIS/SZIF column names (must match the AlphaEarth pipeline's schema)

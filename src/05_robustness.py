@@ -61,13 +61,15 @@ from sklearn.metrics import roc_auc_score
 # CONFIG
 # =============================================================================
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # repo root, for config.py
+from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 CONFIG = dict(
-    csv_dir=ROOT / "data" / "raw" / "gee_exports",
-    szif_csv=ROOT / "data" / "processed" / "szif_ground_truth_by_dpb.csv",
-    parcel_scores_csv=ROOT / "results" / "04_validate_szif" / "parcel_scores.csv",
-    a_auc_csv=ROOT / "results" / "04_validate_szif" / "A_auc.csv",
-    a_pseudo_csv=ROOT / "results" / "04_validate_szif" / "A_control_pseudo_years.csv",
-    out_dir=ROOT / "results" / "05_robustness",
+    csv_dir=RAW_DIR / "gee_exports",
+    szif_csv=PROCESSED_DIR / "szif_ground_truth_by_dpb.csv",
+    parcel_scores_csv=RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv",
+    a_auc_csv=RESULTS_DIR / "04_validate_szif" / "A_auc.csv",
+    a_pseudo_csv=RESULTS_DIR / "04_validate_szif" / "A_control_pseudo_years.csv",
+    out_dir=RESULTS_DIR / "05_robustness",
     baseline_years_5yr=[2019, 2020, 2021, 2022, 2023],
     B4=[2019, 2020, 2022, 2023],
     event_year=2024,

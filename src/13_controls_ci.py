@@ -74,8 +74,10 @@ import matplotlib.pyplot as plt
 # src/ on sys.path so sibling packages (common) import cleanly regardless
 # of how this script is invoked.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
 
 from common import agg_eval, controls  # noqa: E402
+from config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 from common.embed_eval import stratified_auc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,19 +104,19 @@ A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "KULTURANAZ"), ("Y",)]
 A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
 A1_K_RANGE = [-2, -1, 0, 1, 2]
 
-LPIS_GPKG = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"
-LPIS_DATES_CSV = ROOT / "data" / "processed" / "lpis_dates.csv"
+LPIS_GPKG = PROCESSED_DIR / "lpis_filtered_national.gpkg"
+LPIS_DATES_CSV = PROCESSED_DIR / "lpis_dates.csv"
 
-PARCEL_SCORES_CSV = ROOT / "results" / "04_validate_szif" / "parcel_scores.csv"
-R2_STRATIFIED_AUC_CSV = ROOT / "results" / "05_robustness" / "R2_stratified_auc.csv"
+PARCEL_SCORES_CSV = RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv"
+R2_STRATIFIED_AUC_CSV = RESULTS_DIR / "05_robustness" / "R2_stratified_auc.csv"
 
-S2_PARCEL_SCORES_CSV = ROOT / "results" / "10_s2" / "s2_parcel_scores.csv"
-S2_AUC_CSV = ROOT / "results" / "10_s2" / "S2_auc.csv"
-S2_PSEUDO_CSV = ROOT / "results" / "10_s2" / "S2_pseudo_years.csv"
+S2_PARCEL_SCORES_CSV = RESULTS_DIR / "10_s2" / "s2_parcel_scores.csv"
+S2_AUC_CSV = RESULTS_DIR / "10_s2" / "S2_auc.csv"
+S2_PSEUDO_CSV = RESULTS_DIR / "10_s2" / "S2_pseudo_years.csv"
 
-AEF_PIXEL_PARQUET = ROOT / "data" / "processed" / "agg" / "aef_pixel_distances.parquet"
+AEF_PIXEL_PARQUET = PROCESSED_DIR / "agg" / "aef_pixel_distances.parquet"
 
-OUT = ROOT / "results" / "13_controls_ci"
+OUT = RESULTS_DIR / "13_controls_ci"
 FIG = OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)

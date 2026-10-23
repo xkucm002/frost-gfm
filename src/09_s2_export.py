@@ -51,11 +51,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from config import GEE_PROJECT, ALL_YEARS  # ALL_YEARS == [2019..2024], reused from 01's config
+from config import PROCESSED_DIR, RESULTS_DIR
 
 # =============================================================================
 # CONFIG
 # =============================================================================
-GPKG_PATH = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"
+GPKG_PATH = PROCESSED_DIR / "lpis_filtered_national.gpkg"
 EXPECTED_N_PARCELS = 18718
 ID_COL = "ID_DPB"
 CLASS_COL = "KULTURANAZ"
@@ -96,7 +97,7 @@ SELECTORS = UPLOAD_PROPERTIES + BAND_ORDER  # no geometry
 
 DRIVE_EXPORT_FOLDER = "frost_gfm_2026_s2"
 
-OUT = ROOT / "results" / "09_s2"
+OUT = RESULTS_DIR / "09_s2"
 OUT.mkdir(parents=True, exist_ok=True)
 
 # =============================================================================

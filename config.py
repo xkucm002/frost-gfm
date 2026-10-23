@@ -6,3 +6,25 @@ EMB_BANDS = [f"A{i:02d}" for i in range(64)]   # A00, A01, ..., A63
 BASELINE_YEARS = [2019, 2020, 2021, 2022, 2023]
 EVENT_YEAR = 2024
 ALL_YEARS = BASELINE_YEARS + [EVENT_YEAR]
+
+# ---------------------------------------------------------------------------
+# Paths. FROST_ROOT = repo root (code, external inputs in data/raw);
+# FROST_OUT = base of all derived outputs (data/processed, results, outputs).
+# Both can be set as environment variables; the defaults reproduce the
+# original repo-root-relative paths. A relative FROST_OUT is taken relative
+# to FROST_ROOT.
+# ---------------------------------------------------------------------------
+import os
+from pathlib import Path
+
+FROST_ROOT = Path(os.environ.get("FROST_ROOT", Path(__file__).resolve().parent)).resolve()
+FROST_OUT = Path(os.environ.get("FROST_OUT", FROST_ROOT))
+if not FROST_OUT.is_absolute():
+    FROST_OUT = FROST_ROOT / FROST_OUT
+
+RAW_DIR = FROST_ROOT / "data" / "raw"
+PROCESSED_DIR = FROST_OUT / "data" / "processed"
+RESULTS_DIR = FROST_OUT / "results"
+OUTPUTS_DIR = FROST_OUT / "outputs"
+
+LPIS_SHP = RAW_DIR / "DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
