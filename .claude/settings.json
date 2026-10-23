@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Bash(rm -rf *)",
+      "Bash(earthengine rm *)",
+      "Bash(earthengine task cancel *)"
+    ]
+  }
+}

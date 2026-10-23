@@ -1,0 +1,682 @@
+#!/usr/bin/env python
+"""
+13_controls_ci.py
+
+Last analysis before the article: positive control (A1), stability split
+(A2), and two-stage CIs for the main tables (B15) -- AEF + Sentinel-2.
+TESSERA's counterpart is src/tessera/t05_controls_ci.py.
+
+Does NOT modify any existing script or any file in data/ or results/
+outside data/processed/lpis_dates.csv (a NEW file, explicitly requested by
+the spec) and results/13_controls_ci/. Never deletes anything (no
+rm/unlink). RNG seed 42 everywhere, n_boot=2000. The run log is opened
+INSIDE main() only.
+
+Reuses src/common/agg_eval.py (two-stage bootstrap, contrast vs
+pseudo-years, unit checks) and src/common/embed_eval.py, neither modified.
+New helpers live in src/common/controls.py (also new, not modifying
+anything existing).
+
+Part 0 (LPIS dates, shared)
+----------------------------
+PLATNYOD/KULTURAOD are read from the ORIGINAL national LPIS shapefile
+(SHP_PATH_LOCAL, read straight out of src/01_lpis_national_to_ee.py's
+source text -- 01 itself is never imported, see
+src/common/controls.py:get_shp_path_local). Parsed exactly as 01 does,
+joined onto the 18,718-parcel national set, saved to
+data/processed/lpis_dates.csv (ID_DPB, PLATNYOD, KULTURAOD only -- the
+derived group columns are re-derived identically by both this script and
+t05_controls_ci.py from controls.derive_stability_groups(), so there is
+exactly one place the STABLE_CUTOFF=2019-01-01 rule lives).
+
+Part 1 (B15, main tables)
+----------------------------
+AEF (results/04_validate_szif/parcel_scores.csv, orchards) and Sentinel-2
+(results/10_s2/s2_parcel_scores.csv, orchards) scores, with two-stage CIs
+via agg_eval.stratified_auc_two_stage / contrast_vs_pseudo. Reproduction
+gates (point estimates must equal results/05_robustness/R2_stratified_auc.csv
+for AEF and results/10_s2/{S2_auc,S2_pseudo_years}.csv for Sentinel-2,
+tolerance 1e-6) run right after the agg_eval unit checks, before any new
+result is computed.
+
+Sentinel-2 has no native z-version (10_s2_validate.py never built one), so
+one is CONSTRUCTED here per the supervisor's explicit instruction
+(2026-10-12 follow-up): z = (score_2024 - mean(pseudo2019..2023)) /
+sd(pseudo2019..2023, ddof=1), per parcel, requiring >= 3 non-NaN
+pseudo-year values; damage_z = -z (same fixed sign convention as the raw
+scores, never flipped). Confirmed below (STEP 1, Sentinel-2 section) that
+10_s2_validate.py's *_pseudoYYYY columns are already leave-one-out (event
+year Y excluded from its own baseline), symmetric with AEF/TESSERA's
+z_parcel -- logged explicitly, not assumed. These rows are marked
+z_source="constructed_in_13" in MAIN_verdict.csv.
+
+Part 2 (A2, stability split) and Part 3 (A1, positive control) are AEF-only
+here (orchards for A2, all classes for A1); TESSERA's counterparts are in
+t05_controls_ci.py. The A1 pre-declared rule and the (verbatim, copied
+unchanged) B15/12-aggregation-test decision rule are written to the log
+BEFORE any result in this script is computed (see step0_predeclared_rules,
+called first thing in main()).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+# src/ on sys.path so sibling packages (common) import cleanly regardless
+# of how this script is invoked.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from common import agg_eval, controls  # noqa: E402
+from common.embed_eval import stratified_auc  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# =============================================================================
+# CONFIG
+# =============================================================================
+YEARS = [2019, 2020, 2021, 2022, 2023, 2024]
+BASELINE_YEARS = YEARS[:-1]
+EVENT_YEAR = YEARS[-1]
+ORCHARD = "ovocn\u00fd sad"
+ID_COL = "ID_DPB"
+CLASS_COL = "KULTURANAZ"
+DISTRICT_COL = "OKRES_KOD"
+
+MIN_PER_CLASS = 20      # project-wide district-eligibility threshold (Part 1 / Part 2)
+N_BOOT = 2000
+SEED = 42
+DPI = 300
+
+A1_MIN_PER_STRATUM = 10      # spec Part 3: "min 10 positives and 10 negatives per stratum"
+A1_MIN_ELIGIBLE_STRATA = 5   # spec Part 3: "if fewer than 5 strata are eligible, fall back..."
+A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "KULTURANAZ"), ("Y",)]
+A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
+A1_K_RANGE = [-2, -1, 0, 1, 2]
+
+LPIS_GPKG = ROOT / "data" / "processed" / "lpis_filtered_national.gpkg"
+LPIS_DATES_CSV = ROOT / "data" / "processed" / "lpis_dates.csv"
+
+PARCEL_SCORES_CSV = ROOT / "results" / "04_validate_szif" / "parcel_scores.csv"
+R2_STRATIFIED_AUC_CSV = ROOT / "results" / "05_robustness" / "R2_stratified_auc.csv"
+
+S2_PARCEL_SCORES_CSV = ROOT / "results" / "10_s2" / "s2_parcel_scores.csv"
+S2_AUC_CSV = ROOT / "results" / "10_s2" / "S2_auc.csv"
+S2_PSEUDO_CSV = ROOT / "results" / "10_s2" / "S2_pseudo_years.csv"
+
+AEF_PIXEL_PARQUET = ROOT / "data" / "processed" / "agg" / "aef_pixel_distances.parquet"
+
+OUT = ROOT / "results" / "13_controls_ci"
+FIG = OUT / "figures"
+OUT.mkdir(parents=True, exist_ok=True)
+FIG.mkdir(parents=True, exist_ok=True)
+
+# =============================================================================
+# Pre-declared rules (verbatim)
+# =============================================================================
+# Copied VERBATIM from src/12_aggregation_test.py / src/tessera/t04_aggregation_test.py
+# (both scripts define the identical string). Written originally for the
+# pixel-aggregation decision; reused here per this task's explicit
+# instruction ("Apply the existing PRE-DECLARED DECISION RULE ... copy it
+# verbatim from the 12/t04 logs"), with the adapted application documented
+# immediately below it (not part of the original string).
+DECISION_RULE_VERBATIM = (
+    "Primary score per model: pmean, V0. Pixel-first aggregation is "
+    "considered to reveal a frost signal for a model only if ALL of the "
+    "following hold for the primary score: (1) the 2024 stratified AUC "
+    "two-stage CI lower bound is > 0.5; (2) the contrast 2024 - "
+    "mean(pseudo-years) two-stage CI lower bound is > 0; (3) the z-version "
+    "2024 stratified AUC two-stage CI lower bound is > 0.5. Secondary "
+    "scores (pmed, p90, exc, V1) are exploratory: they are reported in "
+    "full but cannot change the conclusion on their own. All scores are "
+    "reported; none is dropped."
+)
+
+# Copied VERBATIM from the task spec, Part 3 (A1).
+A1_RULE_VERBATIM = (
+    "Positive control. Positives = parcels with culture_change and change_year "
+    "in 2019\u20132024. Negatives = stable_full parcels. Each positive is scored "
+    "in its change year Y (loo_d_Y for Y \u2264 2023, d_raw for 2024) and compared "
+    "with negatives scored in the same year Y. Strata = (Y, OKRES_KOD, "
+    "KULTURANAZ), min 10 positives and 10 negatives per stratum. If fewer "
+    "than 5 strata are eligible, fall back to (Y, OKRES_KOD), then to (Y); "
+    "the level used is logged. The pipeline is considered sensitive to "
+    "known parcel-level change for a model if the stratified AUC two-stage "
+    "CI lower bound is > 0.5 for the primary score (parcel-mean cosine "
+    "distance)."
+)
+
+# =============================================================================
+# Logging -- opened inside main() ONLY.
+# =============================================================================
+_LOG = None
+
+
+def log(*args) -> None:
+    msg = " ".join(str(a) for a in args)
+    print(msg)
+    if _LOG is not None:
+        _LOG.write(msg + "\n")
+        _LOG.flush()
+
+
+def header(t: str) -> None:
+    log("\n" + "=" * 78 + f"\n{t}\n" + "=" * 78)
+
+
+def log_df(df: pd.DataFrame) -> None:
+    log(df.to_string(index=False))
+
+
+auc_row = controls.auc_row  # shared helper (src/common/controls.py)
+
+
+# =============================================================================
+# STEP 0 - pre-declared rules (verbatim; logged BEFORE any result is computed)
+# =============================================================================
+def step0_predeclared_rules() -> None:
+    header("STEP 0 - PRE-DECLARED RULES (verbatim; written before any result "
+           "in this script is computed)")
+    log("\n[B15 decision rule -- copied verbatim from src/12_aggregation_test.py "
+        "/ src/tessera/t04_aggregation_test.py's DECISION_RULE]")
+    log(DECISION_RULE_VERBATIM)
+    log("\nAdapted application in THIS script (not part of the original string, "
+        "logged separately for auditability): applied to every score that has "
+        "pseudo-years (AEF: d_raw; Sentinel-2: all 12 lvl_*/did_* scores; see "
+        "t05_controls_ci.py for TESSERA's d_raw_cosine/d_raw_euclidean). "
+        "Condition (1) = that score's own 2024 stratified AUC two-stage CI "
+        "lower bound > 0.5. Condition (2) = the contrast (2024 - "
+        "mean(pseudo-years)) two-stage CI lower bound > 0. Condition (3) = "
+        "the z-version's 2024 stratified AUC two-stage CI lower bound > 0.5 "
+        "-- for AEF this is the EXISTING z_parcel; for Sentinel-2 (which has "
+        "no native z-version) this is a CONSTRUCTED z, built from the "
+        "existing *_pseudoYYYY columns per the supervisor's explicit "
+        "2026-10-12 instruction (see STEP 1's Sentinel-2 section for the "
+        "exact formula and the leave-one-out confirmation). MAIN_verdict.csv "
+        "logs z_source so every row's provenance is explicit.")
+    log("\nNote on AEF's pooled AUC (per spec): the pooled AUC (district "
+        "block bootstrap, exactly as in 04_validate_szif.py) is left "
+        "UNCHANGED here -- it is not recomputed with a two-stage CI. "
+        "Resampling whole districts already includes the within-district "
+        "parcel-level variance (every parcel in a resampled district is "
+        "counted, not just a point estimate), so a second, explicit "
+        "within-district resampling stage would not add new information "
+        "for the pooled statistic the way it does for the per-district-mean "
+        "stratified statistic. MAIN_auc_two_stage.csv therefore reports only "
+        "the stratified AUC (with both CI_fixed and CI_two_stage), never a "
+        "pooled-AUC column.")
+
+    header("STEP 0 (cont.) - A1 positive-control rule (verbatim)")
+    log(A1_RULE_VERBATIM)
+
+
+# =============================================================================
+# STEP 0b - Part 0: LPIS dates (shared; built here, read-only by t05)
+# =============================================================================
+def part0_lpis_dates() -> pd.DataFrame:
+    header("PART 0 - LPIS PLATNYOD / KULTURAOD dates and stability groups")
+    return controls.compute_lpis_dates(LPIS_GPKG, LPIS_DATES_CSV, log=log)
+
+
+# =============================================================================
+# STEP 1 - unit checks
+# =============================================================================
+def step1_unit_checks() -> None:
+    header("STEP 1 - Unit checks (agg_eval.run_unit_checks)")
+    agg_eval.run_unit_checks(seed=SEED, n_boot=N_BOOT, log=log)
+    log("  All three unit checks (a)/(b)/(c) PASSED.")
+
+
+# =============================================================================
+# AEF: load + reproduction gate
+# =============================================================================
+def load_aef():
+    header("PART 1 (B15) - AEF: load + reproduction gate")
+    meta = pd.read_csv(PARCEL_SCORES_CSV)
+    need = [ID_COL, CLASS_COL, DISTRICT_COL, "label",
+            *[f"loo_d_{y}" for y in BASELINE_YEARS], "d_raw", "z_parcel", "d_excess", "d_mahal"]
+    missing = [c for c in need if c not in meta.columns]
+    assert not missing, f"{PARCEL_SCORES_CSV}: missing columns {missing}."
+    assert meta[ID_COL].is_unique, f"{PARCEL_SCORES_CSV}: {ID_COL} not unique."
+    log(f"  Loaded {PARCEL_SCORES_CSV.name}: {len(meta):,} rows (all classes).")
+
+    meta_orch = meta[meta[CLASS_COL] == ORCHARD].reset_index(drop=True)
+    label = meta_orch["label"].to_numpy()
+    district = meta_orch[DISTRICT_COL].to_numpy()
+    log(f"  Orchards: n={len(meta_orch):,} ({int(label.sum())} damaged / "
+        f"{len(meta_orch) - int(label.sum())} undamaged).")
+
+    header("Reproduction gate - AEF (tolerance 1e-6)")
+    r2 = pd.read_csv(R2_STRATIFIED_AUC_CSV)
+    for _, row in r2.iterrows():
+        col = row["score_used"]
+        assert col in meta_orch.columns, f"{col!r} not found in {PARCEL_SCORES_CSV}."
+        ref_auc = float(row["stratified_auc"])
+        computed, _lo, _hi, nelig, _share = stratified_auc(
+            meta_orch[col].to_numpy(), label, district, MIN_PER_CLASS, N_BOOT, SEED)
+        log(f"  {col} ({int(row['year'])}): computed={computed:.6f}  "
+            f"reference(R2_stratified_auc.csv)={ref_auc:.6f}  n_eligible={nelig}")
+        assert abs(computed - ref_auc) < 1e-6, (
+            f"AEF REPRODUCTION GATE FAILED: {col} stratified AUC {computed} "
+            f"!= R2_stratified_auc.csv {ref_auc}")
+        assert nelig == int(row["n_eligible_districts"]), (
+            f"AEF REPRODUCTION GATE FAILED: {col} n_eligible {nelig} != "
+            f"R2_stratified_auc.csv {int(row['n_eligible_districts'])}")
+    log("\n  AEF REPRODUCTION GATE: PASSED.")
+    return meta, meta_orch
+
+
+# =============================================================================
+# AEF: Part 1 (B15) MAIN rows
+# =============================================================================
+def part1_aef(meta_orch: pd.DataFrame):
+    header("PART 1 (B15) - AEF: MAIN tables")
+    label = meta_orch["label"].to_numpy()
+    district = meta_orch[DISTRICT_COL].to_numpy()
+    n, n_damaged = len(meta_orch), int(label.sum())
+
+    auc_rows, contrast_rows, verdict_rows = [], [], []
+    SCORES = {"d_raw": "cosine", "z_parcel": "cosine", "d_excess": "cosine", "d_mahal": "mahalanobis"}
+    res_2024 = {}
+    for name, metric in SCORES.items():
+        arr = meta_orch[name].to_numpy()
+        res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+        res_2024[name] = res
+        auc_rows.append(auc_row("AEF", name, metric, EVENT_YEAR, "event", n, n_damaged, res))
+        log(f"  {name} ({metric}) 2024: auc={res['auc']:.4f}  "
+            f"CI_fixed=[{res['ci_low_fixed']:.4f},{res['ci_high_fixed']:.4f}]  "
+            f"CI_two_stage=[{res['ci_low_two_stage']:.4f},{res['ci_high_two_stage']:.4f}]")
+
+    for y in BASELINE_YEARS:
+        arr = meta_orch[f"loo_d_{y}"].to_numpy()
+        res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+        auc_rows.append(auc_row("AEF", "d_raw", "cosine", y, "pseudo", n, n_damaged, res))
+
+    scores_by_year = {y: meta_orch[f"loo_d_{y}"].to_numpy() for y in BASELINE_YEARS}
+    scores_by_year[EVENT_YEAR] = meta_orch["d_raw"].to_numpy()
+    cres = agg_eval.contrast_vs_pseudo(scores_by_year, label, district, BASELINE_YEARS, EVENT_YEAR,
+                                        MIN_PER_CLASS, N_BOOT, SEED)
+    contrast_rows.append(dict(model="AEF", score="d_raw", metric="cosine", **cres))
+    log(f"  d_raw contrast (2024 - mean(pseudo)): {cres['contrast']:.4f}  "
+        f"CI_two_stage=[{cres['ci_low_two_stage']:.4f},{cres['ci_high_two_stage']:.4f}]")
+
+    cond1 = bool(res_2024["d_raw"]["ci_low_two_stage"] > 0.5)
+    cond2 = bool(cres["ci_low_two_stage"] > 0)
+    cond3 = bool(res_2024["z_parcel"]["ci_low_two_stage"] > 0.5)
+    verdict_rows.append(dict(
+        model="AEF", score="d_raw", metric="cosine", z_score="z_parcel", z_source="existing",
+        cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
+        cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
+        auc_2024=res_2024["d_raw"]["auc"],
+        auc_2024_ci_low_two_stage=res_2024["d_raw"]["ci_low_two_stage"],
+        auc_2024_ci_high_two_stage=res_2024["d_raw"]["ci_high_two_stage"],
+        contrast=cres["contrast"], contrast_ci_low_two_stage=cres["ci_low_two_stage"],
+        z_auc_2024=res_2024["z_parcel"]["auc"],
+        z_auc_2024_ci_low_two_stage=res_2024["z_parcel"]["ci_low_two_stage"],
+    ))
+    log(f"  AEF d_raw verdict: cond1={cond1} cond2={cond2} cond3={cond3} "
+        f"all_conditions_hold={cond1 and cond2 and cond3}")
+    return auc_rows, contrast_rows, verdict_rows, res_2024
+
+
+# =============================================================================
+# Sentinel-2: load + reproduction gate
+# =============================================================================
+def load_s2():
+    header("PART 1 (B15) - Sentinel-2: load + reproduction gate")
+    s2 = pd.read_csv(S2_PARCEL_SCORES_CSV)
+    log(f"  Loaded {S2_PARCEL_SCORES_CSV.name}: {len(s2):,} rows, {s2.shape[1]} columns.")
+    s2_auc_ref = pd.read_csv(S2_AUC_CSV)
+    s2_pseudo_ref = pd.read_csv(S2_PSEUDO_CSV)
+    score_names = s2_auc_ref["score"].tolist()
+    score_meta = {row["score"]: dict(metric=row["index_name"], window=row["window"])
+                  for _, row in s2_auc_ref.iterrows()}
+    log(f"  12 Sentinel-2 scores (from S2_auc.csv): {score_names}")
+
+    header("Reproduction gate - Sentinel-2 (tolerance 1e-6)")
+    is_orch = (s2[CLASS_COL] == ORCHARD).to_numpy()
+    label_all = s2["label"].to_numpy()
+    okres_all = s2[DISTRICT_COL].to_numpy()
+    for _, row in s2_auc_ref.iterrows():
+        name = row["score"]
+        raw = s2[name].to_numpy()
+        mask = is_orch & np.isfinite(raw)
+        dmg = -raw[mask]
+        computed, _lo, _hi, nelig, _share = stratified_auc(
+            dmg, label_all[mask], okres_all[mask], MIN_PER_CLASS, N_BOOT, SEED)
+        assert abs(computed - float(row["auc_stratified"])) < 1e-6, (
+            f"S2 REPRODUCTION GATE FAILED (event): {name} {computed} != "
+            f"S2_auc.csv {row['auc_stratified']}")
+        assert nelig == int(row["n_eligible_districts"]), (
+            f"S2 REPRODUCTION GATE FAILED (event, n_eligible): {name} {nelig} != "
+            f"{int(row['n_eligible_districts'])}")
+    log(f"  2024 event-year point estimates: PASSED for all {len(s2_auc_ref)} scores.")
+
+    for _, row in s2_pseudo_ref.iterrows():
+        name, y = row["score"], int(row["year"])
+        col = f"{name}_pseudo{y}"
+        raw = s2[col].to_numpy()
+        mask = is_orch & np.isfinite(raw)
+        dmg = -raw[mask]
+        computed, _lo, _hi, nelig, _share = stratified_auc(
+            dmg, label_all[mask], okres_all[mask], MIN_PER_CLASS, N_BOOT, SEED)
+        assert abs(computed - float(row["auc_stratified"])) < 1e-6, (
+            f"S2 REPRODUCTION GATE FAILED (pseudo): {col} {computed} != "
+            f"S2_pseudo_years.csv {row['auc_stratified']}")
+        assert nelig == int(row["n_eligible_districts"]), (
+            f"S2 REPRODUCTION GATE FAILED (pseudo, n_eligible): {col} {nelig} != "
+            f"{int(row['n_eligible_districts'])}")
+    log(f"  Pseudo-year point estimates: PASSED for all {len(s2_pseudo_ref)} rows.")
+    log("\n  SENTINEL-2 REPRODUCTION GATE: PASSED.")
+    return s2, score_names, score_meta
+
+
+def confirm_s2_pseudo_is_loo() -> None:
+    """Confirm (read-only; source-text inspection, 10_s2_validate.py is
+    never imported or executed) that *_pseudoYYYY columns are leave-one-out
+    (event year Y excluded from its own baseline), symmetric with
+    AEF/TESSERA's z_parcel -- per the supervisor's explicit instruction to
+    verify and log this before constructing the Sentinel-2 z-version."""
+    header("Confirming 10_s2_validate.py's *_pseudoYYYY leave-one-out convention "
+           "(read-only source inspection; 10 is never imported/executed)")
+    src = (ROOT / "src" / "10_s2_validate.py").read_text(encoding="utf-8")
+    needle = 'other = [b for b in cfg["baseline_years"] if b != y]'
+    found = needle in src
+    log(f"  Searched 10_s2_validate.py's run_step2() for: {needle!r}")
+    log(f"  Found: {found}")
+    assert found, (
+        "Could not confirm the leave-one-out convention in 10_s2_validate.py's "
+        "source text -- STOPPING rather than guessing (per spec, Sentinel-2's "
+        "constructed z must match AEF/TESSERA's z_parcel convention exactly)."
+    )
+    log("  CONFIRMED: for pseudo-year y, compute_scores_for_point() is called with "
+        "baseline = [b for b in baseline_years if b != y] -- i.e. year y is "
+        "EXCLUDED from its own reference baseline (true leave-one-out), exactly "
+        "symmetric with AEF/TESSERA's loo_d_y / z_parcel convention. No asymmetry "
+        "found; the constructed z-version below uses this as-is.")
+
+
+# =============================================================================
+# Sentinel-2: Part 1 (B15) MAIN rows (incl. constructed z-version)
+# =============================================================================
+def part1_s2(s2: pd.DataFrame, score_names: list[str], score_meta: dict):
+    header("PART 1 (B15) - Sentinel-2: MAIN tables (incl. constructed z-version)")
+    confirm_s2_pseudo_is_loo()
+
+    is_orch = (s2[CLASS_COL] == ORCHARD).to_numpy()
+    label_all = s2["label"].to_numpy()
+    okres_all = s2[DISTRICT_COL].to_numpy()
+
+    auc_rows, contrast_rows, verdict_rows = [], [], []
+    for name in score_names:
+        metric = score_meta[name]["metric"]
+        raw2024 = s2[name].to_numpy()
+        mask2024 = is_orch & np.isfinite(raw2024)
+        dmg2024 = -raw2024[mask2024]
+        lab2024, dist2024 = label_all[mask2024], okres_all[mask2024]
+        res2024 = agg_eval.stratified_auc_two_stage(dmg2024, lab2024, dist2024, MIN_PER_CLASS, N_BOOT, SEED)
+        auc_rows.append(auc_row("Sentinel-2", name, metric, EVENT_YEAR, "event",
+                                 int(mask2024.sum()), int(lab2024.sum()), res2024))
+
+        orch_idx = np.flatnonzero(is_orch)
+        lab_orch, dist_orch = label_all[orch_idx], okres_all[orch_idx]
+        scores_by_year = {}
+        for y in BASELINE_YEARS:
+            col = f"{name}_pseudo{y}"
+            rawY = s2[col].to_numpy()
+            maskY = is_orch & np.isfinite(rawY)
+            dmgY = -rawY[maskY]
+            resY = agg_eval.stratified_auc_two_stage(
+                dmgY, label_all[maskY], okres_all[maskY], MIN_PER_CLASS, N_BOOT, SEED)
+            auc_rows.append(auc_row("Sentinel-2", name, metric, y, "pseudo",
+                                     int(maskY.sum()), int(label_all[maskY].sum()), resY))
+            scores_by_year[y] = -s2[col].to_numpy()[orch_idx]
+        scores_by_year[EVENT_YEAR] = -s2[name].to_numpy()[orch_idx]
+
+        cres = agg_eval.contrast_vs_pseudo(scores_by_year, lab_orch, dist_orch,
+                                            BASELINE_YEARS, EVENT_YEAR, MIN_PER_CLASS, N_BOOT, SEED)
+        contrast_rows.append(dict(model="Sentinel-2", score=name, metric=metric, **cres))
+
+        # --- constructed z-version (per supervisor's 2026-10-12 instruction) ---
+        pseudo_mat = np.column_stack([s2[f"{name}_pseudo{y}"].to_numpy() for y in BASELINE_YEARS])
+        event_raw_full = s2[name].to_numpy()
+        z_raw, n_insufficient = controls.zscore_from_pseudo(event_raw_full, pseudo_mat, min_valid=3)
+        damage_z = -z_raw  # same fixed sign convention as the raw scores, never flipped
+        maskz = is_orch & np.isfinite(damage_z)
+        resz = agg_eval.stratified_auc_two_stage(
+            damage_z[maskz], label_all[maskz], okres_all[maskz], MIN_PER_CLASS, N_BOOT, SEED)
+        zscore_name = f"{name}_z"
+        auc_rows.append(auc_row("Sentinel-2", zscore_name, metric, EVENT_YEAR, "event",
+                                 int(maskz.sum()), int(label_all[maskz].sum()), resz))
+        log(f"  {name}: constructed z -- {n_insufficient} orchard parcel(s) with "
+            f"< 3 non-NaN pseudo-year values (z=NaN there, excluded); z AUC "
+            f"n={int(maskz.sum())} orchards.")
+
+        cond1 = bool(res2024["ci_low_two_stage"] > 0.5)
+        cond2 = bool(cres["ci_low_two_stage"] > 0)
+        cond3 = bool(resz["ci_low_two_stage"] > 0.5)
+        verdict_rows.append(dict(
+            model="Sentinel-2", score=name, metric=metric, z_score=zscore_name,
+            z_source="constructed_in_13",
+            cond1_auc2024_ci_low_gt_0p5=cond1, cond2_contrast_ci_low_gt_0=cond2,
+            cond3_z_auc2024_ci_low_gt_0p5=cond3, all_conditions_hold=bool(cond1 and cond2 and cond3),
+            auc_2024=res2024["auc"], auc_2024_ci_low_two_stage=res2024["ci_low_two_stage"],
+            auc_2024_ci_high_two_stage=res2024["ci_high_two_stage"],
+            contrast=cres["contrast"], contrast_ci_low_two_stage=cres["ci_low_two_stage"],
+            z_auc_2024=resz["auc"], z_auc_2024_ci_low_two_stage=resz["ci_low_two_stage"],
+        ))
+    log(f"\n  Computed MAIN rows for all {len(score_names)} Sentinel-2 scores "
+        f"(event + {len(BASELINE_YEARS)} pseudo + contrast + constructed-z).")
+    return auc_rows, contrast_rows, verdict_rows
+
+
+def write_main_tables(auc_rows, contrast_rows, verdict_rows) -> None:
+    header("PART 1 (B15) - Saving MAIN_auc_two_stage.csv / MAIN_contrast.csv / MAIN_verdict.csv")
+    A = pd.DataFrame(auc_rows)
+    A.to_csv(OUT / "MAIN_auc_two_stage.csv", index=False)
+    log(f"  Saved MAIN_auc_two_stage.csv ({len(A)} rows)")
+
+    C = pd.DataFrame(contrast_rows)
+    C.to_csv(OUT / "MAIN_contrast.csv", index=False)
+    log(f"  Saved MAIN_contrast.csv ({len(C)} rows)")
+    log_df(C[["model", "score", "metric", "contrast", "ci_low_two_stage", "ci_high_two_stage"]])
+
+    V = pd.DataFrame(verdict_rows)
+    V.to_csv(OUT / "MAIN_verdict.csv", index=False)
+    log(f"  Saved MAIN_verdict.csv ({len(V)} rows)")
+    log_df(V[["model", "score", "z_source", "cond1_auc2024_ci_low_gt_0p5",
+               "cond2_contrast_ci_low_gt_0", "cond3_z_auc2024_ci_low_gt_0p5",
+               "all_conditions_hold"]])
+
+    # CI-width ratio diagnostic (used in the final summary to the supervisor).
+    width_fixed = A["ci_high_fixed"] - A["ci_low_fixed"]
+    width_two_stage = A["ci_high_two_stage"] - A["ci_low_two_stage"]
+    ok = (width_fixed > 0) & np.isfinite(width_fixed) & np.isfinite(width_two_stage)
+    ratio = width_two_stage[ok] / width_fixed[ok]
+    log(f"\n  CI width ratio (two_stage / fixed) over all {int(ok.sum())} AEF+Sentinel-2 "
+        f"MAIN_auc_two_stage.csv rows with a finite, positive CI_fixed width: "
+        f"median={ratio.median():.4f}  mean={ratio.mean():.4f}  "
+        f"min={ratio.min():.4f}  max={ratio.max():.4f}")
+
+
+# =============================================================================
+# PART 2 (A2) - frost test by stability group (AEF)
+# =============================================================================
+def part2_a2_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
+    header("PART 2 (A2) - AEF: frost test by stability group (orchards)")
+    orch_groups = dates_full.loc[dates_full[CLASS_COL] == ORCHARD, [ID_COL, "culture_change", "stable_full"]]
+    orch = meta[meta[CLASS_COL] == ORCHARD].merge(orch_groups, on=ID_COL, how="left")
+    assert orch["culture_change"].notna().all(), "Some AEF orchards have no Part 0 group assignment."
+    log(f"  Orchards: n={len(orch):,}; culture_change={int(orch['culture_change'].sum())}; "
+        f"stable_full={int(orch['stable_full'].sum())}")
+
+    sets = {
+        "all": orch,
+        "excl_culture_change": orch[~orch["culture_change"]].reset_index(drop=True),
+        "stable_full_only": orch[orch["stable_full"]].reset_index(drop=True),
+    }
+    all_rows = []
+    ref_primary = ref_z = None
+    for set_name, df in sets.items():
+        rows, res_primary, res_z, _cres = controls.stability_split_one_set(
+            set_name, "AEF", df, "d_raw", "z_parcel", "loo_d_{y}",
+            BASELINE_YEARS, EVENT_YEAR, MIN_PER_CLASS, N_BOOT, SEED,
+            label_col="label", district_col=DISTRICT_COL, metric="cosine", log=log)
+        all_rows.extend(rows)
+        if set_name == "all":
+            ref_primary, ref_z = res_primary, res_z
+
+    return all_rows, ref_primary, ref_z
+
+
+def check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024) -> None:
+    header("PART 2 (A2) - consistency check: subset 'all' must reproduce Part 1")
+    assert abs(ref_primary["auc"] - part1_res_2024["d_raw"]["auc"]) < 1e-9, (
+        "A2 'all' d_raw AUC does not reproduce Part 1's AEF d_raw AUC.")
+    assert abs(ref_z["auc"] - part1_res_2024["z_parcel"]["auc"]) < 1e-9, (
+        "A2 'all' z_parcel AUC does not reproduce Part 1's AEF z_parcel AUC.")
+    log("  CONFIRMED: A2 subset 'all' reproduces Part 1's AEF d_raw / z_parcel point estimates exactly.")
+
+
+def write_a2_table(rows: list[dict]) -> None:
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "A2_stability.csv", index=False)
+    log(f"\n  Saved A2_stability.csv ({len(df)} rows)")
+    log_df(df[df["kind"] == "summary"][
+        ["parcel_set", "model", "score", "n", "n_damaged", "auc", "ci_low_two_stage",
+         "ci_high_two_stage", "contrast", "all_conditions_hold"]])
+
+
+# =============================================================================
+# PART 3 (A1) - positive control on known land-use change (AEF)
+# =============================================================================
+def part3_a1_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
+    header("PART 3 (A1) - AEF: positive control on known land-use change")
+    log("Caveat (logged before computing anything in this Part, per spec): KULTURAOD "
+        "may also change through purely administrative recoding (e.g. a parcel's crop "
+        "code is corrected in the registry without any physical change on the ground). "
+        "Positives are therefore a NOISY proxy for physical land-use change, which "
+        "biases the AUC toward 0.5 (an imperfect positive label set can only weaken, "
+        "never artificially inflate, an otherwise-real discrimination signal).")
+
+    positives = dates_full.loc[
+        dates_full["culture_change"] & dates_full["change_year"].notna(),
+        [ID_COL, DISTRICT_COL, CLASS_COL, "change_year"]
+    ].copy()
+    positives["change_year"] = positives["change_year"].astype(int)
+    negatives = dates_full.loc[dates_full["stable_full"], [ID_COL, DISTRICT_COL, CLASS_COL]].copy()
+    log(f"  Positives (culture_change, change_year in 2019-2024, all classes): {len(positives):,}")
+    log(f"  Negatives (stable_full, all classes): {len(negatives):,}")
+    log_df(positives["change_year"].value_counts().sort_index().rename("n_positives").reset_index())
+    log_df(positives.groupby(CLASS_COL).size().rename("n_positives").reset_index())
+    log_df(negatives.groupby(CLASS_COL).size().rename("n_negatives").reset_index())
+
+    meta_idx = meta.set_index(ID_COL)
+    score_fn_parcel = controls.a1_score_fn_parcel_mean(meta_idx, "loo_d_{y}", "d_raw", EVENT_YEAR)
+
+    header("PART 3 (A1) item 1 - primary (parcel-mean cosine distance)")
+    rows_primary = controls.a1_overall_and_by_class(
+        "AEF", "parcel_mean_cosine", positives, negatives, score_fn_parcel,
+        A1_LEVELS_FULL, A1_LEVELS_BY_CLASS, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA,
+        N_BOOT, SEED, class_col=CLASS_COL, log=log)
+
+    header("PART 3 (A1) item 2 - event-time profile (secondary)")
+    rows_profile = controls.a1_event_time_profile(
+        "AEF", positives, negatives, score_fn_parcel, A1_K_RANGE,
+        A1_LEVELS_FULL, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA, N_BOOT, SEED, log=log)
+
+    header("PART 3 (A1) item 3 - pixel-level secondary (pmean_V0)")
+    pmean_wide = controls.build_pmean_v0_wide(AEF_PIXEL_PARQUET, YEARS, id_col=ID_COL, log=log)
+    score_fn_pixel = controls.a1_score_fn_pixel(pmean_wide)
+    rows_pixel = controls.a1_overall_and_by_class(
+        "AEF", "pmean_V0", positives, negatives, score_fn_pixel,
+        A1_LEVELS_FULL, A1_LEVELS_BY_CLASS, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA,
+        N_BOOT, SEED, class_col=CLASS_COL, log=log)
+
+    return rows_primary + rows_pixel, rows_profile
+
+
+def write_a1_tables(a1_rows: list[dict], profile_rows: list[dict]) -> pd.DataFrame:
+    A1 = pd.DataFrame(a1_rows)
+    A1.to_csv(OUT / "A1_positive_control.csv", index=False)
+    log(f"\n  Saved A1_positive_control.csv ({len(A1)} rows)")
+    log_df(A1[A1["split_type"] == "overall"][
+        ["model", "score_source", "level_used", "n_eligible_strata", "n_pos", "n_neg",
+         "auc", "ci_low_two_stage", "ci_high_two_stage"]])
+
+    P = pd.DataFrame(profile_rows)
+    P.to_csv(OUT / "A1_event_time_profile.csv", index=False)
+    log(f"\n  Saved A1_event_time_profile.csv ({len(P)} rows)")
+    log_df(P)
+    return P
+
+
+def make_a1_profile_figure(profile_by_model: dict, out_path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(7, 5))
+    colors = {"AEF": "tab:blue", "TESSERA": "tab:orange"}
+    for model_name, df in profile_by_model.items():
+        df = df.sort_values("k")
+        yerr = np.vstack([(df["auc"] - df["ci_low_two_stage"]).clip(lower=0),
+                           (df["ci_high_two_stage"] - df["auc"]).clip(lower=0)])
+        ax.errorbar(df["k"], df["auc"], yerr=yerr, fmt="o-", capsize=4,
+                     label=model_name, color=colors.get(model_name))
+    ax.axhline(0.5, color="grey", ls="--", lw=1)
+    ax.axvline(0, color="grey", ls=":", lw=1)
+    ax.set_xticks(A1_K_RANGE)
+    ax.set_xlabel("k (years relative to the positive's own change year Y)")
+    ax.set_ylabel("Stratified AUC vs. culture_change-at-(Y+k) (two-stage 95% CI)")
+    ax.set_title("A1 event-time profile: positive-control sensitivity")
+    ax.legend(loc="best")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=DPI)
+    plt.close(fig)
+    log(f"  Saved {out_path}")
+
+
+# =============================================================================
+# MAIN
+# =============================================================================
+def main() -> None:
+    global _LOG
+    _LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
+    header(f"13_controls_ci.py run started {dt.datetime.now().isoformat(timespec='seconds')}")
+    t_start = time.time()
+
+    step0_predeclared_rules()
+    dates_full = part0_lpis_dates()
+
+    step1_unit_checks()
+
+    meta, meta_orch = load_aef()
+    auc_rows_aef, contrast_rows_aef, verdict_rows_aef, part1_res_2024 = part1_aef(meta_orch)
+
+    s2, score_names, score_meta = load_s2()
+    auc_rows_s2, contrast_rows_s2, verdict_rows_s2 = part1_s2(s2, score_names, score_meta)
+
+    write_main_tables(auc_rows_aef + auc_rows_s2, contrast_rows_aef + contrast_rows_s2,
+                       verdict_rows_aef + verdict_rows_s2)
+
+    a2_rows, ref_primary, ref_z = part2_a2_aef(meta, dates_full)
+    check_a2_reproduces_part1(ref_primary, ref_z, part1_res_2024)
+    write_a2_table(a2_rows)
+
+    a1_rows, profile_rows = part3_a1_aef(meta, dates_full)
+    profile_df = write_a1_tables(a1_rows, profile_rows)
+    make_a1_profile_figure({"AEF": profile_df[profile_df["model"] == "AEF"]},
+                            FIG / "A1_profile.png")
+
+    header("DONE")
+    log(f"Runtime: {time.time() - t_start:.1f} s")
+    _LOG.close()
+
+
+if __name__ == "__main__":
+    main()

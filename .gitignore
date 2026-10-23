@@ -1,0 +1,15 @@
+# Data and outputs (not versioned; see docs/audit/00_manifest_original.csv)
+data/
+results/
+outputs/
+runs/
+_frozen/
+# Python
+__pycache__/
+.venv/
+*.pyc
+# Local-only Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+# Secrets: the Phase 0 scan (docs/audit/00_environment.md) found no credential files in the repo.
+# EE credentials live outside the repo (~/.config/earthengine/credentials).
