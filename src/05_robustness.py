@@ -221,6 +221,11 @@ def load_embeddings(csv_dir, years, emb_regex=r"^A\d{2}$"):
     return ids, meta_df, arrays
 
 
+def l2_normalise(a):
+    """Row-wise a / |a| (v2-F8; same as src/common/embed_eval.l2_normalise)."""
+    return a / np.linalg.norm(a, axis=1, keepdims=True)
+
+
 def cosine_distance(a, b):
     """Row-wise 1 - a.b / (|a||b|)."""
     na, nb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1)
@@ -361,9 +366,13 @@ def main():
     for i, y in enumerate(B4):
         cen_m = (sum4 - Eb4[i]) / (len(B4) - 1)
         loo_d_B4[y] = cosine_distance(Eb4[i], cen_m)
-        delta_b4[y] = Eb4[i] - cen_m
     d_raw_B4 = cosine_distance(E[ev], centroid_4)
-    delta_ev_B4 = E[ev] - centroid_4
+    # v2-F8: d_mahal_B4 on L2-normalised parcel vectors; cosine scores on raw vectors
+    Eb4n = np.stack([l2_normalise(E[y]) for y in B4])
+    sum4n = Eb4n.sum(axis=0)
+    for i, y in enumerate(B4):
+        delta_b4[y] = Eb4n[i] - (sum4n - Eb4n[i]) / (len(B4) - 1)
+    delta_ev_B4 = l2_normalise(E[ev]) - sum4n / len(B4)
     LOO4 = np.column_stack([loo_d_B4[y] for y in B4])
     loo_mean4, loo_sd4 = LOO4.mean(axis=1), LOO4.std(axis=1, ddof=1)
     sd0 = loo_sd4 == 0

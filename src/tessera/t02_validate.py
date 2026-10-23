@@ -107,6 +107,7 @@ from tessera.config_tessera import (  # noqa: E402
 )
 from common.embed_eval import (  # noqa: E402
     cosine_distance,
+    l2_normalise,
     make_weights,
     weighted_auc,
     auc_point,
@@ -575,12 +576,19 @@ def compute_tessera_scores(E, meta, base, ev):
     cfg = CONFIG
     header("SCORES - loo_d_y, d_raw, z_parcel, d_excess (cosine + Euclidean); "
            "d_mahal (once)")
-    Eb, centroid5, cen_m, delta_b, delta_ev = compute_deltas(E, base, ev)
+    # v2-F8: Euclidean scores and d_mahal use L2-normalised parcel vectors (TESSERA
+    # norms 4.45-28.61); cosine scores use the raw vectors.
+    En = {y: l2_normalise(E[y]) for y in E}
+    log("  v2-F8: Euclidean scores and d_mahal on L2-normalised parcel vectors; cosine on raw")
+    parts = {"cosine": compute_deltas(E, base, ev), "euclidean": compute_deltas(En, base, ev)}
+    ev_vec = {"cosine": E[ev], "euclidean": En[ev]}
+    _Ebn, _c5n, _cmn, delta_b, delta_ev = parts["euclidean"]
 
     by_metric = {}
     for metric, dist_fn in DIST_FNS.items():
+        Eb, centroid5, cen_m, _db, _de = parts[metric]
         loo_d, d_raw, z_parcel, d_excess, sd0, matched = metric_scores(
-            Eb, centroid5, cen_m, base, E[ev], dist_fn)
+            Eb, centroid5, cen_m, base, ev_vec[metric], dist_fn)
         log(f"  [{metric}] parcels with sd(loo_d) == 0 (z_parcel -> NaN): "
             f"{int(sd0.sum())}")
         if not (d_raw > 0).all():

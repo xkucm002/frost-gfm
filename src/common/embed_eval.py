@@ -6,7 +6,8 @@ label (AUC, weighted/bootstrap AUC, cosine distance, etc.).
 
 SOURCE: every function below is copied VERBATIM (unchanged) from
 ``src/04_validate_szif.py`` (functions ``cosine_distance``, ``make_weights``,
-``weighted_auc``, ``auc_point``, ``boot_aucs``, ``ci95``), so that both the
+``weighted_auc``, ``auc_point``, ``boot_aucs``, ``ci95``; ``l2_normalise`` and
+``stratified_auc`` were added later), so that both the
 AlphaEarth (04_validate_szif.py) and TESSERA pipelines evaluate scores with
 the exact same, already-validated code. Do not edit 04_validate_szif.py to
 keep this in sync manually; if the logic ever needs to change, change it
@@ -21,6 +22,13 @@ def cosine_distance(a, b):
     """Row-wise 1 - a.b / (|a||b|)."""
     na, nb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1)
     return 1.0 - np.einsum("ij,ij->i", a, b) / (na * nb)
+
+
+def l2_normalise(a):
+    """Row-wise a / |a| (v2-F8). Used before d_mahal and the Euclidean scores;
+    cosine scores are computed on the raw vectors (cosine is scale-invariant per
+    vector, but centroids of normalised vectors differ from raw centroids)."""
+    return a / np.linalg.norm(a, axis=1, keepdims=True)
 
 
 def make_weights(district_codes, n_boot, seed):

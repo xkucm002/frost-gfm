@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT))  # repo root, for config.py
 sys.path.insert(0, str(ROOT / "src"))  # for common/, tessera/ (v2-F3)
 from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 from common import population  # noqa: E402
+from common.embed_eval import l2_normalise  # noqa: E402  (v2-F8)
 from tessera.config_tessera import RAW_DIR as TESSERA_DIR, EMB_COLS as TESSERA_EMB_COLS  # noqa: E402
 CONFIG = dict(
     csv_dir=RAW_DIR / "gee_exports",
@@ -388,9 +389,15 @@ def main():
         cen_m = (sum5 - Eb[i]) / (len(base) - 1)
         loo_d[y] = cosine_distance(Eb[i], cen_m)            # p_Y
         m_d[y] = cosine_distance(E[ev], cen_m)              # m_Y (v2-F1)
-        delta_b[y] = Eb[i] - cen_m
     d_raw = cosine_distance(E[ev], centroid5)
-    delta_ev = E[ev] - centroid5
+    # v2-F8: d_mahal uses change vectors of L2-normalised parcel vectors (AEF parcel
+    # means have norms 0.898-0.999); the cosine scores above use the raw vectors.
+    Ebn = np.stack([l2_normalise(E[y]) for y in base])
+    sum5n = Ebn.sum(axis=0)
+    for i, y in enumerate(base):
+        delta_b[y] = Ebn[i] - (sum5n - Ebn[i]) / (len(base) - 1)
+    delta_ev = l2_normalise(E[ev]) - sum5n / len(base)
+    log("v2-F8: d_mahal computed on L2-normalised parcel vectors; cosine scores on raw vectors")
     LOO = np.column_stack([loo_d[y] for y in base])
     loo_mean, loo_sd = LOO.mean(axis=1), LOO.std(axis=1, ddof=1)
     sd0 = loo_sd == 0
