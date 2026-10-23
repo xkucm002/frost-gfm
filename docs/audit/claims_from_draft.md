@@ -4,7 +4,9 @@ Every number and method statement below appears in the draft. They are what the 
 tests. They are NOT a source of truth for parameter values: if the code says otherwise,
 the code wins and the draft gets corrected.
 
-Ledger status values: MATCH / MISMATCH / NOT_FOUND / NOT_COMPUTED_BY_CODE / AMBIGUOUS.
+Ledger status values: MATCH / MISMATCH / NOT_FOUND / NOT_COMPUTED_BY_CODE / AMBIGUOUS / DRAFT
+(DRAFT = the draft wording is wrong and the code behaviour is intended; decision D11, 2026-10-23).
+Ledger column `resolution`: FIX_DRAFT / FIX_CODE / PENDING (empty for MATCH).
 
 ## Part 1 — Numeric and factual claims
 

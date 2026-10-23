@@ -55,6 +55,11 @@ Phase prompts live in docs/prompts/.
 - No `pip install` or new dependency without asking.
 - Stop and ask before: deleting any file; any step expected to run > 2 h or download > 20 GB;
   any EE or Drive write outside the rerun folder; `git push`.
+- Never import pipeline scripts or modules to inspect them; several have import-time side
+  effects. Inspect with `ast` or text search. Python caches go to PYTHONPYCACHEPREFIX
+  (/tmp/frost-gfm-pycache), never into src/.
+- Until docs/audit/v2_analysis_plan.md is committed, do not compute any 2024 AUC,
+  contrast, z-score or verdict with v2 code on real data.
 
 ## Evidence standard
 - Every factual statement in docs/audit/ cites evidence: `path:line` for code,

@@ -6,5 +6,8 @@
       "Bash(earthengine rm *)",
       "Bash(earthengine task cancel *)"
     ]
+  },
+  "env": {
+    "PYTHONPYCACHEPREFIX": "/tmp/frost-gfm-pycache"
   }
 }
