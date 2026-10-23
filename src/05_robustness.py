@@ -24,6 +24,8 @@ workarounds).
 
 Reuse note on 04_validate_szif.py
 ----------------------------------
+v2-F0 (2026-10-23): no script opens its run log at import any more; this note
+describes the v1 code and the copies are kept unchanged.
 04_validate_szif.py's main() computation *is* guarded by
 `if __name__ == "__main__":`, so importing the module would not, by itself,
 execute Step 1-7. However, the module's top level runs unguarded code as
@@ -296,11 +298,9 @@ def main():
         "load_embeddings, cosine_distance, make_weights, weighted_auc, auc_point, "
         "boot_aucs, ci95.")
     log("Reason: 04_validate_szif.py's module top level runs "
-        "`_LOG = open(OUT / \"run_log.txt\", \"w\")` unguarded, which truncates "
-        "results/04_validate_szif/run_log.txt on mere import (before main() is "
-        "ever called). To avoid touching 04's outputs, the module was not "
-        "imported/executed; the small set of needed functions was copied "
-        "instead, and src/04_validate_szif.py itself was not modified.")
+        "`_LOG = open(OUT / \"run_log.txt\", \"w\")` unguarded in v1 (fixed by v2-F0), "
+        "which truncated results/04_validate_szif/run_log.txt on import. The copies "
+        "are kept unchanged; 04 is not imported.")
     log("04_validate_szif.py itself was not imported, executed, or edited.")
 
     # =========================================================================

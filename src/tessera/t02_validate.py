@@ -53,6 +53,8 @@ Any failed hard check aborts the run with a message (STOP-and-report).
 
 Reuse note (why helper functions are copied, not imported, from 04/07/10)
 --------------------------------------------------------------------------
+v2-F0 (2026-10-23): no script opens its run log at import any more; this note
+describes the v1 code and the copies are kept unchanged.
 src/04_validate_szif.py, src/07_dose_response.py and src/10_s2_validate.py
 all open their own results/*/run_log.txt at MODULE IMPORT time. Importing
 any of them from here would touch (04/07: truncate; nothing in 10 is

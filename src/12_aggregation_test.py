@@ -10,21 +10,11 @@ are deliberately NOT cross-imported (same convention t02_validate.py
 already uses re. 04_validate_szif.py -- avoids one script's import
 touching the other's run_log.txt as a side effect).
 
-AEF GATE (2026-10-09 follow-up) -- READ BEFORE RUNNING
---------------------------------------------------------
-This script is written per spec but has NOT been run in this session.
-`src/11_aef_pixel_distances.py --parse` currently HARD-STOPS (writes no
-parquet) because exactly 1 ID_DPB ([redacted: parcel ID], class 'vinice',
-geom_area_m2=1099.0, width_proxy_m=2.28 -- an extremely narrow sliver
-parcel) has zero qualifying 10m pixels in every band/year across all 26
-downloaded chunk CSVs (confirmed: it IS present, with empty '[]' pixel
-lists, in aef_pixel_national_chunk06_sub2.csv -- not a download/chunk
-gap). See results/11_aef_pixel_distances/run_log.txt (Part A / STEP 5) for
-the full diagnostic. Supervisor must confirm how to handle this parcel
-(e.g. accept 18,717/18,718 and relax the hard check, or treat it as
-genuinely masked and exclude it) before --parse can complete and this
-script can run; `data/processed/agg/aef_pixel_distances.parquet` does not
-exist yet. load_all() below fails fast with a clear message if run anyway.
+AEF GATE (2026-10-09): the zero-pixel parcel [redacted: parcel ID] (vinice) is handled by
+src/11_aef_pixel_distances.py --parse (zero_pixel_parcels.csv), which writes
+data/processed/agg/aef_pixel_distances.parquet; this script has been run
+(results/12_aggregation_test/, 2026-10-09). v2-F9f: the former "has NOT been
+run / parquet does not exist yet" note was stale and is removed.
 
 Does NOT modify any existing script or any file in data/ or results/
 outside results/12_aggregation_test/. Never deletes anything (no
@@ -34,8 +24,9 @@ only, append mode.
 Score grid (orchards only)
 ---------------------------
 "parcel_mean" (existing, from results/04_validate_szif/parcel_scores.csv's
-loo_d_2019..loo_d_2023 / d_raw / z_parcel columns -- ALL 4,800 orchards,
-AEF's own parcel-mean pipeline has no validity-exclusion step) is the
+loo_d_2019..loo_d_2023 / d_raw / z_parcel columns -- all orchards with
+pixels; the parcel level uses the v2-F3 common population, the pixel level
+is unchanged) is the
 single reference score: no V0/V1 variant.
 
 Every pixel-aggregate score is named "{stat}_{variant}", stat in

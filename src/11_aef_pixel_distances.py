@@ -160,7 +160,8 @@ RANDOM_SEED = 42
 # src/04_validate_szif.py CONFIG['expected_rows'] / config_tessera.py's
 # NATIONAL_PARCEL_COUNT -- same national parcel count, not redefined there
 # in a way this script can import without pulling in 04's own module-level
-# log file (04 opens results/04_validate_szif/run_log.txt at import time).
+# log file (04 opened results/04_validate_szif/run_log.txt at import time
+# before v2-F0).
 EXPECTED_N_PARCELS = 18718
 EXPECTED_ORCHARD_PARCELS = 4800  # src/04_validate_szif.py expected_classes
 

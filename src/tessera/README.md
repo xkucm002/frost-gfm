@@ -172,19 +172,12 @@ vectors, 23,960 x 128) has shrinkage ≈ 0.0016 — much lower than AEF's
 64-dimensional fit (TESSERA's 128-dim space needs less regularisation
 relative to n here).
 
-**A — orchard AUC (`T_auc.csv`).** TESSERA `d_raw` (cosine, the primary
-score) reaches **stratified AUC 0.580** `[0.532, 0.616]` — clearly above the
-AEF reference row recomputed on the identical valid-orchard population
-(`d_raw` cosine: 0.519 `[0.477, 0.566]`). `z_parcel`/`d_excess` and the
-Euclidean variants are all close to 0.50 (no signal once baseline variance or
-Euclidean's scale sensitivity is introduced); `d_mahal` ≈ 0.506.
-
-**B — pseudo-years (`T_pseudo_years.csv`).** The real-event year (2024,
-`d_raw`, AUC 0.580) is the single highest of the six pseudo-/real-event AUCs
-(2019-2023 `loo_d_y`: 0.527-0.577) — directionally consistent with a genuine
-signal, though the baseline years are not far behind (same caveat as AEF's
-own negative control: year-to-year phenological variance is of comparable
-magnitude to the frost-event signal).
+**A — orchard AUC (`T_auc.csv`) and B — pseudo-years (`T_pseudo_years.csv`).**
+v2-F9f: the AUC and CI values quoted here for the v1 run (CI_fixed, unmatched
+`d_raw`) were stale relative to the two-stage results and are removed. Use
+`results/tessera/t02_validate/T_auc.csv`, `T_pseudo_years.csv` and, for the
+two-stage CIs and the v2 primary estimands, `results/tessera/t05_controls_ci/`
+(see docs/audit/v2_analysis_plan.md).
 
 **C — year-level pattern (`T_year_level.csv`) / figure.**
 `year_level_aef_vs_tessera.png` shows AEF and TESSERA **co-spike in the same

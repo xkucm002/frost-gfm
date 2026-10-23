@@ -26,6 +26,8 @@ workarounds).
 
 Reuse note (why functions are copied, not imported, from 04/05)
 -----------------------------------------------------------------
+v2-F0 (2026-10-23): no script opens its run log at import any more; this note
+describes the v1 code and the copies are kept unchanged.
 src/04_validate_szif.py and src/05_robustness.py both run, at module import
 time (unguarded by `if __name__ == "__main__"`),
 
