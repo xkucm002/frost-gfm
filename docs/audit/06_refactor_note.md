@@ -256,3 +256,18 @@ output `IDENTICAL`):
 
 Both directories hold exactly these six files. The data/raw values also equal
 `docs/audit/00_manifest_original.csv`.
+
+Changes in commit 2a.3:
+- `src/00b_test_parcel_geometry.py`, `src/02a_diagnose_szif_crosswalk.py`, `src/02b_join_szif_ground_truth.py`:
+  `SHP_PATH = str(LPIS_SHP)` (02a also gets the `sys.path` / config import).
+- `src/01_lpis_national_to_ee.py`: `SHP_PATH_SOURCE = LPIS_SHP_SOURCE`, with
+  `config.LPIS_SHP_SOURCE = os.environ.get("FROST_LPIS_SOURCE_SHP", "")`. The source is read only
+  when `data/raw/...shp` is missing (01:115-123). The local file exists, so behaviour is unchanged.
+  If both were missing, the existing `FileNotFoundError` branch would fire.
+
+After 2a.3:
+- (i) `grep -rnE "/home/<user>|/mnt/c" src config.py`: no output, exit code 1.
+- (iii) py_compile: all files pass.
+- (iv) `path_table.py --base-rev 8188673`: `Total constants: 147; equal: 143; different: 4`. The four
+  differences are exactly the D2 rows: 00b/02a/02b `SHP_PATH` (/mnt/c → `<ROOT>/data/raw/...shp`,
+  identical bytes) and 01 `SHP_PATH_SOURCE` (/mnt/c → env var, empty by default).

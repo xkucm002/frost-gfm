@@ -58,17 +58,13 @@ from config import (
     EVENT_YEAR,
     ALL_YEARS,
 )
-from config import LPIS_SHP, RAW_DIR, PROCESSED_DIR
+from config import LPIS_SHP, LPIS_SHP_SOURCE, RAW_DIR, PROCESSED_DIR
 
 # ---------------------------------------------------------------------------
 # Konstanty skriptu
 # ---------------------------------------------------------------------------
 SHP_PATH_LOCAL = str(LPIS_SHP)
-SHP_PATH_SOURCE = (
-    "<windows-data>/"
-    "DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514/"
-    "DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
-)
+SHP_PATH_SOURCE = LPIS_SHP_SOURCE
 
 GPKG_PATH = str(PROCESSED_DIR / "lpis_filtered_national.gpkg")
 GEE_EXPORT_DIR_HINT = str(RAW_DIR / "gee_exports")

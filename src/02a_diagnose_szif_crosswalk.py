@@ -5,9 +5,15 @@ Nic neukládá, jen reportuje shodu. Nepokračuj k joinu, dokud tohle
 nevrátí jasný výsledek.
 """
 
+import sys
+from pathlib import Path
+
 import geopandas as gpd
 
-SHP_PATH = r"<windows-data>/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
+from config import LPIS_SHP  # noqa: E402
+
+SHP_PATH = str(LPIS_SHP)
 
 # Známé páry (čtverec, [DPB kódy]) přímo ze SZIF exportu - pro ruční ověření
 KNOWN = {

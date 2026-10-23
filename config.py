@@ -28,3 +28,6 @@ RESULTS_DIR = FROST_OUT / "results"
 OUTPUTS_DIR = FROST_OUT / "outputs"
 
 LPIS_SHP = RAW_DIR / "DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
+# Optional source that 01 copies the shapefile from if LPIS_SHP is missing
+# (formerly a hard-coded Windows-drive path; identical by sha256, docs/audit/06_refactor_note.md D).
+LPIS_SHP_SOURCE = os.environ.get("FROST_LPIS_SOURCE_SHP", "")

@@ -15,12 +15,12 @@ import pandas as pd
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
-from config import OUTPUTS_DIR  # noqa: E402
+from config import OUTPUTS_DIR, LPIS_SHP  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 1. Načtení a základní kontrola CRS
 # ---------------------------------------------------------------------------
-SHP_PATH = "<windows-data>/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
+SHP_PATH = str(LPIS_SHP)
 
 if not os.path.exists(SHP_PATH):
     raise FileNotFoundError(

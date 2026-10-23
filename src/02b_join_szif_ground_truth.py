@@ -26,9 +26,9 @@ import geopandas as gpd
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
-from config import RAW_DIR, PROCESSED_DIR  # noqa: E402
+from config import RAW_DIR, PROCESSED_DIR, LPIS_SHP  # noqa: E402
 
-SHP_PATH = r"<windows-data>/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514/DPB_VEREJNY_GUI_2024-12-31_epsg5514.shp"
+SHP_PATH = str(LPIS_SHP)
 SZIF_CSV = str(RAW_DIR / "szif_jarni_mrazy_2024.csv")
 FILTERED_GPKG = str(PROCESSED_DIR / "lpis_filtered_national.gpkg")
 
