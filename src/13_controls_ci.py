@@ -112,6 +112,11 @@ A1_MIN_ELIGIBLE_STRATA = 5   # spec Part 3: "if fewer than 5 strata are eligible
 A1_LEVELS_FULL = [("Y", "OKRES_KOD", "KULTURANAZ"), ("Y", "OKRES_KOD"), ("Y",)]   # v2-F4: as the written rule
 A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
 A1_K_RANGE = [-2, -1, 0, 1, 2]
+# v2-F7 (D6): primary positive control = change years 2020-2024; 2019-2024 is a
+# sensitivity analysis. Negatives stay stable_full (PLATNYOD and KULTURAOD
+# <= 2019-01-01). Not merged with 04's `stable` (stability_flag), see
+# controls.derive_stability_groups.
+A1_CHANGE_YEARS = {"2020-2024 (primary, D6)": (2020, 2024), "2019-2024 (sensitivity)": (2019, 2024)}
 
 LPIS_GPKG = PROCESSED_DIR / "lpis_filtered_national.gpkg"
 LPIS_DATES_CSV = PROCESSED_DIR / "lpis_dates.csv"
@@ -591,6 +596,9 @@ def part2_a2_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
     log(f"  Orchards: n={len(orch):,}; culture_change={int(orch['culture_change'].sum())}; "
         f"stable_full={int(orch['stable_full'].sum())}")
 
+    log("  v2-F7: two stability definitions, not merged: stable_full (PLATNYOD and "
+        "KULTURAOD <= 2019-01-01; = 01's stability_flag / 04's `stable`) and "
+        "culture_change (KULTURAOD > 2019-01-01 only; used for excl_culture_change, C33).")
     sets = {
         "all": orch,
         "excl_culture_change": orch[~orch["culture_change"]].reset_index(drop=True),
@@ -652,6 +660,13 @@ def part3_a1_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
     positives["change_year"] = positives["change_year"].astype(int)
     negatives = dates_full.loc[dates_full["stable_full"], [ID_COL, DISTRICT_COL, CLASS_COL]].copy()
     log(f"  Positives (culture_change, change_year in 2019-2024, all classes): {len(positives):,}")
+    log("  v2-F7 (D6): the primary analysis uses change years 2020-2024; 2019-2024 is the "
+        "sensitivity analysis (item 1 only). Items 2 and 3 use the primary years.")
+    pos_sets = {name: positives[positives["change_year"].between(lo, hi)].reset_index(drop=True)
+                for name, (lo, hi) in A1_CHANGE_YEARS.items()}
+    for name, p in pos_sets.items():
+        log(f"    {name}: {len(p):,} positives")
+    primary_name = next(iter(A1_CHANGE_YEARS))
     log(f"  Negatives (stable_full, all classes): {len(negatives):,}")
     log_df(positives["change_year"].value_counts().sort_index().rename("n_positives").reset_index())
     log_df(positives.groupby(CLASS_COL).size().rename("n_positives").reset_index())
@@ -660,24 +675,29 @@ def part3_a1_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
     meta_idx = meta.set_index(ID_COL)
     score_fn_parcel = controls.a1_score_fn_parcel_mean(meta_idx, "loo_d_{y}", "d_raw", EVENT_YEAR)
 
-    header("PART 3 (A1) item 1 - primary (parcel-mean cosine distance)")
-    rows_primary = controls.a1_overall_and_by_class(
-        "AEF", "parcel_mean_cosine", positives, negatives, score_fn_parcel,
-        A1_LEVELS_FULL, A1_LEVELS_BY_CLASS, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA,
-        N_BOOT, SEED, class_col=CLASS_COL, log=log)
+    rows_primary = []
+    for name, pos in pos_sets.items():
+        header(f"PART 3 (A1) item 1 - parcel-mean cosine distance, change years {name}")
+        rows = controls.a1_overall_and_by_class(
+            "AEF", "parcel_mean_cosine", pos, negatives, score_fn_parcel,
+            A1_LEVELS_FULL, A1_LEVELS_BY_CLASS, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA,
+            N_BOOT, SEED, class_col=CLASS_COL, log=log)
+        rows_primary += [dict(r, change_years=name) for r in rows]
 
-    header("PART 3 (A1) item 2 - event-time profile (secondary)")
+    header(f"PART 3 (A1) item 2 - event-time profile (secondary; {primary_name})")
     rows_profile = controls.a1_event_time_profile(
-        "AEF", positives, negatives, score_fn_parcel, A1_K_RANGE,
+        "AEF", pos_sets[primary_name], negatives, score_fn_parcel, A1_K_RANGE,
         A1_LEVELS_FULL, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA, N_BOOT, SEED, log=log)
+    rows_profile = [dict(r, change_years=primary_name) for r in rows_profile]
 
-    header("PART 3 (A1) item 3 - pixel-level secondary (pmean_V0)")
+    header(f"PART 3 (A1) item 3 - pixel-level secondary (pmean_V0; {primary_name})")
     pmean_wide = controls.build_pmean_v0_wide(AEF_PIXEL_PARQUET, YEARS, id_col=ID_COL, log=log)
     score_fn_pixel = controls.a1_score_fn_pixel(pmean_wide)
     rows_pixel = controls.a1_overall_and_by_class(
-        "AEF", "pmean_V0", positives, negatives, score_fn_pixel,
+        "AEF", "pmean_V0", pos_sets[primary_name], negatives, score_fn_pixel,
         A1_LEVELS_FULL, A1_LEVELS_BY_CLASS, A1_MIN_PER_STRATUM, A1_MIN_ELIGIBLE_STRATA,
         N_BOOT, SEED, class_col=CLASS_COL, log=log)
+    rows_pixel = [dict(r, change_years=primary_name) for r in rows_pixel]
 
     return rows_primary + rows_pixel, rows_profile
 
@@ -687,7 +707,7 @@ def write_a1_tables(a1_rows: list[dict], profile_rows: list[dict]) -> pd.DataFra
     A1.to_csv(OUT / "A1_positive_control.csv", index=False)
     log(f"\n  Saved A1_positive_control.csv ({len(A1)} rows)")
     log_df(A1[A1["split_type"] == "overall"][
-        ["model", "score_source", "level_used", "n_eligible_strata", "n_pos", "n_neg",
+        ["model", "score_source", "change_years", "level_used", "n_eligible_strata", "n_pos", "n_neg",
          "auc", "ci_low_two_stage", "ci_high_two_stage"]])
 
     P = pd.DataFrame(profile_rows)

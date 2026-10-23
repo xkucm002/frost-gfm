@@ -113,6 +113,16 @@ def derive_stability_groups(df: pd.DataFrame) -> pd.DataFrame:
     date -- it is never an error, just possibly "in none of the three
     groups" (the caller logs this explicitly).
 
+    v2-F7: two stability definitions exist and are deliberately NOT merged:
+      - stable_full here (PLATNYOD and KULTURAOD <= 2019-01-01) defines the
+        A1 negatives; it equals 01's `stability_flag` rule
+        (01_lpis_national_to_ee.py add_stability_diagnostics) that 04 maps to
+        `stable`;
+      - culture_change (KULTURAOD > 2019-01-01 only) defines the A1 positives
+        and the A2 exclusion subset `excl_culture_change` (draft claim C33).
+    A parcel with only PLATNYOD > cutoff (edit_only) is neither stable_full
+    nor culture_change.
+
     `change_year` is restricted to the documented 2019-2024 range: a
     culture_change row whose KULTURAOD year falls outside [2019, 2024]
     keeps culture_change=True (it genuinely changed after the cutoff) but
