@@ -98,21 +98,23 @@ FIG.mkdir(parents=True, exist_ok=True)
 # =============================================================================
 # Logging (everything printed is also written to run_log.txt)
 # =============================================================================
-_LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
+_LOG = None  # file handle; opened inside main() only (v2-F0: no write at import)
 WARNINGS_SEEN = []
 
 
 def log(*args):
     msg = " ".join(str(a) for a in args)
     print(msg)
-    _LOG.write(msg + "\n")
-    _LOG.flush()
+    if _LOG is not None:
+        _LOG.write(msg + "\n")
+        _LOG.flush()
 
 
 def fail(msg):
     log("\n*** HARD CHECK FAILED - ABORTING ***")
     log(msg)
-    _LOG.close()
+    if _LOG is not None:
+        _LOG.close()
     sys.exit(1)
 
 
@@ -271,6 +273,8 @@ def ci95(x):
 # MAIN
 # =============================================================================
 def main():
+    global _LOG
+    _LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
     cfg = CONFIG
     ORCH = cfg["orchard"]
     idc = cfg["id_col"]

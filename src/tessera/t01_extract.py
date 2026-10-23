@@ -100,14 +100,15 @@ PARTS_DIR.mkdir(parents=True, exist_ok=True)
 # Logging -- append mode: this script is meant to be stopped/resumed (e.g.
 # under nohup, across days), so each run's log is appended, not overwritten.
 # =============================================================================
-_LOG = open(OUT / "run_log.txt", "a", encoding="utf-8")
+_LOG = None  # file handle; opened inside main() only (v2-F0: no write at import)
 
 
 def log(*args):
     msg = " ".join(str(a) for a in args)
     print(msg)
-    _LOG.write(msg + "\n")
-    _LOG.flush()
+    if _LOG is not None:
+        _LOG.write(msg + "\n")
+        _LOG.flush()
 
 
 def header(t):
@@ -392,7 +393,9 @@ def parse_args(argv=None):
 
 
 def main(argv=None):
+    global _LOG
     args = parse_args(argv)
+    _LOG = open(OUT / "run_log.txt", "a", encoding="utf-8")
 
     header(f"t01_extract.py run started {dt.datetime.now().isoformat(timespec='seconds')}")
     log(f"dataset: {DATASET_VERSION}/{DATASET_VARIANT}  "

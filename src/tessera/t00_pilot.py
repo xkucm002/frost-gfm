@@ -88,14 +88,15 @@ PILOT_PARQUET = RAW_DIR / "pilot_okres3704.parquet"
 # =============================================================================
 # Logging (everything printed is also written to run_log.txt)
 # =============================================================================
-_LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
+_LOG = None  # file handle; opened inside main() only (v2-F0: no write at import)
 
 
 def log(*args):
     msg = " ".join(str(a) for a in args)
     print(msg)
-    _LOG.write(msg + "\n")
-    _LOG.flush()
+    if _LOG is not None:
+        _LOG.write(msg + "\n")
+        _LOG.flush()
 
 
 def header(t):
@@ -105,7 +106,8 @@ def header(t):
 def fail(msg):
     log("\n*** GATE FAILED - STOPPING (per task spec: report, do not work around it) ***")
     log(msg)
-    _LOG.close()
+    if _LOG is not None:
+        _LOG.close()
     sys.exit(1)
 
 
@@ -416,6 +418,8 @@ def step5_report(sub, pilot_df, timing_df):
 
 
 def main():
+    global _LOG
+    _LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
     gt_main = step3_versions_and_coverage()
     sub, pilot_df, timing_df = step4_extract(gt_main)
     step5_report(sub, pilot_df, timing_df)

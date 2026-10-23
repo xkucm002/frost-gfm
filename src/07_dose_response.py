@@ -85,21 +85,23 @@ FIG.mkdir(parents=True, exist_ok=True)
 # =============================================================================
 # Logging (everything printed is also written to run_log.txt)
 # =============================================================================
-_LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
+_LOG = None  # file handle; opened inside main() only (v2-F0: no write at import)
 WARNINGS_SEEN = []
 
 
 def log(*args):
     msg = " ".join(str(a) for a in args)
     print(msg)
-    _LOG.write(msg + "\n")
-    _LOG.flush()
+    if _LOG is not None:
+        _LOG.write(msg + "\n")
+        _LOG.flush()
 
 
 def fail(msg):
     log("\n*** HARD CHECK FAILED - ABORTING ***")
     log(msg)
-    _LOG.close()
+    if _LOG is not None:
+        _LOG.close()
     sys.exit(1)
 
 
@@ -691,6 +693,8 @@ def make_figures(D1_coef, D2):
 # MAIN
 # =============================================================================
 def main():
+    global _LOG
+    _LOG = open(OUT / "run_log.txt", "w", encoding="utf-8")
     PY = load_and_build()
     PY, _collin = standardise_and_collinearity(PY)
     D1_coef, D1_cmp = run_d1(PY)
