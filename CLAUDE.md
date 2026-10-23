@@ -15,10 +15,12 @@ until the audit says otherwise.
 
 ## Current mission: verify the pipeline before the Methods section is written
 One prompt per phase. Stop at the end of each phase and report.
-0. Freeze — original timestamps, checksums, environment, initial git commit, read-only copy of outputs
-1. Static audit — `pipeline-auditor` → docs/PIPELINE.md, docs/audit/01_inventory.md, docs/audit/02_methods_facts.md
-2. Full rerun — `pipeline-runner` into runs/<RUN_ID>/ following docs/audit/run_plan.md (written after Phase 1 review)
-3. Verification — `results-verifier` → docs/audit/03_comparison.md, docs/audit/04_claims_ledger.csv
+- 0 Freeze — done (cd8912c)
+- 1 Static audit — done (15dc1fc)
+- 2a Path refactor + reproduction run R1 of current code → runs/R1_20261023/
+- 3a Verification of R1 vs _frozen → docs/audit/03_comparison.md, 04_claims_ledger.csv, 05_sanity_checks.md
+- 2b v2 fixes, one approved commit each, then run R2 — the manuscript numbers come from R2
+- 3b Verification of R2 and final claims ledger
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
