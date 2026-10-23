@@ -14,6 +14,10 @@ R2 - Is the 2021 signal a regional composition effect? District-stratified
      plain pooled AUC, using the scores already computed by 04
      (parcel_scores.csv, 5-year baseline).
 
+v2-F3: R1 and R2 use the common AEF/TESSERA orchard population
+(parcel_scores.csv `in_common`); R2's eligible districts must equal
+data/processed/common_eligible_districts.csv (written by 04).
+
 Methodology is fixed by this spec; nothing here is tuned on the labels. Any
 failed hard check aborts the run with a message (STOP-and-report, no
 workarounds).
@@ -68,6 +72,7 @@ CONFIG = dict(
     szif_csv=PROCESSED_DIR / "szif_ground_truth_by_dpb.csv",
     parcel_scores_csv=RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv",
     a_auc_csv=RESULTS_DIR / "04_validate_szif" / "A_auc.csv",
+    common_districts_csv=PROCESSED_DIR / "common_eligible_districts.csv",   # v2-F3
     a_pseudo_csv=RESULTS_DIR / "04_validate_szif" / "A_control_pseudo_years.csv",
     out_dir=RESULTS_DIR / "05_robustness",
     baseline_years_5yr=[2019, 2020, 2021, 2022, 2023],
@@ -367,10 +372,11 @@ def main():
     z_parcel_B4[~sd0] = (d_raw_B4[~sd0] - loo_mean4[~sd0]) / loo_sd4[~sd0]
     d_excess_B4 = d_raw_B4 - loo_mean4
 
-    is_orch = (sc["KULTURANAZ"] == ORCH).to_numpy()
+    # v2-F3: common AEF/TESSERA population (parcel_scores.csv `in_common`)
+    is_orch = ((sc["KULTURANAZ"] == ORCH) & sc["in_common"]).to_numpy()
     X4 = np.vstack([delta_b4[y][is_orch] for y in B4])       # pooled B4 change vectors
     log(f"Ledoit-Wolf fit on pooled B4 change vectors: {X4.shape[0]:,} x {X4.shape[1]} "
-        f"({is_orch.sum():,} orchards x {len(B4)} years); labels not used")
+        f"({is_orch.sum():,} common orchards x {len(B4)} years); labels not used")
     lw4 = LedoitWolf().fit(X4)
     log(f"  LedoitWolf shrinkage = {lw4.shrinkage_:.6f}")
     dc4 = delta_ev_B4 - lw4.location_
@@ -380,13 +386,13 @@ def main():
 
     SCORES_B4 = {"d_raw_B4": d_raw_B4, "z_parcel_B4": z_parcel_B4,
                  "d_excess_B4": d_excess_B4, "d_mahal_B4": d_mahal_B4}
-    sc4 = sc[[idc, "KULTURANAZ", "OKRES_KOD", "stable", "label"]].copy()
+    sc4 = sc[[idc, "KULTURANAZ", "OKRES_KOD", "stable", "label", "in_common"]].copy()
     for y in B4:
         sc4[f"loo_d_{y}"] = loo_d_B4[y]
     for k, v in SCORES_B4.items():
         sc4[k] = v
 
-    orch4 = sc4[sc4["KULTURANAZ"] == ORCH].reset_index(drop=True)
+    orch4 = sc4[(sc4["KULTURANAZ"] == ORCH) & sc4["in_common"]].reset_index(drop=True)  # v2-F3
     for k in SCORES_B4:
         if orch4[k].isna().any():
             fail(f"NaN in orchard B4 score {k}: {int(orch4[k].isna().sum())} parcels.")
@@ -477,7 +483,7 @@ def main():
     # R2 - Is the 2021 signal a regional composition effect?
     # =========================================================================
     header("R2 - STEP 0: eligible districts (>=20 damaged and >=20 undamaged orchards)")
-    orch = sc[sc["KULTURANAZ"] == ORCH].reset_index(drop=True)
+    orch = sc[(sc["KULTURANAZ"] == ORCH) & sc["in_common"]].reset_index(drop=True)  # v2-F3
     g = orch.groupby("OKRES_KOD")["label"].agg(n1="sum", n="count")
     g["n0"] = g["n"] - g["n1"]
     m = cfg["min_class_n_eligible"]
@@ -493,6 +499,11 @@ def main():
     log(elig.to_string(index=False))
 
     elig_codes = elig["OKRES_KOD"].to_numpy()
+    common_codes = pd.read_csv(cfg["common_districts_csv"])["OKRES_KOD"].to_numpy()
+    if set(elig_codes.tolist()) != set(common_codes.tolist()):
+        fail(f"v2-F3: eligible districts {sorted(elig_codes.tolist())} != "
+             f"{cfg['common_districts_csv']} {sorted(common_codes.tolist())}.")
+    log(f"Eligible districts equal {cfg['common_districts_csv'].name}: True (v2-F3)")
     n1_arr = elig["n1"].to_numpy(dtype=np.float64)
     n0_arr = elig["n0"].to_numpy(dtype=np.float64)
     K = len(elig_codes)

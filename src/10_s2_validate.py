@@ -51,6 +51,12 @@ same eligible-district set - giving a like-for-like comparison per score,
 as specified. This is why one shared helper function
 (`stratified_and_pooled_auc`) is called once per S2 score and once more for
 d_raw on the identical mask.
+
+v2-F3 / D7: every S2 AUC population is additionally restricted to the common
+AEF/TESSERA population (parcel_scores.csv `in_common`), so that AEF and
+TESSERA can be evaluated on exactly the same parcels and districts as each S2
+score. The S2 dose-response (Step 4) is S2-only and keeps the NOBS-filtered
+population without that restriction.
 """
 import glob
 import sys
@@ -440,7 +446,7 @@ def run_step2(cfg, ids, classes, X, meta):
 
     # assemble s2_parcel_scores.csv: ids/class + metadata from 04 + all 72 scores
     sc = pd.DataFrame({cfg["id_col"]: ids, cfg["class_col"]: classes})
-    for c in ["OKRES_KOD", "VYSKA", "SVAZITOST", "stable", "label", "d_raw"]:
+    for c in ["OKRES_KOD", "VYSKA", "SVAZITOST", "stable", "label", "d_raw", "in_common"]:
         sc[c] = meta[c].to_numpy()
     for name in SCORE_NAMES:
         sc[name] = SCORES_EVENT[name]
@@ -449,7 +455,7 @@ def run_step2(cfg, ids, classes, X, meta):
             sc[f"{name}_pseudo{y}"] = SCORES_PSEUDO[y][name]
     sc.to_csv(OUT / "s2_parcel_scores.csv", index=False)
     log(f"\nSaved s2_parcel_scores.csv ({len(sc):,} rows, {sc.shape[1]} columns: "
-        f"{len(['ID_DPB','KULTURANAZ','OKRES_KOD','VYSKA','SVAZITOST','stable','label','d_raw'])} "
+        f"{len(['ID_DPB','KULTURANAZ','OKRES_KOD','VYSKA','SVAZITOST','stable','label','d_raw','in_common'])} "
         f"metadata + {len(SCORE_NAMES)} event-year scores + "
         f"{len(cfg['baseline_years'])}x{len(SCORE_NAMES)} pseudo-year scores)")
 
@@ -513,7 +519,9 @@ def stratified_and_pooled_auc(score, label, okres, n_boot, seed, min_n):
 
 def run_step3(cfg, ids, classes, SCORES_EVENT, SCORES_PSEUDO, meta):
     header("STEP 3 - Discrimination vs SZIF label (ovocn\u00fd sad)")
-    is_orch = classes == cfg["orchard"]
+    is_orch = (classes == cfg["orchard"]) & meta["in_common"].to_numpy()   # v2-F3 / D7
+    log("v2-F3 / D7: orchard populations restricted to the common AEF/TESSERA set "
+        f"(in_common): {int(is_orch.sum()):,} of {int((classes == cfg['orchard']).sum()):,} orchards")
     label_all = meta["label"].to_numpy()
     okres_all = meta["OKRES_KOD"].to_numpy()
     d_raw_all = meta["d_raw"].to_numpy()
@@ -839,7 +847,7 @@ def main():
         fail(f"Missing required input: {cfg['parcel_scores_csv']}")
     meta_raw = pd.read_csv(cfg["parcel_scores_csv"])
     need_meta = [idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "stable",
-                 "label", "d_raw"]
+                 "label", "d_raw", "in_common"]
     missing = [c for c in need_meta if c not in meta_raw.columns]
     if missing:
         fail(f"parcel_scores.csv missing expected columns: {missing}.")
@@ -859,7 +867,7 @@ def main():
         f"KULTURANAZ identical: True")
     if meta[need_meta].drop(columns=[idc]).isna().any().any():
         fail("NaN found in required parcel_scores.csv columns "
-             "(OKRES_KOD/VYSKA/SVAZITOST/stable/label/d_raw).")
+             "(OKRES_KOD/VYSKA/SVAZITOST/stable/label/d_raw/in_common).")
 
     # cross-check SZIF ground truth directly (per spec: label = 1 if present)
     if not cfg["szif_csv"].exists():

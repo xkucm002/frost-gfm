@@ -50,6 +50,12 @@ year Y excluded from its own baseline), symmetric with AEF/TESSERA's
 z_parcel -- logged explicitly, not assumed. These rows are marked
 z_source="constructed_in_13" in MAIN_verdict.csv.
 
+v2-F3: Parts 1-3 use the common AEF/TESSERA population (parcel_scores.csv
+`in_common`; data/processed/common_population.csv). Every AEF stratified
+analysis on the common orchards must reproduce the eligible-district set in
+data/processed/common_eligible_districts.csv. Sentinel-2 populations are the
+common orchards with a finite S2 score (D7).
+
 Part 2 (A2, stability split) and Part 3 (A1, positive control) are AEF-only
 here (orchards for A2, all classes for A1); TESSERA's counterparts are in
 t05_controls_ci.py. The A1 pre-declared rule and the (verbatim, copied
@@ -76,7 +82,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
 
-from common import agg_eval, controls  # noqa: E402
+from common import agg_eval, controls, population  # noqa: E402
 from config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
 from common.embed_eval import stratified_auc  # noqa: E402
 
@@ -115,6 +121,9 @@ S2_AUC_CSV = RESULTS_DIR / "10_s2" / "S2_auc.csv"
 S2_PSEUDO_CSV = RESULTS_DIR / "10_s2" / "S2_pseudo_years.csv"
 
 AEF_PIXEL_PARQUET = PROCESSED_DIR / "agg" / "aef_pixel_distances.parquet"
+
+COMMON_POPULATION_CSV = PROCESSED_DIR / "common_population.csv"              # v2-F3 (04)
+COMMON_DISTRICTS_CSV = PROCESSED_DIR / "common_eligible_districts.csv"       # v2-F3 (04)
 
 OUT = RESULTS_DIR / "13_controls_ci"
 FIG = OUT / "figures"
@@ -243,18 +252,33 @@ def step1_unit_checks() -> None:
 def load_aef():
     header("PART 1 (B15) - AEF: load + reproduction gate")
     meta = pd.read_csv(PARCEL_SCORES_CSV)
-    need = [ID_COL, CLASS_COL, DISTRICT_COL, "label",
+    need = [ID_COL, CLASS_COL, DISTRICT_COL, "label", "in_common",
             *[f"loo_d_{y}" for y in BASELINE_YEARS], "d_raw", "z_parcel", "d_excess", "d_mahal"]
     missing = [c for c in need if c not in meta.columns]
     assert not missing, f"{PARCEL_SCORES_CSV}: missing columns {missing}."
     assert meta[ID_COL].is_unique, f"{PARCEL_SCORES_CSV}: {ID_COL} not unique."
     log(f"  Loaded {PARCEL_SCORES_CSV.name}: {len(meta):,} rows (all classes).")
 
+    # v2-F3: common AEF/TESSERA population
+    cp = pd.read_csv(COMMON_POPULATION_CSV)
+    assert set(cp.loc[cp["in_common"], ID_COL]) == set(meta.loc[meta["in_common"], ID_COL]), (
+        f"{COMMON_POPULATION_CSV} in_common set != parcel_scores.csv in_common set.")
+    n_all = len(meta)
+    meta = meta[meta["in_common"]].reset_index(drop=True)
+    log(f"  v2-F3: common population {len(meta):,} of {n_all:,} parcels "
+        f"(class counts {meta[CLASS_COL].value_counts().to_dict()}).")
+
     meta_orch = meta[meta[CLASS_COL] == ORCHARD].reset_index(drop=True)
     label = meta_orch["label"].to_numpy()
     district = meta_orch[DISTRICT_COL].to_numpy()
-    log(f"  Orchards: n={len(meta_orch):,} ({int(label.sum())} damaged / "
+    log(f"  Common orchards: n={len(meta_orch):,} ({int(label.sum())} damaged / "
         f"{len(meta_orch) - int(label.sum())} undamaged).")
+    common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
+    population.assert_same_districts(
+        population.eligible_districts(label, district, MIN_PER_CLASS), common_codes,
+        "AEF common orchards")
+    log(f"  Eligible districts on the common orchards = {COMMON_DISTRICTS_CSV.name} "
+        f"({len(common_codes)}): True")
 
     header("Reproduction gate - AEF (tolerance 1e-6)")
     r2 = pd.read_csv(R2_STRATIFIED_AUC_CSV)
@@ -281,6 +305,7 @@ def load_aef():
 # =============================================================================
 def part1_aef(meta_orch: pd.DataFrame):
     header("PART 1 (B15) - AEF: MAIN tables")
+    common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
     label = meta_orch["label"].to_numpy()
     district = meta_orch[DISTRICT_COL].to_numpy()
     n, n_damaged = len(meta_orch), int(label.sum())
@@ -291,6 +316,7 @@ def part1_aef(meta_orch: pd.DataFrame):
     for name, metric in SCORES.items():
         arr = meta_orch[name].to_numpy()
         res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+        population.assert_same_districts(res["draws"].elig_codes, common_codes, f"AEF {name}")
         res_2024[name] = res
         auc_rows.append(auc_row("AEF", name, metric, EVENT_YEAR, "event", n, n_damaged, res))
         log(f"  {name} ({metric}) 2024: auc={res['auc']:.4f}  "
@@ -344,7 +370,7 @@ def load_s2():
     log(f"  12 Sentinel-2 scores (from S2_auc.csv): {score_names}")
 
     header("Reproduction gate - Sentinel-2 (tolerance 1e-6)")
-    is_orch = (s2[CLASS_COL] == ORCHARD).to_numpy()
+    is_orch = ((s2[CLASS_COL] == ORCHARD) & s2["in_common"]).to_numpy()   # v2-F3 / D7
     label_all = s2["label"].to_numpy()
     okres_all = s2[DISTRICT_COL].to_numpy()
     for _, row in s2_auc_ref.iterrows():
@@ -413,7 +439,7 @@ def part1_s2(s2: pd.DataFrame, score_names: list[str], score_meta: dict):
     header("PART 1 (B15) - Sentinel-2: MAIN tables (incl. constructed z-version)")
     confirm_s2_pseudo_is_loo()
 
-    is_orch = (s2[CLASS_COL] == ORCHARD).to_numpy()
+    is_orch = ((s2[CLASS_COL] == ORCHARD) & s2["in_common"]).to_numpy()   # v2-F3 / D7
     label_all = s2["label"].to_numpy()
     okres_all = s2[DISTRICT_COL].to_numpy()
 
@@ -515,6 +541,7 @@ def write_main_tables(auc_rows, contrast_rows, verdict_rows) -> None:
 def part2_a2_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
     header("PART 2 (A2) - AEF: frost test by stability group (orchards)")
     orch_groups = dates_full.loc[dates_full[CLASS_COL] == ORCHARD, [ID_COL, "culture_change", "stable_full"]]
+    # `meta` is already the common population (v2-F3, load_aef)
     orch = meta[meta[CLASS_COL] == ORCHARD].merge(orch_groups, on=ID_COL, how="left")
     assert orch["culture_change"].notna().all(), "Some AEF orchards have no Part 0 group assignment."
     log(f"  Orchards: n={len(orch):,}; culture_change={int(orch['culture_change'].sum())}; "
@@ -569,6 +596,10 @@ def part3_a1_aef(meta: pd.DataFrame, dates_full: pd.DataFrame):
         "biases the AUC toward 0.5 (an imperfect positive label set can only weaken, "
         "never artificially inflate, an otherwise-real discrimination signal).")
 
+    # v2-F3: positives and negatives from the common AEF/TESSERA population only
+    n_nat = len(dates_full)
+    dates_full = dates_full[dates_full[ID_COL].isin(set(meta[ID_COL]))].reset_index(drop=True)
+    log(f"  v2-F3: A1 pool restricted to the common population: {n_nat:,} -> {len(dates_full):,} parcels")
     positives = dates_full.loc[
         dates_full["culture_change"] & dates_full["change_year"].notna(),
         [ID_COL, DISTRICT_COL, CLASS_COL, "change_year"]

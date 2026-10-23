@@ -203,11 +203,14 @@ def step1_unit_checks() -> None:
 
 
 def step2_reproduction_gate(meta_orch: pd.DataFrame) -> None:
-    """AEF reproduction gate: on ALL 4,800 orchards, embed_eval.stratified_auc
-    of d_raw (2024) and loo_d_2019..loo_d_2023 must equal
+    """AEF reproduction gate: on the common AEF/TESSERA orchards (v2-F3,
+    parcel_scores.csv `in_common`; 05 R2 uses the same set),
+    embed_eval.stratified_auc of d_raw (2024) and loo_d_2019..loo_d_2023 must equal
     results/05_robustness/R2_stratified_auc.csv exactly (read from the CSV
-    at runtime, never hardcoded). STOP on any mismatch."""
+    at runtime, never hardcoded). STOP on any mismatch. The pixel analysis
+    itself is unchanged (all orchards with pixels)."""
     header("STEP 2 - Reproduction gate (AEF; tolerance 1e-6)")
+    meta_orch = meta_orch[meta_orch["in_common"]].reset_index(drop=True)  # v2-F3
     label = meta_orch["label"].to_numpy()
     district = meta_orch[DISTRICT_COL].to_numpy()
 
@@ -245,7 +248,7 @@ def load_all():
 
     meta = pd.read_csv(PARCEL_SCORES_CSV)
     need = [ID_COL, CLASS_COL, DISTRICT_COL, "label",
-            *[f"loo_d_{y}" for y in BASELINE_YEARS], "d_raw", "z_parcel"]
+            *[f"loo_d_{y}" for y in BASELINE_YEARS], "d_raw", "z_parcel", "in_common"]
     missing = [c for c in need if c not in meta.columns]
     if missing:
         fail(f"{PARCEL_SCORES_CSV}: missing expected columns {missing}.")

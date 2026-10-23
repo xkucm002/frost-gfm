@@ -29,6 +29,11 @@ d_mahal. Pseudo-years and contrast for d_raw (both metrics). Reproduction
 gate: point estimates must equal COMPARE_models.csv (all TESSERA rows) and
 T_pseudo_years.csv (cosine loo_d_Y / d_raw).
 
+v2-F3: tessera_parcel_scores.csv holds exactly the common AEF/TESSERA
+population (checked against data/processed/common_population.csv); the
+eligible districts must equal data/processed/common_eligible_districts.csv;
+the A1 pool is restricted to the common population.
+
 Part 2 (A2) and Part 3 (A1) use the same pre-declared rules as 13
 (decision rule copied verbatim from the 12/t04 logs; A1 rule copied
 verbatim from the spec). A1 figure: if 13's A1_event_time_profile.csv
@@ -55,7 +60,7 @@ from tessera.config_tessera import (  # noqa: E402
     ROOT, RESULTS_DIR, PROCESSED_DIR, LPIS_GPKG,
     ID_COL, CLASS_COL, DISTRICT_COL, ORCHARD_LABEL, YEARS,
 )
-from common import agg_eval, controls  # noqa: E402
+from common import agg_eval, controls, population  # noqa: E402
 from common.embed_eval import stratified_auc  # noqa: E402
 
 # =============================================================================
@@ -76,6 +81,8 @@ A1_LEVELS_BY_CLASS = [("Y", "OKRES_KOD"), ("Y",)]
 A1_K_RANGE = [-2, -1, 0, 1, 2]
 
 LPIS_DATES_CSV = frost_config.PROCESSED_DIR / "lpis_dates.csv"
+COMMON_POPULATION_CSV = frost_config.PROCESSED_DIR / "common_population.csv"         # v2-F3 (04)
+COMMON_DISTRICTS_CSV = frost_config.PROCESSED_DIR / "common_eligible_districts.csv"  # v2-F3 (04)
 
 T02_DIR = RESULTS_DIR / "t02_validate"
 TESSERA_PARCEL_SCORES_CSV = T02_DIR / "tessera_parcel_scores.csv"
@@ -224,11 +231,24 @@ def load_tessera():
     log(f"  Loaded {TESSERA_PARCEL_SCORES_CSV.name}: {len(meta):,} rows "
         f"(t02-valid parcels, all classes).")
 
+    cp = pd.read_csv(COMMON_POPULATION_CSV)
+    if set(cp.loc[cp["in_common"], ID_COL]) != set(meta[ID_COL]):
+        fail(f"v2-F3: {TESSERA_PARCEL_SCORES_CSV.name} ID set != in_common set of "
+             f"{COMMON_POPULATION_CSV}.")
+    log(f"  v2-F3: {TESSERA_PARCEL_SCORES_CSV.name} ID set = common population "
+        f"({COMMON_POPULATION_CSV.name}): True")
+
     meta_orch = meta[meta[CLASS_COL] == ORCHARD_LABEL].reset_index(drop=True)
     label = meta_orch["label"].to_numpy()
     district = meta_orch[DISTRICT_COL].to_numpy()
-    log(f"  t02-valid orchards: n={len(meta_orch):,} ({int(label.sum())} damaged / "
+    log(f"  common orchards: n={len(meta_orch):,} ({int(label.sum())} damaged / "
         f"{len(meta_orch) - int(label.sum())} undamaged).")
+    common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
+    population.assert_same_districts(
+        population.eligible_districts(label, district, MIN_PER_CLASS), common_codes,
+        "TESSERA common orchards")
+    log(f"  Eligible districts on the common orchards = {COMMON_DISTRICTS_CSV.name} "
+        f"({len(common_codes)}): True")
 
     header("Reproduction gate - TESSERA (tolerance 1e-6)")
     cm = pd.read_csv(COMPARE_MODELS_CSV)
@@ -284,6 +304,7 @@ def load_tessera():
 # =============================================================================
 def part1_tessera(meta_orch: pd.DataFrame):
     header("PART 1 (B15) - TESSERA: MAIN tables")
+    common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
     label = meta_orch["label"].to_numpy()
     district = meta_orch[DISTRICT_COL].to_numpy()
     n, n_damaged = len(meta_orch), int(label.sum())
@@ -293,6 +314,7 @@ def part1_tessera(meta_orch: pd.DataFrame):
     for score, metric, col in TESSERA_SCORES_2024:
         arr = meta_orch[col].to_numpy()
         res = agg_eval.stratified_auc_two_stage(arr, label, district, MIN_PER_CLASS, N_BOOT, SEED)
+        population.assert_same_districts(res["draws"].elig_codes, common_codes, f"TESSERA {col}")
         res_2024[col] = res
         auc_rows.append(auc_row("TESSERA", score, metric, EVENT_YEAR, "event", n, n_damaged, res))
         log(f"  {col} 2024: auc={res['auc']:.4f}  "
@@ -435,6 +457,10 @@ def part3_a1_tessera(meta: pd.DataFrame, dates_full: pd.DataFrame):
         f"(n={len(meta):,}); national parcels excluded by t02 get NaN scores "
         "and are dropped from the A1 pool (logged per split below).")
 
+    # v2-F3: positives and negatives from the common AEF/TESSERA population only
+    n_nat = len(dates_full)
+    dates_full = dates_full[dates_full[ID_COL].isin(set(meta[ID_COL]))].reset_index(drop=True)
+    log(f"  v2-F3: A1 pool restricted to the common population: {n_nat:,} -> {len(dates_full):,} parcels")
     positives = dates_full.loc[
         dates_full["culture_change"] & dates_full["change_year"].notna(),
         [ID_COL, DISTRICT_COL, CLASS_COL, "change_year"]

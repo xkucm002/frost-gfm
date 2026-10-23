@@ -4,6 +4,13 @@
 Validate AlphaEarth (AEF) parcel embeddings against SZIF frost-damage labels
 for orchards.  Methodology is fixed by specification; nothing here is tuned on
 the labels.  Any failed hard check aborts the run with a message.
+
+v2-F3: every orchard analysis runs on the common AEF/TESSERA population
+(TESSERA-valid AND finite AEF in all six years; src/common/population.py).
+Scores are still computed and saved for all 18,718 parcels; parcel_scores.csv
+carries the flag `in_common`, and data/processed/common_population.csv /
+common_eligible_districts.csv record the population. This script therefore
+needs the merged TESSERA parquets (src/tessera/t01_extract.py --merge-only).
 """
 import re
 import sys
@@ -29,7 +36,10 @@ import statsmodels.formula.api as smf
 # =============================================================================
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # repo root, for config.py
+sys.path.insert(0, str(ROOT / "src"))  # for common/, tessera/ (v2-F3)
 from config import RAW_DIR, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
+from common import population  # noqa: E402
+from tessera.config_tessera import RAW_DIR as TESSERA_DIR, EMB_COLS as TESSERA_EMB_COLS  # noqa: E402
 CONFIG = dict(
     csv_dir=RAW_DIR / "gee_exports",
     szif_csv=PROCESSED_DIR / "szif_ground_truth_by_dpb.csv",
@@ -49,6 +59,7 @@ CONFIG = dict(
     expected_rows=18718,
     expected_classes={"vinice": 11470, "ovocný sad": 4800, "chmelnice": 2448},
     expected_labelled=2222,              # v2-F6: +1 (ID_DPB [redacted: parcel ID], leading-zero key)
+    min_class_n_eligible=20,             # v2-F3: district eligibility on the common orchard set
     n_boot=2000,
     seed=42,
     dpi=300,
@@ -305,6 +316,37 @@ def main():
     meta = meta.merge(szif[[idc, "szif_vymera_ha_total"]], on=idc, how="left")
     assert (meta[idc].to_numpy() == ids).all()
 
+    # v2-F3: common AEF/TESSERA population
+    header("STEP 1b - Common population (v2-F3): TESSERA-valid AND finite AEF in all years")
+    tv = population.load_tessera_validity(TESSERA_DIR, years, TESSERA_EMB_COLS, idc)
+    if set(tv[idc]) != set(ids):
+        fail(f"TESSERA parquets ({TESSERA_DIR}) {idc} set differs from the AEF set.")
+    tv = tv.set_index(idc).loc[ids].reset_index()
+    aef_finite = np.all([np.isfinite(E[y]).all(axis=1) for y in years], axis=0)
+    meta["tessera_valid"] = tv["tessera_valid"].to_numpy()
+    meta["aef_finite"] = aef_finite
+    meta["in_common"] = meta["tessera_valid"] & meta["aef_finite"]
+    log(f"TESSERA validity rule: no NaN in all {len(years)} years AND n_pixels_weighted >= "
+        f"{population.VALIDITY_FRACTION} x own median (src/common/population.py)")
+    log(f"TESSERA-valid: {int(meta['tessera_valid'].sum()):,}; AEF finite in all years: "
+        f"{int(meta['aef_finite'].sum()):,}; common: {int(meta['in_common'].sum()):,} / {len(meta):,}")
+    log("Excluded from the common population, by class:")
+    log(pd.crosstab(meta["KULTURANAZ"], meta["in_common"]).to_string())
+    is_common_orch = (meta["KULTURANAZ"] == ORCH).to_numpy() & meta["in_common"].to_numpy()
+    lab_c = meta.loc[is_common_orch, "label"].to_numpy()
+    log(f"Common orchards: {int(is_common_orch.sum()):,} ({int(lab_c.sum())} claimed / "
+        f"{int((1 - lab_c).sum())} unclaimed); claimed orchards outside the common set: "
+        f"{int(((meta['KULTURANAZ'] == ORCH) & ~meta['in_common'] & (meta['label'] == 1)).sum())}")
+    elig_common = population.eligible_districts(
+        lab_c, meta.loc[is_common_orch, "OKRES_KOD"].to_numpy(), cfg["min_class_n_eligible"])
+    log(f"Eligible districts on the common orchard set (>= {cfg['min_class_n_eligible']} claimed "
+        f"AND unclaimed): {len(elig_common)} -> {elig_common.tolist()}")
+    meta[[idc, "KULTURANAZ", "OKRES_KOD", "label", "tessera_valid", "aef_finite", "in_common"]].to_csv(
+        PROCESSED_DIR / "common_population.csv", index=False)
+    pd.DataFrame({"OKRES_KOD": elig_common}).to_csv(
+        PROCESSED_DIR / "common_eligible_districts.csv", index=False)
+    log(f"Saved {PROCESSED_DIR / 'common_population.csv'} and common_eligible_districts.csv")
+
     # stability flag
     vc = meta["stability_flag"].value_counts()
     log(f"Unique stability_flag values: {vc.to_dict()}")
@@ -354,10 +396,10 @@ def main():
     z_parcel[~sd0] = (d_raw[~sd0] - loo_mean[~sd0]) / loo_sd[~sd0]
     d_excess = d_raw - loo_mean
 
-    is_orch = (meta["KULTURANAZ"] == ORCH).to_numpy()
+    is_orch = is_common_orch                                # v2-F3: common orchards only
     X = np.vstack([delta_b[y][is_orch] for y in base])      # pooled baseline changes
     log(f"Ledoit-Wolf fit on pooled baseline change vectors: {X.shape[0]:,} x {X.shape[1]} "
-        f"({is_orch.sum():,} orchards x {len(base)} years); labels not used")
+        f"({is_orch.sum():,} common orchards x {len(base)} years); labels not used")
     lw = LedoitWolf().fit(X)
     log(f"  LedoitWolf shrinkage = {lw.shrinkage_:.6f}")
     dc = delta_ev - lw.location_
@@ -368,7 +410,7 @@ def main():
     SCORES = {"d_raw": d_raw, "z_parcel": z_parcel, "d_excess": d_excess, "d_mahal": d_mahal}
     sc = meta[[idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "geom_area_m2",
                "width_proxy_m", "stability_flag", "stable", "label",
-               "szif_vymera_ha_total"]].copy()
+               "szif_vymera_ha_total", "tessera_valid", "in_common"]].copy()
     for y in base:
         sc[f"loo_d_{y}"] = loo_d[y]
     for k, v in SCORES.items():
@@ -377,14 +419,14 @@ def main():
     log(f"Saved parcel_scores.csv ({len(sc):,} rows)")
 
     # ------------------------------------------------ orchard subsets/weights
-    orch = sc[sc["KULTURANAZ"] == ORCH].reset_index(drop=True)
+    orch = sc[(sc["KULTURANAZ"] == ORCH) & sc["in_common"]].reset_index(drop=True)  # v2-F3
     for k in SCORES:
         if orch[k].isna().any():
             fail(f"NaN in orchard score {k}: {int(orch[k].isna().sum())} parcels "
                  "(would require dropping parcels).")
     if not (orch["d_raw"] > 0).all():
         fail("d_raw <= 0 among orchards; log(d_raw) undefined.")
-    log(f"Orchards: {len(orch):,} ({int(orch['label'].sum())} damaged, "
+    log(f"Common orchards: {len(orch):,} ({int(orch['label'].sum())} damaged, "
         f"{int((1 - orch['label']).sum())} undamaged); districts: {orch['OKRES_KOD'].nunique()}")
 
     def subset_ctx(df):
@@ -525,9 +567,9 @@ def main():
     log(Bc.to_string(index=False))
 
     # ---------------------------------------------------------------- Step 6
-    header("STEP 6 - Descriptive by class (no tests)")
+    header("STEP 6 - Descriptive by class (no tests; common population, v2-F3)")
     rows = []
-    for cls, g in sc.groupby("KULTURANAZ"):
+    for cls, g in sc[sc["in_common"]].groupby("KULTURANAZ"):
         for v in ["d_raw"] + [f"loo_d_{y}" for y in base]:
             q1, med, q3 = np.percentile(g[v], [25, 50, 75])
             rows.append(dict(KULTURANAZ=cls, n=len(g), variable=v, median=med,

@@ -18,6 +18,10 @@ Step 1  - Load data/raw/tessera/v1.1_dclimate/tessera_{year}.parquet
           data/processed/frost_dose_parcels.csv; hard-check identical
           18,718-ID_DPB sets across all three; align everything to one
           sorted ID order.
+v2-F3: the validity rule lives in src/common/population.py (shared with 04,
+which applies it before this script runs); every analysis below uses the
+common AEF/TESSERA population = TESSERA-valid AND parcel_scores.csv
+`in_common` (the two must agree).
 Step 0  - TESSERA validity filter (run right after Step 1's load, before any
           score/analysis): per-year NaN / n_pixels_weighted<1 report (with
           class, district, TESSERA tile); a fresh in-memory re-read of the
@@ -83,6 +87,7 @@ import statsmodels.formula.api as smf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tessera import extract_lib  # noqa: E402
+from common import population  # noqa: E402  (v2-F3)
 from tessera.config_tessera import frost_config  # noqa: E402  (config.py paths)
 from tessera.config_tessera import (  # noqa: E402
     ROOT,
@@ -213,7 +218,7 @@ def load_and_align():
     # --- AEF parcel_scores.csv ----------------------------------------------
     aef = pd.read_csv(cfg["parcel_scores_csv"])
     need_aef = [idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "stable",
-                "label", "d_raw", "z_parcel", "d_excess", "d_mahal"]
+                "label", "d_raw", "z_parcel", "d_excess", "d_mahal", "tessera_valid", "in_common"]
     missing = [c for c in need_aef if c not in aef.columns]
     if missing:
         fail(f"{cfg['parcel_scores_csv']}: missing expected columns {missing}.")
@@ -462,10 +467,11 @@ def step0c_validity_filter(ids, E_all, npw_all, meta_all):
 
     npw_mat = np.column_stack([npw_all[y] for y in years])          # (n, 6)
     nan_mat = np.column_stack([np.isnan(E_all[y]).any(axis=1) for y in years])
-    median_npw = np.median(npw_mat, axis=1)                          # (n,)
-    low_mat = npw_mat < 0.5 * median_npw[:, None]
-    invalid_mask = (nan_mat | low_mat).any(axis=1)
-    valid_mask = ~invalid_mask
+    valid_mask, low_mat, median_npw = population.tessera_validity(npw_mat, nan_mat)  # v2-F3
+    invalid_mask = ~valid_mask
+    if not np.array_equal(valid_mask, meta_all["tessera_valid"].to_numpy(dtype=bool)):
+        fail("v2-F3: validity mask differs from parcel_scores.csv `tessera_valid` (04).")
+    log("  v2-F3: validity mask identical to parcel_scores.csv `tessera_valid`: True")
 
     log(f"\n  L2-norm range per year, BEFORE the filter (n = {len(ids):,}):")
     for y in years:
@@ -622,6 +628,11 @@ def analysis_a(meta, scores):
     nd, nu = int(label.sum()), int((1 - label).sum())
     log(f"  Orchards: n={int(is_orch.sum()):,} ({nd} damaged, {nu} undamaged); "
         f"districts={pd.Series(district).nunique()}")
+    common_csv = frost_config.PROCESSED_DIR / "common_eligible_districts.csv"   # v2-F3 (04)
+    population.assert_same_districts(
+        population.eligible_districts(label, district, cfg["min_class_n_eligible"]),
+        pd.read_csv(common_csv)["OKRES_KOD"].to_numpy(), "TESSERA common orchards (t02)")
+    log(f"  v2-F3: eligible districts equal {common_csv.name}: True")
 
     score_specs = []
     for metric in ("cosine", "euclidean"):
@@ -1039,9 +1050,13 @@ def main():
     step0b_transient_recheck(groups, affected)
     valid_mask = step0c_validity_filter(ids, E_all, npw_all, meta_all)
 
-    ids = ids[valid_mask]
-    E = {y: E_all[y][valid_mask] for y in cfg["years"]}
-    meta = meta_all.loc[valid_mask].reset_index(drop=True)
+    # v2-F3: common population = TESSERA-valid AND in_common (finite AEF)
+    common_mask = valid_mask & meta_all["in_common"].to_numpy(dtype=bool)
+    log(f"\n  v2-F3: common AEF/TESSERA population: {int(common_mask.sum()):,} parcels "
+        f"(TESSERA-valid {int(valid_mask.sum()):,})")
+    ids = ids[common_mask]
+    E = {y: E_all[y][common_mask] for y in cfg["years"]}
+    meta = meta_all.loc[common_mask].reset_index(drop=True)
     assert (meta[cfg["id_col"]].to_numpy() == ids).all()
 
     scores = compute_tessera_scores(E, meta, base, ev)

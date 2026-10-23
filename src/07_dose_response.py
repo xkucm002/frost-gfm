@@ -183,7 +183,7 @@ def load_and_build():
     ps = pd.read_csv(cfg["parcel_scores_csv"])
     fd = pd.read_csv(cfg["frost_dose_csv"])
 
-    ps_need = [idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "stable", "label"] + \
+    ps_need = [idc, "KULTURANAZ", "OKRES_KOD", "VYSKA", "SVAZITOST", "stable", "label", "in_common"] + \
         [f"loo_d_{y}" for y in cfg["baseline_years"]] + ["d_raw"]
     missing = [c for c in ps_need if c not in ps.columns]
     if missing:
@@ -293,6 +293,14 @@ def load_and_build():
         f"parcel-level counts): {PY['KULTURANAZ'].value_counts().to_dict()}")
 
     PY["log_dist"] = np.log(PY["dist"])
+
+    # v2-F3: common AEF/TESSERA population only
+    common_ids = set(ps.loc[ps["in_common"], idc])
+    n_before = len(PY)
+    PY = PY[PY[idc].isin(common_ids)].reset_index(drop=True)
+    log(f"v2-F3: parcel-year table restricted to the common population "
+        f"({len(common_ids):,} parcels): {n_before:,} -> {len(PY):,} rows; "
+        f"class counts {PY['KULTURANAZ'].value_counts().to_dict()}")
     return PY
 
 
