@@ -42,6 +42,15 @@ t0/t1; t3 vs 11a/11b; t4 vs 12 (only t4c needs 12). Hard constraints that are ea
 10 must precede t2 (t2 reads `S2_auc.csv`); t2 must precede t3 (`excluded_parcels.csv`); 05 must
 precede 12 and 13 (reproduction gates read `R2_stratified_auc.csv`); 13 must precede t5
 (`lpis_dates.csv`, A1 profile). 0a/0b/0c/2a/t0 are diagnostics (t0 output consumed by nobody).
+**v2 (2026-10-23, docs/audit/07_v2_changes.md):** 04 reads the merged TESSERA parquets
+(`t01 --merge-only`) to build the common AEF/TESSERA population, so t1 (merge) must precede 4.
+04 writes `data/processed/common_population.csv`, `common_eligible_districts.csv` and the
+`in_common` column of `parcel_scores.csv`; 05, 07, 10, 12 (gate), 13, t02 and t05 read them.
+New step 14 `src/14_descriptives.py` (reads 04 `parcel_scores.csv`, `frost_dose_parcels.csv`;
+writes `results/14_descriptives/`). 00c writes `results/00c/aef_versions.csv`. 12 has
+`--exclude-east-of-18` (sensitivity, `results/12_aggregation_test/sens_excl_east18/`).
+13/t05 write `MAIN_decision_rule.csv` (was `MAIN_verdict.csv`) and `MAIN_s2_paired.csv`; t05
+reads `results/10_s2/s2_parcel_scores.csv` and `S2_auc.csv`.
 Steps 03 and 08 do not exist; no trace of them was found anywhere (see 01_inventory.md, B.5).
 
 ## DAG
