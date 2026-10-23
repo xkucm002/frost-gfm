@@ -6,8 +6,20 @@
 | 1 Static audit | done | 2026-10-23 | docs/PIPELINE.md, 01_inventory.md, 02_methods_facts.md; commit 15dc1fc |
 | 2a Path refactor + R1 | done | 2026-10-23 | 8188673 mission list; 7b49735 path refactor (147/147 paths equal); f7a8aa1 shapefile /mnt/c → data/raw (sha256 identical); d24d9b4 path_table fix + incident; e092ce9 M16 EE probe; 7aba836 run_plan.md; runs/R1_20261023/RUN_REPORT.md (15/15 steps exit 0, F.1 no writes outside the run dir) |
 | 3a Verification of R1 | done | 2026-10-23 | 03_comparison.md, 04_claims_ledger.csv (79 rows: 68 MATCH, 3 MISMATCH, 4 AMBIGUOUS, 3 NOT_COMPUTED_BY_CODE, 1 NOT_FOUND), 05_sanity_checks.md, tools/verify/* |
-| 2b v2 fixes + R2 | not started | | one approved commit per fix |
+| 2b v2 fixes + R2 | fixes done, **R2 not run** | 2026-10-23 | housekeeping 6445b18; F0 27c03e1; F6 7d24797; F3 445924d; F1 298da49; F2 62be6c9; F4 44e20f3; F7 be9bdbe; F8 d96e6ff; F9 4cf973a; F5 ab5f02c; 07_v2_changes.md + PIPELINE 29c16fa; **v2_analysis_plan.md 4ddfbe1 (committed alone, before any v2 2024 value)**; run_plan_R2.md |
 | 3b Verification of R2 | not started | | |
+
+## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
+- All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
+  no 2024 AUC/contrast/z/verdict computed with v2 code. Analysis plan committed alone: 4ddfbe1.
+- F6: 3,008 matched / 36 unmatched SZIF records, 2,222 claimed study orchards ([redacted: parcel ID] now claimed).
+- F3: common population 18,633 parcels / 4,792 orchards (label-free check).
+- F1 (200 exchangeable sims): mean contrast old −0.00213 (SE 0.00125), new Contrast_m +0.00156 (SE 0.00118).
+- F2 (200 sims, B = 200): coverage A old 1.000 / new 0.975; B (positive control) old 0.890 / new 0.945.
+- F5 (read-only EE, 200 orchards): Spearman rho d_event_m 0.99900, p_Y pooled 0.99916 (min/year 0.99745)
+  -> no re-export, limitation. Outputs runs/F5_20261023/.
+- D10 evidence copy NOT done: refused by the permission classifier (empty folders in
+  _frozen/2026-10-23_evidence/).
 
 ## Phase 2a/3a results (evidence in the files named)
 - R1 reproduces every original data output byte for byte. The orchestrator's own `cmp` over
@@ -38,7 +50,8 @@
   manifest files were re-verified OK.
 
 ## Open questions (user decision)
-1. Section 3.2 rule wording (lower bound vs point estimate) and 2019 in the positive control: D5, outside this repo.
-2. v2 fix list for 2b (01_inventory.md E; M04, M15, M19), one approved commit each.
-3. Archive the original pyc files from the sync copy into a read-only evidence folder?
-4. Whether the 3 draft-side MISMATCHes should keep "class E" in the ledger or get a separate label.
+1. D10: allow writing the evidence copy into _frozen/2026-10-23_evidence/ (or copy it yourself).
+2. Dose-response (07, t02 D, 10 Step 4) and the A1 2024 stratum keep d_raw (within-year only): confirm.
+3. S2 dose-response keeps its NOBS-only population: confirm.
+4. R2 needs approval of the t02 Step 0b network read (and optionally the 00c EE read); see run_plan_R2.md §4.
+(Resolved by D6-D11 on 2026-10-23: rule readings, 2019 in the positive control, v2 fix list, ledger label.)
