@@ -8,6 +8,10 @@ Normalizace: nekterá zkod_dpb v SZIF exportu maji trailing "/" bez
 cisla dilu (napr. "2402/" misto "2402") - LPIS je u jednodilovych
 bloku uklada bez lomitka vubec. Obe strany se proto normalizuji
 pres rstrip("/").
+v2-F6: LPIS uklada ZKOD_DPB s uvodnimi nulami ("0706"), SZIF vetsinou bez
+("706/"). Obe strany se proto normalizuji pres rstrip("/") a pak lstrip("0").
+Nenapojene zaznamy se loguji s duvodem (ctverec v LPIS chybi / ctverec existuje,
+ale kod DPB v nem chybi).
 
 Vystup:
   data/processed/szif_ground_truth_by_dpb.csv
@@ -39,8 +43,9 @@ os.makedirs(PROCESSED_DIR, exist_ok=True)
 
 
 def norm_zkod(series):
-    """Sjednoti format kodu dilu DPB - odstrani trailing '/' bez cisla."""
-    return series.astype(str).str.strip().str.rstrip("/")
+    """Sjednoti format kodu dilu DPB - odstrani trailing '/' bez cisla
+    a uvodni nuly (v2-F6: LPIS "0706" == SZIF "706/")."""
+    return series.astype(str).str.strip().str.rstrip("/").str.lstrip("0")
 
 
 # --- 1. nacti SZIF data ---
@@ -49,7 +54,7 @@ print(f"SZIF radky: {len(szif)}")
 
 szif["zkod_dpb_norm"] = norm_zkod(szif["zkod_dpb"])
 n_fixed = (szif["zkod_dpb_norm"] != szif["zkod_dpb"]).sum()
-print(f"Normalizovano (trailing '/' odstranen): {n_fixed} radku")
+print(f"Normalizovano (trailing '/' nebo uvodni nuly odstraneny): {n_fixed} radku")
 
 szif["join_key"] = szif["ctverec"].str.strip() + "|" + szif["zkod_dpb_norm"]
 
@@ -63,6 +68,9 @@ attrs["join_key"] = attrs["CTVEREC"].astype(str).str.strip() + "|" + attrs["zkod
 dup = attrs["join_key"].duplicated().sum()
 print(f"Duplicitni join_key v narodnim shapefilu: {dup} "
       f"({'OK, klic je unikatni' if dup == 0 else 'POZOR - klic neni unikatni, zkontroluj'})")
+if dup:
+    # v2-F6: a non-unique key would duplicate SZIF rows in the merge below
+    sys.exit(f"ABORT: {dup} duplicate join_key values after normalisation")
 
 # --- 3. join SZIF -> ID_DPB pres cely narodni dataset ---
 merged = szif.merge(attrs[["join_key", "ID_DPB", "KULTURANAZ"]],
@@ -84,10 +92,17 @@ print(match_rate.sort_values("n", ascending=False))
 print("\nKULTURANAZ nalezenych DPB podle komodity (kontrola jahodniku/bobulovin):")
 print(merged.dropna(subset=["ID_DPB"]).groupby(["komodita", "KULTURANAZ"]).size())
 
-unmatched = merged[merged["ID_DPB"].isna()]
+unmatched = merged[merged["ID_DPB"].isna()].copy()
+print(f"\nSZIF matched: {n_matched}; unmatched: {len(unmatched)}")
 if len(unmatched):
-    print(f"\nNENAPOJENE radky ({len(unmatched)}) - ukazka:")
-    print(unmatched[["ctverec", "zkod_dpb", "komodita", "vymera_ha"]].head(15))
+    # v2-F6: reason per unmatched record
+    lpis_ctverec = set(attrs["CTVEREC"].astype(str).str.strip())
+    unmatched["reason"] = [
+        "ctverec_absent_from_lpis" if c not in lpis_ctverec else "zkod_dpb_absent_in_ctverec"
+        for c in unmatched["ctverec"].str.strip()]
+    print("Unmatched by reason:", unmatched["reason"].value_counts().to_dict())
+    print(f"\nNENAPOJENE radky ({len(unmatched)}):")
+    print(unmatched[["ctverec", "zkod_dpb", "komodita", "vymera_ha", "reason"]].to_string())
 
 # --- 4. agreguj per ID_DPB (nektere DPB maji >1 komoditu/radek) ---
 matched = merged.dropna(subset=["ID_DPB"]).copy()
