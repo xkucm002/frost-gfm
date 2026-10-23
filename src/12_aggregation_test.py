@@ -59,6 +59,7 @@ AGG_verdict.csv, AGG_descriptive.csv, tau.txt, run_log.txt, figures/.
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import sys
 import time
@@ -114,6 +115,11 @@ OUT = RESULTS_DIR / "12_aggregation_test"
 FIG = OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)
+# v2-F5 sensitivity (--exclude-east-of-18): the AEF pixel grid is EPSG:32633 for all
+# of Czechia (11:167), so parcels with centroid east of 18 degE (UTM zone 34N) are
+# dropped and the outputs go to OUT / SENS_SUBDIR. Default runs are unchanged.
+EAST_LON_LIMIT = 18.0
+SENS_SUBDIR = "sens_excl_east18"
 
 DECISION_RULE = (
     "Primary score per model: pmean, V0. Pixel-first aggregation is "
@@ -587,18 +593,43 @@ def step8_figures(auc_table, RAW, label_s):
 # MAIN
 # =============================================================================
 def main() -> None:
-    global _LOG
+    global _LOG, OUT, FIG
+
+    parser = argparse.ArgumentParser(description="AEF aggregation test (pixel level)")
+    parser.add_argument("--exclude-east-of-18", action="store_true",
+                        help="v2-F5 sensitivity: drop parcels with centroid lon > 18 degE; "
+                             f"outputs to results/12_aggregation_test/{SENS_SUBDIR}/")
+    args = parser.parse_args()
+    if args.exclude_east_of_18:
+        OUT = OUT / SENS_SUBDIR
+        FIG = OUT / "figures"
+        FIG.mkdir(parents=True, exist_ok=True)
 
     _LOG = open(OUT / "run_log.txt", "a", encoding="utf-8")
     header(f"12_aggregation_test.py run started "
-           f"{dt.datetime.now().isoformat(timespec='seconds')}")
+           f"{dt.datetime.now().isoformat(timespec='seconds')}"
+           + (" [v2-F5 sensitivity: --exclude-east-of-18]" if args.exclude_east_of_18 else ""))
     t_start = time.time()
 
     step0_decision_rule()
     step1_unit_checks()
 
     gdf_full, meta_orch, pixels, pixels_orch = load_all()
-    step2_reproduction_gate(meta_orch)
+    if args.exclude_east_of_18:
+        g = gpd.read_file(LPIS_GPKG)[[ID_COL, "geometry"]]
+        lon = g.geometry.centroid.to_crs(4326).x.to_numpy()      # centroid in the gpkg CRS (EPSG:5514)
+        east = set(g.loc[lon > EAST_LON_LIMIT, ID_COL])
+        n0 = (len(meta_orch), len(pixels), len(pixels_orch))
+        meta_orch = meta_orch[~meta_orch[ID_COL].isin(east)].reset_index(drop=True)
+        pixels = pixels[~pixels[ID_COL].isin(east)].reset_index(drop=True)
+        pixels_orch = pixels_orch[~pixels_orch[ID_COL].isin(east)].reset_index(drop=True)
+        gdf_full = gdf_full[~gdf_full[ID_COL].isin(east)].reset_index(drop=True)
+        log(f"  v2-F5 sensitivity: {len(east)} parcels with centroid lon > {EAST_LON_LIMIT} dropped; "
+            f"orchards {n0[0]} -> {len(meta_orch)}, pixel rows {n0[1]:,} -> {len(pixels):,}, "
+            f"orchard pixel rows {n0[2]:,} -> {len(pixels_orch):,}. Reproduction gate skipped "
+            f"(population differs from 05's R2).")
+    else:
+        step2_reproduction_gate(meta_orch)
 
     label_s = meta_orch.set_index(ID_COL)["label"]
     district_s = meta_orch.set_index(ID_COL)[DISTRICT_COL]
