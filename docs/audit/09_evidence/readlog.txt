@@ -1,0 +1,7 @@
+2026-10-23 21:08:25 start; read prompt, plan, 07, RUN_REPORT, claims
+2026-10-23 21:08:43 read src/04_validate_szif.py:114-203 (loader, cosine_distance) and :296-312 (label)
+2026-10-23 21:08:53 read src/tessera/t02_validate.py:197-305 (load_and_align)
+2026-10-23 21:10:32 blind_v2.py written and point run done; starting bootstrap
+2026-10-23 21:10:55 reading R2 04 parcel_scores.csv and t02 tessera_parcel_scores.csv (pipeline score columns)
+2026-10-23 21:11:16 blind bootstrap done; now reading R2 13/t05 outputs
+2026-10-23 21:13:18 reading src/common/agg_eval.py (after blind comparison done)

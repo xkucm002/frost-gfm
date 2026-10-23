@@ -1,0 +1,83 @@
+[AEF] 2019: 10 chunks, 18718 rows, 64 dims
+[AEF] 2020: 10 chunks, 18718 rows, 64 dims
+[AEF] 2021: 10 chunks, 18718 rows, 64 dims
+[AEF] 2022: 10 chunks, 18718 rows, 64 dims
+[AEF] 2023: 10 chunks, 18718 rows, 64 dims
+[AEF] 2024: 10 chunks, 18718 rows, 64 dims
+[TESSERA] 2019: 18718 rows, dtype float32
+[TESSERA] 2020: 18718 rows, dtype float32
+[TESSERA] 2021: 18718 rows, dtype float32
+[TESSERA] 2022: 18718 rows, dtype float32
+[TESSERA] 2023: 18718 rows, dtype float32
+[TESSERA] 2024: 18718 rows, dtype float32
+AEF p_2019           vs loo_d_2019               n=18633 NaN pipeline 0 blind 0 max|d| 1.1934897514720433e-15
+AEF m_2019           vs m_d_2019                 n=18633 NaN pipeline 0 blind 0 max|d| 1.2351231148954867e-15
+AEF p_2020           vs loo_d_2020               n=18633 NaN pipeline 0 blind 0 max|d| 1.1032841307212493e-15
+AEF m_2020           vs m_d_2020                 n=18633 NaN pipeline 0 blind 0 max|d| 1.1622647289044608e-15
+AEF p_2021           vs loo_d_2021               n=18633 NaN pipeline 0 blind 0 max|d| 1.0894063429134349e-15
+AEF m_2021           vs m_d_2021                 n=18633 NaN pipeline 0 blind 0 max|d| 1.3808398868775384e-15
+AEF p_2022           vs loo_d_2022               n=18633 NaN pipeline 0 blind 0 max|d| 1.0842021724855044e-15
+AEF m_2022           vs m_d_2022                 n=18633 NaN pipeline 0 blind 0 max|d| 1.4155343563970746e-15
+AEF p_2023           vs loo_d_2023               n=18633 NaN pipeline 0 blind 0 max|d| 1.1657341758564144e-15
+AEF m_2023           vs m_d_2023                 n=18633 NaN pipeline 0 blind 0 max|d| 1.186550857568136e-15
+AEF d_event_m        vs d_event_m                n=18633 NaN pipeline 0 blind 0 max|d| 7.28583859910259e-16
+AEF plc_p_2019       vs plc_p_2019               n=18633 NaN pipeline 0 blind 0 max|d| 1.1449174941446927e-15
+AEF plc_m_2019       vs plc_m_2019               n=18633 NaN pipeline 0 blind 0 max|d| 1.1483869410966463e-15
+AEF plc_p_2020       vs plc_p_2020               n=18633 NaN pipeline 0 blind 0 max|d| 1.1587952819525071e-15
+AEF plc_m_2020       vs plc_m_2020               n=18633 NaN pipeline 0 blind 0 max|d| 1.1934897514720433e-15
+AEF plc_p_2021       vs plc_p_2021               n=18633 NaN pipeline 0 blind 0 max|d| 1.1345091532888318e-15
+AEF plc_m_2021       vs plc_m_2021               n=18633 NaN pipeline 0 blind 0 max|d| 1.2038980923279041e-15
+AEF plc_p_2022       vs plc_p_2022               n=18633 NaN pipeline 0 blind 0 max|d| 1.4155343563970746e-15
+AEF plc_m_2022       vs plc_m_2022               n=18633 NaN pipeline 0 blind 0 max|d| 1.2663481374630692e-15
+AEF plc_d_event_m    vs plc_d_event_m            n=18633 NaN pipeline 0 blind 0 max|d| 7.875644580934704e-16
+AEF x21_p_2019       vs x21_p_2019               n=18633 NaN pipeline 0 blind 0 max|d| 1.2698175844150228e-15
+AEF x21_m_2019       vs x21_m_2019               n=18633 NaN pipeline 0 blind 0 max|d| 1.1449174941446927e-15
+AEF x21_p_2020       vs x21_p_2020               n=18633 NaN pipeline 0 blind 0 max|d| 1.1553258350005535e-15
+AEF x21_m_2020       vs x21_m_2020               n=18633 NaN pipeline 0 blind 0 max|d| 1.27675647831893e-15
+AEF x21_p_2022       vs x21_p_2022               n=18633 NaN pipeline 0 blind 0 max|d| 1.0824674490095276e-15
+AEF x21_m_2022       vs x21_m_2022               n=18633 NaN pipeline 0 blind 0 max|d| 1.0755285551056204e-15
+AEF x21_p_2023       vs x21_p_2023               n=18633 NaN pipeline 0 blind 0 max|d| 1.2490009027033011e-15
+AEF x21_m_2023       vs x21_m_2023               n=18633 NaN pipeline 0 blind 0 max|d| 1.1379786002407855e-15
+AEF x21_d_event_m    vs x21_d_event_m            n=18633 NaN pipeline 0 blind 0 max|d| 7.077671781985373e-16
+AEF fd_2020          vs fd_2020                  n=18633 NaN pipeline 0 blind 0 max|d| 1.096345236817342e-15
+AEF fd_2021          vs fd_2021                  n=18633 NaN pipeline 0 blind 0 max|d| 1.2212453270876722e-15
+AEF fd_2022          vs fd_2022                  n=18633 NaN pipeline 0 blind 0 max|d| 1.1934897514720433e-15
+AEF fd_2023          vs fd_2023                  n=18633 NaN pipeline 0 blind 0 max|d| 1.1761425167122752e-15
+AEF fd_2024          vs fd_2024                  n=18633 NaN pipeline 0 blind 0 max|d| 1.1102230246251565e-15
+AEF d_raw            vs d_raw                    n=18633 NaN pipeline 0 blind 0 max|d| 1.2628786905111156e-15
+TESSERA p_2019           vs loo_d_2019_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.6653345369377348e-15
+TESSERA m_2019           vs m_d_2019_cosine          n=18633 NaN pipeline 0 blind 0 max|d| 1.7694179454963432e-15
+TESSERA p_2020           vs loo_d_2020_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7277845820728999e-15
+TESSERA m_2020           vs m_d_2020_cosine          n=18633 NaN pipeline 0 blind 0 max|d| 1.7486012637846216e-15
+TESSERA p_2021           vs loo_d_2021_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.6237011735142914e-15
+TESSERA m_2021           vs m_d_2021_cosine          n=18633 NaN pipeline 0 blind 0 max|d| 1.6375789613221059e-15
+TESSERA p_2022           vs loo_d_2022_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.6653345369377348e-15
+TESSERA m_2022           vs m_d_2022_cosine          n=18633 NaN pipeline 0 blind 0 max|d| 2.1094237467877974e-15
+TESSERA p_2023           vs loo_d_2023_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.6514567491299204e-15
+TESSERA m_2023           vs m_d_2023_cosine          n=18633 NaN pipeline 0 blind 0 max|d| 1.4988010832439613e-15
+TESSERA d_event_m        vs d_event_m_cosine         n=18633 NaN pipeline 0 blind 0 max|d| 1.0685896612017132e-15
+TESSERA plc_p_2019       vs plc_p_2019_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.6930901125533637e-15
+TESSERA plc_m_2019       vs plc_m_2019_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.8596235662471372e-15
+TESSERA plc_p_2020       vs plc_p_2020_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.9567680809018384e-15
+TESSERA plc_m_2020       vs plc_m_2020_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7069679003611782e-15
+TESSERA plc_p_2021       vs plc_p_2021_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7486012637846216e-15
+TESSERA plc_m_2021       vs plc_m_2021_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.9567680809018384e-15
+TESSERA plc_p_2022       vs plc_p_2022_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7763568394002505e-15
+TESSERA plc_m_2022       vs plc_m_2022_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.9845236565174673e-15
+TESSERA plc_d_event_m    vs plc_d_event_m_cosine     n=18633 NaN pipeline 0 blind 0 max|d| 1.3322676295501878e-15
+TESSERA x21_p_2019       vs x21_p_2019_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.942890293094024e-15
+TESSERA x21_m_2019       vs x21_m_2019_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7763568394002505e-15
+TESSERA x21_p_2020       vs x21_p_2020_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.7243151351209463e-15
+TESSERA x21_m_2020       vs x21_m_2020_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.817990202823694e-15
+TESSERA x21_p_2022       vs x21_p_2022_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.970645868709653e-15
+TESSERA x21_m_2022       vs x21_m_2022_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.9567680809018384e-15
+TESSERA x21_p_2023       vs x21_p_2023_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.9567680809018384e-15
+TESSERA x21_m_2023       vs x21_m_2023_cosine        n=18633 NaN pipeline 0 blind 0 max|d| 1.8110513089197866e-15
+TESSERA x21_d_event_m    vs x21_d_event_m_cosine     n=18633 NaN pipeline 0 blind 0 max|d| 1.124100812432971e-15
+TESSERA fd_2020          vs fd_2020_cosine           n=18633 NaN pipeline 0 blind 0 max|d| 1.762479051592436e-15
+TESSERA fd_2021          vs fd_2021_cosine           n=18633 NaN pipeline 0 blind 0 max|d| 1.8041124150158794e-15
+TESSERA fd_2022          vs fd_2022_cosine           n=18633 NaN pipeline 0 blind 0 max|d| 1.609823385706477e-15
+TESSERA fd_2023          vs fd_2023_cosine           n=18633 NaN pipeline 0 blind 0 max|d| 1.6653345369377348e-15
+TESSERA fd_2024          vs fd_2024_cosine           n=18633 NaN pipeline 0 blind 0 max|d| 1.7277845820728999e-15
+TESSERA d_raw            vs d_raw_cosine             n=18633 NaN pipeline 0 blind 0 max|d| 1.7486012637846216e-15
+overall max |delta| = 2.1094237467877974e-15

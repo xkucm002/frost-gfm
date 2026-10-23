@@ -1,0 +1,14 @@
+[dates] rows in common population 18633; NaT PLATNYOD 0, KULTURAOD 0
+[pool] positives 3709 by year {2020: 736, 2021: 712, 2022: 784, 2023: 861, 2024: 616}; negatives 6190
+[pool] rows 34659; NaN scores 0
+[AEF 2020-2024] eligible strata 52; n_pos rows 2811, n_neg rows 25704; AUC np.float64(0.6906797098462075)
+      weight_share     auc_d
+3704      0.827027  0.690102
+3706      0.129139  0.651430
+3507      0.023710  0.858631
+3713      0.010220  0.797907
+3703      0.003673  0.805683
+3212      0.002644  0.768260
+3705      0.001940  0.507439
+3711      0.000928  0.833036
+[AEF 2020-2024] fixed CI [np.float64(0.6599097606206029), np.float64(0.8337967703213501)]; two-stage CI [np.float64(0.65785769935582), np.float64(0.8352782464884025)]; median fixed np.float64(0.6910490312207135)

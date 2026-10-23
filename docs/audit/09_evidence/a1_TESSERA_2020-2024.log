@@ -1,0 +1,14 @@
+[dates] rows in common population 18633; NaT PLATNYOD 0, KULTURAOD 0
+[pool] positives 3709 by year {2020: 736, 2021: 712, 2022: 784, 2023: 861, 2024: 616}; negatives 6190
+[pool] rows 34659; NaN scores 0
+[TESSERA 2020-2024] eligible strata 52; n_pos rows 2811, n_neg rows 25704; AUC np.float64(0.6661851752549068)
+      weight_share     auc_d
+3704      0.827027  0.664026
+3706      0.129139  0.626066
+3507      0.023710  0.878234
+3713      0.010220  0.790243
+3703      0.003673  0.771793
+3212      0.002644  0.784103
+3705      0.001940  0.549878
+3711      0.000928  0.747642
+[TESSERA 2020-2024] fixed CI [np.float64(0.635663107684979), np.float64(0.8442536876845218)]; two-stage CI [np.float64(0.6338413218529925), np.float64(0.8440110294032167)]; median fixed np.float64(0.6663528432425766)

@@ -8,8 +8,8 @@
 | 3a Verification of R1 | done | 2026-10-23 | 03_comparison.md, 04_claims_ledger.csv (79 rows: 68 MATCH, 3 MISMATCH, 4 AMBIGUOUS, 3 NOT_COMPUTED_BY_CODE, 1 NOT_FOUND), 05_sanity_checks.md, tools/verify/* |
 | 2b v2 fixes + R2 | fixes done, **R2 not run** | 2026-10-23 | housekeeping 6445b18; F0 27c03e1; F6 7d24797; F3 445924d; F1 298da49; F2 62be6c9; F4 44e20f3; F7 be9bdbe; F8 d96e6ff; F9 4cf973a; F5 ab5f02c; 07_v2_changes.md + PIPELINE 29c16fa; **v2_analysis_plan.md 4ddfbe1 (committed alone, before any v2 2024 value)**; run_plan_R2.md |
 | 2c F10 + amendment A | done | 2026-10-23 | v2-F10 9b5a2bf (test_v2_F10.py PASS); **amendment A a12c6d1 (v2_analysis_plan.md §7, committed alone, before any v2 2024 value)**; run_plan_R2.md updated (D13, D14, F10) |
-| R2 run | in progress | 2026-10-23 | |
-| 3b Verification of R2 | not started | | |
+| R2 run | done | 2026-10-23 | runs/R2_20261023/RUN_REPORT.md: HEAD 0a97ec9, 15/15 run steps exit 0 (+2 REUSE), ~14 min, F.1–F.7 PASS; first attempt stopped at P0.5 (test_v2_F8 stub, fixed 0a97ec9) |
+| 3b Verification of R2 | done | 2026-10-23 | 08_r1_vs_r2.csv (79 rows; expected effect yes 34 / no 2 / n.a. 43), 09_primary_results.md, 09_blind_v2_*.csv, 09_evidence/, tools/verify/blind_v2*.py, blind_a1.py, r1_vs_r2.py, build_09.py |
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
@@ -51,7 +51,26 @@
 - The first path_table.py truncated 6 original results/*/run_log.txt. Restored from _frozen; all 6464
   manifest files were re-verified OK.
 
-## Open questions (user decision)
+## Phase 3b results (evidence: docs/audit/09_primary_results.md, 09_blind_v2_comparison.csv)
+- Blind recomputation (tools/verify/blind_v2.py, written before reading 13/t05 outputs; 09 §1.1): points max |Δ|
+  2.1e-15 (scores), ≤ 1.8e-16 (E1, E2, F10 quantities); own two-stage CIs within 0.004916241098384955 (E1/E2).
+- Primary (two-stage 95 % CI): AEF E1 0.5194952090099698 [0.4690549345136519, 0.5767030264283335], E2 0.01758204469436242
+  [-0.025539864439479466, 0.053099828647664646]; TESSERA E1 0.5813418003781085 [0.5250053420532047, 0.6251973697818519],
+  E2 0.021479470648116727 [-0.03721600508507253, 0.07626121384555472].
+- Orchestrator trace check: every number of ≥ 4 decimals in 09 found verbatim in R2/R1 outputs, the ledger or
+  09_evidence/ (blind A1 logs copied from the session scratchpad); exception: one file mtime string.
+- Deviations V1–V4 and process incidents: 09 deviations section.
+
+## Open questions after 3b (user decision)
+1. V1: AEF pixel level (12) uses all 4,800 orchards, plan §1 says common population vs §4.6 "unchanged v1 method".
+2. 07_v2_changes.md expected effects that did not hold: F9a CV RMSE (all 20 rows smaller, C10b), F2b A1 lower
+   bounds (moved up, C45a); correct the text?
+3. A1 weight concentration (district 3704: 0.827027 of n1·n0 weight, primary): report next to the A1 CI?
+4. 13's logged A1 rule text still says 2019–2024 (V2): update or keep verbatim with a note?
+5. 08 omits M01–M20 (no R1/R2 values): acceptable?
+6. src/**/__pycache__ directories exist (dated 14:50, before this phase): remove (needs approval to delete)?
+
+## Open questions (user decision, before 2c; items 2–4 resolved by D12/D13, item 1 by D14)
 1. D10: allow writing the evidence copy into _frozen/2026-10-23_evidence/ (or copy it yourself).
 2. Dose-response (07, t02 D, 10 Step 4) and the A1 2024 stratum keep d_raw (within-year only): confirm.
 3. S2 dose-response keeps its NOBS-only population: confirm.

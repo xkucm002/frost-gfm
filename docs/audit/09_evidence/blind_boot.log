@@ -1,0 +1,27 @@
+[labels] szif rows 2360; label_blind sum 2222; mismatches vs common_population.label: 0
+[AEF] 2019: 10 chunks, 18718 rows, 64 dims
+[AEF] 2020: 10 chunks, 18718 rows, 64 dims
+[AEF] 2021: 10 chunks, 18718 rows, 64 dims
+[AEF] 2022: 10 chunks, 18718 rows, 64 dims
+[AEF] 2023: 10 chunks, 18718 rows, 64 dims
+[AEF] 2024: 10 chunks, 18718 rows, 64 dims
+[TESSERA] 2019: 18718 rows, dtype float32
+[TESSERA] 2020: 18718 rows, dtype float32
+[TESSERA] 2021: 18718 rows, dtype float32
+[TESSERA] 2022: 18718 rows, dtype float32
+[TESSERA] 2023: 18718 rows, dtype float32
+[TESSERA] 2024: 18718 rows, dtype float32
+[population] AEF finite all years: 18718; TESSERA valid: 18633; common: 18633; mismatches vs in_common: 0
+[meta] KULTURANAZ mismatches: 0; OKRES_KOD mismatches: 0
+[AEF] 2024 vector norm min/median/max: 0.918018 0.986602 0.999127
+[TESSERA] 2024 vector norm min/median/max: 4.725688 6.916303 17.697574
+[orchards] common orchards 4792; claimed 2219; unclaimed 2573
+[districts] blind eligible 19: [3205, 3306, 3505, 3506, 3604, 3605, 3606, 3608, 3703, 3704, 3705, 3706, 3708, 3711, 3713, 3801, 3805, 3808, 3809]; equal to file: True
+[analysis] orchards in eligible districts: 3040 (claimed 1289)
+[AEF] non-finite score values in analysis set: 0 (per column max 0)
+[AEF] E1 0.5194952090099698 E2 0.0175820446943623 Contrast_fd 0.00022621875353467935 placebo -0.020666698983631437 D_placebo 0.03824874367799373 E1_x21 0.5198022201754812 C_x21 0.018560036841339875 (12 s)
+[AEF] E1 CI [0.47145839189588046, 0.5748518486855957]  E2 CI [-0.025789374488095995, 0.053573375707320584]
+[TESSERA] non-finite score values in analysis set: 0 (per column max 0)
+[TESSERA] E1 0.5813418003781085 E2 0.021479470648116727 Contrast_fd -0.019796160744582902 placebo -0.041371774362951835 D_placebo 0.06285124501106856 E1_x21 0.5854864511125115 C_x21 0.025964661399001387 (24 s)
+[TESSERA] E1 CI [0.5299215831515897, 0.6248606119257446]  E2 CI [-0.03823166729120562, 0.07684936474845178]
+wrote <claude-session-tmp>/scratchpad/blind_boot.csv (90 rows)

@@ -1,0 +1,27 @@
+
+=== Part A: f10_scores vs explicit reference ===
+  columns: 23 (equal key sets: True); max |diff| = 7.772e-16
+  call sites present: True; MAIN_label_noise_bound.csv written by 13/t05: True
+  Part A: PASS
+
+=== Part B: controls.f10_evaluate on one synthetic population (n_boot = 200) ===
+  D_placebo = E2 - placebo: True (0.026353 = 0.022587 - -0.003767); CI from paired replicates: True [-0.051892, 0.100678]
+  Contrast_fd 0.000100 vs hand 0.000100: True
+  label-noise rows: 32, formula ok: True; AUC rows: 23, kinds ['excl_2021_event (F10c)', 'excl_2021_matched_event (F10c)', 'excl_2021_pseudo (F10c)', 'fd_event (F10a)', 'fd_pseudo (F10a)', 'placebo_event (F10b)', 'placebo_matched_event (F10b)', 'placebo_pseudo (F10b)']
+  contrast_type values: ['fd (F10a)', 'placebo_2023 (F10b)', 'D_placebo (F10b)', 'excl_2021 (F10c)']
+  Part B: PASS
+
+=== Part C: 200 simulations per scenario ===
+  S1: Contrast_m +0.00048 (0.00098); Contrast_fd +0.00002 (0.00108); Contrast_m_placebo +0.00018 (0.00105); D_placebo +0.00031 (0.00147)
+      mean/SE: Contrast_m +0.49, Contrast_fd +0.02, Contrast_m_placebo +0.17, D_placebo +0.21
+      criteria: {'Contrast_m': True, 'Contrast_fd': True, 'Contrast_m_placebo': True, 'D_placebo': True} -> PASS
+  S2: Contrast_m +0.01717 (0.00129); Contrast_fd -0.00216 (0.00137); Contrast_m_placebo +0.01144 (0.00143); D_placebo +0.00573 (0.00198)
+      S2 Contrast_m bias = +0.01717 (SE 0.00129); Contrast_m_placebo = +0.01144
+      mean/SE: Contrast_m +13.26, Contrast_fd -1.58, Contrast_m_placebo +8.00, D_placebo +2.89
+      criteria: {'Contrast_fd': True, 'D_placebo': True} -> PASS
+  S3: Contrast_m +0.01745 (0.00125); Contrast_fd +0.00931 (0.00130); Contrast_m_placebo -0.00278 (0.00131); D_placebo +0.02023 (0.00178)
+      mean/SE: Contrast_m +14.01, Contrast_fd +7.14, Contrast_m_placebo -2.12, D_placebo +11.36
+      criteria: {'Contrast_m': True, 'Contrast_fd': True, 'D_placebo': True, 'Contrast_m_placebo': True} -> PASS
+  Part C: PASS
+
+RESULT: PASS
