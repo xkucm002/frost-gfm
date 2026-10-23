@@ -21,11 +21,79 @@ Static audit, 2026-10-23. Answers come from code (`path:line`) and from existing
 | **M13** Dose-response models | statsmodels `smf.mixedlm(...).fit(reml=False)` (ML), random intercept for `OKRES_KOD`, one fit per class × year (src/07_dose_response.py:363-368, 435-466). M0: `log_dist ~ gdd_z + SVAZITOST_z`. M1: `log_dist ~ gdd_z + dose_z + gdd_z:dose_z + SVAZITOST_z` (445-466). `dist` = `loo_d_y` for 2019-2023 and `d_raw` for 2024 (266-274). gdd, dose and SVAZITOST are z-standardised within (year, class), ddof=1, before the product is formed, so the interaction is a product of centred and scaled terms (302-308). LRT is χ² with df = 2 (471-486). One lbfgs retry; degenerate retries are rejected (353-399). S2 uses the same models with `damage_score` as response and z computed within each fitted subset (10:651-663). TESSERA follows the same scheme (t02_validate.py:771-880). VYSKA is deliberately left out (07:428-432). | as cited | **partly**. C23 matches M0 vs M1 and the random intercept, but the draft does not mention the SVAZITOST covariate, the log response, ML fitting, or the within-(year, class) standardisation. |
 | **M14** Interior pixels | Interior = `edge_dist_m ≥ 10` (variant V1) (agg_eval.py:78, 116-123). `edge_dist_m` = Shapely distance from the **pixel centre** to the parcel boundary in EPSG:5514. AEF: pixel lon/lat from `ee.Image.pixelLonLat()` on the EPSG:32633 10 m grid, converted to 5514 with pyproj (11:321, 1225-1249). TESSERA: exactextract `center_x/center_y` in native UTM, converted to 5514 (t03_pixel_distances.py:469, 774-798). **No negative buffer.** Pixel membership differs between models: AEF uses pixel centre inside the polygon (`Reducer.toList`, 11:20-21, 396-399); TESSERA uses exactextract coverage ≥ 0.5 (t03:20, 113, 492). Cells with n_px < 5 per (parcel, year, variant) are set to NaN (agg_eval.py:77, 141-142). | as cited | yes (C24 "≥ 10 m from boundary"); draft silent on pixel centres and on the different membership rules |
 | **M15** Positive control | Positives: `culture_change = KULTURAOD > 2019-01-01`, `change_year = year(KULTURAOD)` limited to **2019-2024** (controls.py:51, 121-129; 13_controls_ci.py:570-574). Negatives: `stable_full = KULTURAOD ≤ 2019-01-01 and PLATNYOD ≤ 2019-01-01` (controls.py:123). Dates come from the raw shapefile (controls.py:155-176). Scoring: `loo_d_Y` for Y ≤ 2023 and `d_raw` for 2024 (controls.py:573-585). Every negative is repeated once per year Y (controls.py:369-413), giving n_neg = 37,200 = 6 × 6,200 (results/13_controls_ci/run_log.txt:227). Strata are (Y, OKRES_KOD, KULTURANAZ), each needing ≥ 10 positives and ≥ 10 negatives, with weight n1·n0; if fewer than 5 strata are eligible the code falls back to **(Y, KULTURANAZ)** and then (Y) (13_controls_ci.py:99-103; controls.py:327-363). Per class it uses (Y, OKRES_KOD) then (Y). The verbatim rule says the fallback is "(Y, OKRES_KOD), then (Y)" (13:150-151), so the code and the rule disagree; the fallback was never triggered (63 strata at level 0, run_log.txt:226). Positives by year: 2019: 714, 2020: 739, 2021: 713, 2022: 785, 2023: 867, 2024: 617 (run_log.txt:206-212). | as cited | **no**. C25 says the land-use category "took effect 2020–2024"; the code includes 2019 (714 positives). |
-| **M16** GEE extraction | **AEF parcel mean**: `ImageCollection("GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL").filter(calendarRange(y)).mosaic()`, no filterBounds (01:485-489; config.py:3). `reduceRegions(reducer=mean, scale=10)` with **no crs and no tileScale** (01:493), on client-side literal FeatureCollections of 2,000 parcels in EPSG:4326 (01:100, 319, 424-465). Export via `Export.table.toDrive` to `frost_gfm_2026_exports`, 6 years × 10 chunks (01:102, 495-503). No EE asset is created (01:26-32). Partial pixels and the working projection follow EE defaults; the code does not set them. **UNVERIFIED** which projection EE used for a `mosaic()` without crs, and whether the mean was coverage-weighted. **AEF pixel**: filterBounds([12.0, 48.5, 19.0, 51.1]).mosaic() (11:120, 258-267); `reduceRegions(toList, scale=10, crs="EPSG:32633", tileScale=4)`, 1,000-parcel chunks; retries used 250-parcel chunks with tileScale=8 (11:122, 135-137, 166-168, 516-519, 726-729; run_log.txt:118-120, 359-360). **S2**: scale 10, tileScale 4, no crs (09:414-416). | as cited | **partly**. C15 says "reduceRegions mean"; the draft says nothing on crs, scale or weighting. |
+| **M16** GEE extraction | **AEF parcel mean**: `ImageCollection("GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL").filter(calendarRange(y)).mosaic()`, no filterBounds (01:485-489; config.py:3). `reduceRegions(reducer=mean, scale=10)` with **no crs and no tileScale** (01:493), on client-side literal FeatureCollections of 2,000 parcels in EPSG:4326 (01:100, 319, 424-465). Export via `Export.table.toDrive` to `frost_gfm_2026_exports`, 6 years × 10 chunks (01:102, 495-503). No EE asset is created (01:26-32). Partial pixels and the working projection follow EE defaults; the code does not set them. **Phase 2a EE probe (see "M16 addendum" below):** the mosaic's default projection is EPSG:4326, so the reduction ran on an EPSG:4326 grid at 10 m scale (≈ 10 m × 6.4-6.6 m pixels), not on the native UTM 10 m grid. The mean is coverage-weighted; partially covered pixels count with fractional weights in steps of 1/255. **AEF pixel**: filterBounds([12.0, 48.5, 19.0, 51.1]).mosaic() (11:120, 258-267); `reduceRegions(toList, scale=10, crs="EPSG:32633", tileScale=4)`, 1,000-parcel chunks; retries used 250-parcel chunks with tileScale=8 (11:122, 135-137, 166-168, 516-519, 726-729; run_log.txt:118-120, 359-360). **S2**: scale 10, tileScale 4, no crs (09:414-416). | as cited | **partly**. C15 says "reduceRegions mean"; the draft says nothing on crs, scale or weighting. |
 | **M17** TESSERA extraction | Parcels are grouped by the 0.1° tile that contains the **parcel centroid**, 587 tiles (extract_lib.py:46-79; README.md:84-86). For each tile-year the code opens the UTM zone of the tile longitude (`open_zone(lon=tile_lon)`) and reads the bbox of the tile's parcels + 20 m in that UTM CRS (extract_lib.py:43, 149-166). Parcels are reprojected from EPSG:5514 to the zone CRS; **the raster is not reprojected** (155). Value = exactextract coverage-fraction-weighted `mean`; `n_pixels_weighted` = band-0 `count` (sum of coverage fractions) (187-201). Not established from code: how parcels whose centroid tile lies in one UTM zone but that extend into another are handled (UNVERIFIED). | as cited | yes (C15 "coverage-weighted mean") |
 | **M18** CHMI processing | Quality codes 2 and 4 are excluded (src/06_chmi_frost_dose.py:71, 401). A station enters an element-year-window only if it has values on ≥ 90 % of the window's days (82, 523-532, 840-841). Interpolation, per day: OLS `value ~ a + b·elevation` on qualifying stations, then IDW of the residuals (k = 8, power 2) at the parcel **centroid** (EPSG:5514) (84-85, 684, 703-779). Station elevation = meta1 `ELEVATION`; parcel elevation = LPIS `VYSKA` (270-272, 810). LOSO: the regression part is exact leave-one-out via hat-matrix leverage; the residual part uses IDW of **full-fit** residuals with the station itself excluded (769-778), so it is **not a strict LOSO**. RMSE is pooled over all (day, station) errors (858-865). Dose: `fdd = nansum(max(0, −T_day))` over 1 Apr-15 May (73-74, 880). GDD: daily mean T (`TIMEFUNC == AVG`), base 5 °C, 1 Jan-16 Apr, summed per station and then interpolated (80, 104, 398, 891-913). The Step-3 diagnostic `gdd_by_year.csv` uses 1 Jan-**15** Apr (79, 586-616). Stations are **not** clipped to Czechia (in_cz is only reported, 1035-1037); all 710 lie inside the bbox (results/06_chmi/run_log.txt:47). | as cited | **partly**. C9-C11 match: TMI qualifying stations 245-255 (run_log.txt:424-429); RMSE 1.3869-2.0796 and 1.2664 (results/06_chmi/interp_cv.csv). The draft calls the CV "leave-one-station-out"; the residual step is not fully LOSO. |
 | **M19** First written decision rule | The rule appears **first** in the user prompt of Cursor transcript `b4ba70af`, whose directory was created **2026-10-07T13:12:22**; the prompt says "PRE-DECLARED DECISION RULE (copy verbatim to the log)". There it was written for the **pixel-aggregation test**, with primary score `pmean, V0`. In code it appears in src/tessera/t04_aggregation_test.py:117 (file mtime 2026-10-09T13:17:16) and src/12_aggregation_test.py:126-136 (mtime 2026-10-09T13:20:44). It is first logged in results/tessera/t04_aggregation_test/run_log.txt:7 (run started 2026-10-09T13:17:40). It was first applied to the **main parcel-level scores** (AEF d_raw/z_parcel, S2, TESSERA) by the 2026-10-12 prompt (transcript `2f7ac540`, created 2026-10-12T11:33:04: "Apply the existing PRE-DECLARED DECISION RULE (copy it verbatim from the 12/t04 logs) to every score that has pseudo-years"), in src/13_controls_ci.py:125-141 (mtime 2026-10-12T11:49:43), run 2026-10-12T11:51:38. **Earlier files containing a 2024 within-district AUC**: results/05_robustness/R2_stratified_auc.csv (2026-09-30T14:46:39; AEF d_raw 0.519745775649421), results/10_s2/S2_auc.csv (2026-10-05T14:48:22), results/tessera/t02_validate/T_auc.csv (2026-10-05T22:44:21). Full timeline: 01_inventory.md F. | as cited | the draft states the rule (C21); the timeline is evidence only |
 | **M20** Seeds and stochastic steps | (1) Smoke-test samples: `sample(random_state=42)` (01:104, 341; 09:65, 300; 11:157, 348). EE `.sample(seed=42)` at 200 pixels, diagnostic only (11:375-377). (2) Pooled block bootstrap: `default_rng(42).multinomial` (04:193; same code in 05:227, 07:128, 10:160, embed_eval.py:32). (3) Stratified CI_fixed: `make_weights(arange(K), 2000, 42)` (embed_eval.py:151). (4) Two-stage stage 1: the same call (agg_eval.py:335). Stage 2: `default_rng([42, district_code & 0x7FFFFFFF, 0 or 1]).multinomial` per district and class (agg_eval.py:324-333). Stage-2 draws are made **once per district** and reused when stage 1 draws that district more than once (agg_eval.py:371-398). (5) Unit-check synthetic data: `default_rng(42)` (agg_eval.py:605). (6) A1 strata codes use `factorize(sort=True)`, so stage-2 seeds do not depend on row order (controls.py:307-316). Deterministic steps: LedoitWolf, mixedlm, EE reductions, exactextract. Every bootstrap uses B = 2,000 (04:50, 13:95). | as cited | yes (C20 "B = 2,000; seed 42"); the draft does not mention the reuse of stage-2 draws |
+
+## M16 addendum — read-only EE probe of the AEF parcel-mean extraction (Phase 2a, decision D3a)
+
+**Calls.** Two read-only calls were made on 2026-10-23, each a single `getInfo()` on one `ee.Dictionary`,
+with no export and no asset. They are logged in `runs/R1_20261023/ee_calls.log`
+(12:52:39 UTC call1, 12:58:24 UTC call2, each after an `ee.Initialize(project=[redacted: GEE project])`).
+- Call 1 returned the projections. EE sends a FeatureCollection nested in a Dictionary back as its
+  schema only, so call 1 has no reduction values.
+- The user approved a second call with the same content and `toList()` wrappers.
+
+Code: `tools/verify/ee_m16_probe.py` (call 2 = `--call-tag call2`). Raw outputs:
+`runs/R1_20261023/preflight/m16_ee_probe_raw_call1.json` (sha256 41abe692…2a130),
+`m16_ee_probe_raw_call2.json` (2dcff75e…14f64), `m16_ee_probe_summary_call2.csv` (c8b43510…ba30).
+
+**Design.**
+- Year 2024. The image is `ImageCollection(AEF).filter(calendarRange(2024)).mosaic()` and geometries
+  come from `geemap.geopandas_to_ee` of the EPSG:4326 gpkg rows, exactly as in 01:449 and 01:485-493.
+- Three orchards, chosen deterministically: the smallest ([redacted: parcel ID], 1000.35 m², 16.71°E), the one
+  closest to the median area ([redacted: parcel ID], 10928.06 m², 14.24°E), and the easternmost ([redacted: parcel ID],
+  7443.47 m², 18.84°E, UTM 34N).
+- Variants: `w_mean` = 01's `reduceRegions(mean, scale=10)`; `uw_mean` = `mean().unweighted()`;
+  `w_sum1` / `uw_cnt` = weighted sum / unweighted count of a constant 1 masked like A00; `nat_mean` =
+  weighted mean with `crs` = the native tile CRS.
+
+**Output (call 1 and call 2 identical where both report).**
+
+| Quantity | Value |
+|---|---|
+| `mosaic().select("A00").projection()` | `{"crs": "EPSG:4326", "transform": [1, 0, 0, 0, 1, 0]}`, nominalScale 111319.49079327357 m |
+| Native tile projection | [redacted: parcel ID] and [redacted: parcel ID]: EPSG:32633; [redacted: parcel ID]: EPSG:32634. All transforms `[10, 0, x0, 0, 10, y0]` (10 m) |
+| AEF 2024 tiles intersecting each parcel | exactly one per parcel (`xvp3trpf4w1co30ev`, `xdazg911s0k62z5jn`, `x2mnljzyr3zs2sxka`) |
+
+| ID_DPB | max\|w_mean − CSV\| | max\|uw_mean − CSV\| | max\|nat_mean − CSV\| | cosdist(uw, w) | cosdist(nat, w) | sum of weights | centre count | area / (10 m · 10 m·cos φ) |
+|---|---|---|---|---|---|---|---|---|
+| [redacted: parcel ID] | 9.714451465470e-17 | 0.002469268871 | 0.008108976872 | 0.000037099324 | 0.000268383846 | 15.207843137255 | 14 | 15.246 |
+| [redacted: parcel ID] | 9.714451465470e-17 | 0.000516556502 | 0.001190757906 | 0.000001132013 | 0.000007665086 | 171.298039215686 | 171 | 171.614 |
+| [redacted: parcel ID] | 9.714451465470e-17 | 0.003446290747 | 0.004005254855 | 0.000042321939 | 0.000087476269 | 114.745098039216 | 114 | 114.679 |
+
+CSV = `data/raw/gee_exports/aef_national_2024_chunk*.csv`. The last column was computed locally from
+`geom_area_m2` and the EPSG:4326 centroid latitude.
+
+**Findings.**
+1. **Reproducible.** Today's EE reproduces 01's exported 2024 parcel means to 1e-16 for the three parcels.
+2. **Projection / scale.** With no `crs`, the reduction runs in the mosaic's default projection,
+   EPSG:4326, at scale 10 m, i.e. 8.983152841195215e-05° pixels. On the ground these are about
+   10 m (N-S) × 10·cos φ m (E-W), 6.4-6.6 m in Czechia. Evidence: the sum of weights ≈ area / (10 · 10 cos φ)
+   (table, within 0.3 %). AEF's native 10 m UTM pixels are therefore resampled to that grid. The
+   resampling method is the EE default, not set in code; which method that is was not measured. The
+   native-CRS mean differs by cosine distance up to 2.68e-4.
+3. **Weighting.** `Reducer.mean()` is weighted. 01's values equal `w_mean` and differ from `uw_mean`.
+4. **Pixel inclusion.** Every pixel that intersects the polygon counts, weighted by its covered
+   fraction. The sum of weights is fractional, and ×255 gives an integer (15.207843137255 × 255 =
+   3878.000), so the weights are quantised to 1/255. The pixel-centre count is lower (14 vs 15.21).
+5. **Mosaic overlap (red flag E.13).** None of the three parcels lies in more than one 2024 tile,
+   including the 34N parcel. Overlap elsewhere is not tested.
+
+**AEF vs TESSERA sampling (answer to 2a.4).**
+
+| Aspect | AEF parcel mean (01) | TESSERA parcel mean (t01, extract_lib.py:149-201) | Same? |
+|---|---|---|---|
+| CRS / grid | EPSG:4326 at 10 m scale (≈ 10 × 6.5 m), resampled from native UTM 32633/32634 | native UTM zone of the tile (no raster reprojection, extract_lib.py:155) | **no** |
+| Pixel inclusion | all intersecting pixels, fractional coverage | exactextract: all intersecting pixels, fractional coverage | yes in rule |
+| Weighting | coverage fraction, quantised to 1/255 | exact coverage fraction (exactextract `mean`) | yes in principle, different precision |
+
+At pixel level the rules differ too (M14): AEF 11 uses a single EPSG:32633 grid for all of Czechia
+and pixel-centre inclusion (`toList`, unweighted). TESSERA t03 uses native UTM and coverage ≥ 0.5.
+**Conclusion: AEF and TESSERA parcel means apply the same inclusion and weighting rule, but on
+different grids (EPSG:4326 ≈ 10 × 6.5 m vs native UTM 10 × 10 m). The sampling is not identical.**
 
 ## Other draft statements checked in passing (for Phase 3)
 
