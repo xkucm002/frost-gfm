@@ -24,9 +24,8 @@ only, append mode.
 Score grid (orchards only)
 ---------------------------
 "parcel_mean" (existing, from results/04_validate_szif/parcel_scores.csv's
-loo_d_2019..loo_d_2023 / d_raw / z_parcel columns -- all orchards with
-pixels; the parcel level uses the v2-F3 common population, the pixel level
-is unchanged) is the
+loo_d_2019..loo_d_2023 / d_raw / z_parcel columns; D16: parcel level and
+pixel level both use the v2-F3 common orchards) is the
 single reference score: no V0/V1 variant.
 
 Every pixel-aggregate score is named "{stat}_{variant}", stat in
@@ -40,8 +39,11 @@ score, with both a raw (d_raw/loo_d_y) and z (z_parcel) version, and
 cond. (2) of the decision rule's "contrast" step only applies to raw score
 families (pseudo-years are not defined for a z-of-z).
 
-Pixel-based orchard population for a given (variant, year): orchards
-(within the 4,800) that (a) have >=1 row in aef_pixel_distances.parquet
+Pixel-based orchard population for a given (variant, year): common orchards
+(D16: data/processed/common_population.csv `in_common`, checked against
+parcel_scores.csv; eligible districts checked against
+data/processed/common_eligible_districts.csv) that (a) have >=1 row in
+aef_pixel_distances.parquet
 (AEF's own export has no excluded_t02-equivalent flag -- it is not a
 TESSERA validity-filtered pipeline) and (b) have n_px >= 5 for that
 specific (variant, year) cell (agg_eval.aggregate's own NaN rule). All
@@ -82,7 +84,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # src/ for common.*
 
 from config import ALL_YEARS  # noqa: E402
 from config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
-from common import agg_eval  # noqa: E402
+from common import agg_eval, population  # noqa: E402
 from common.embed_eval import stratified_auc  # noqa: E402
 
 ROOT = Path(PROJECT_ROOT)
@@ -110,6 +112,8 @@ PIXEL_PARQUET = PROCESSED_DIR / "agg" / "aef_pixel_distances.parquet"
 PARCEL_SCORES_CSV = RESULTS_DIR / "04_validate_szif" / "parcel_scores.csv"
 LPIS_GPKG = PROCESSED_DIR / "lpis_filtered_national.gpkg"
 R2_STRATIFIED_AUC_CSV = RESULTS_DIR / "05_robustness" / "R2_stratified_auc.csv"
+COMMON_POPULATION_CSV = PROCESSED_DIR / "common_population.csv"              # v2-F3 (04), D16
+COMMON_DISTRICTS_CSV = PROCESSED_DIR / "common_eligible_districts.csv"       # v2-F3 (04), D16
 
 OUT = RESULTS_DIR / "12_aggregation_test"
 FIG = OUT / "figures"
@@ -188,9 +192,11 @@ def step0_decision_rule() -> None:
     log("  - AGG_descriptive.csv reports both V0 and V1 (the spec does not "
         "name a variant for the descriptive step; both are included for "
         "completeness, nothing dropped).")
-    log("  - AEF's pixel export has no TESSERA-style 'excluded_t02' "
-        "validity flag; the pixel-based orchard population is simply "
-        "'>=1 row in aef_pixel_distances.parquet'.")
+    log("  - D16 (plan section 1): every AUC/diff/contrast uses the v2-F3 "
+        "common orchards (common_population.csv); the pixel-based orchard "
+        "population is the common orchards with >=1 row in "
+        "aef_pixel_distances.parquet. Pixel rows and the descriptive table "
+        "are restricted to common parcels (all classes).")
 
 
 # =============================================================================
@@ -208,7 +214,7 @@ def step2_reproduction_gate(meta_orch: pd.DataFrame) -> None:
     embed_eval.stratified_auc of d_raw (2024) and loo_d_2019..loo_d_2023 must equal
     results/05_robustness/R2_stratified_auc.csv exactly (read from the CSV
     at runtime, never hardcoded). STOP on any mismatch. The pixel analysis
-    itself is unchanged (all orchards with pixels)."""
+    itself uses the same common orchards (D16)."""
     header("STEP 2 - Reproduction gate (AEF; tolerance 1e-6)")
     meta_orch = meta_orch[meta_orch["in_common"]].reset_index(drop=True)  # v2-F3
     label = meta_orch["label"].to_numpy()
@@ -254,14 +260,34 @@ def load_all():
         fail(f"{PARCEL_SCORES_CSV}: missing expected columns {missing}.")
     log(f"  Loaded {PARCEL_SCORES_CSV.name}: {len(meta):,} rows "
         f"(all national parcels), {meta.shape[1]} columns.")
+
+    # D16: v2-F3 common AEF/TESSERA population (plan section 1)
+    cp = pd.read_csv(COMMON_POPULATION_CSV)
+    common_ids = set(cp.loc[cp["in_common"], ID_COL])
+    if common_ids != set(meta.loc[meta["in_common"], ID_COL]):
+        fail(f"{COMMON_POPULATION_CSV} in_common set != {PARCEL_SCORES_CSV.name} in_common set.")
+    n_all = len(meta)
+    meta = meta[meta[ID_COL].isin(common_ids)].reset_index(drop=True)
+    log(f"  D16: common population {len(meta):,} of {n_all:,} parcels "
+        f"({COMMON_POPULATION_CSV.name}).")
     meta_orch = meta[meta[CLASS_COL] == ORCHARD_LABEL].reset_index(drop=True)
     n_damaged = int(meta_orch["label"].sum())
-    log(f"  Orchards (ALL, no validity exclusion): n={len(meta_orch):,} "
+    log(f"  Common orchards: n={len(meta_orch):,} "
         f"({n_damaged} damaged / {len(meta_orch) - n_damaged} undamaged).")
+    common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
+    population.assert_same_districts(
+        population.eligible_districts(meta_orch["label"].to_numpy(),
+                                      meta_orch[DISTRICT_COL].to_numpy(), MIN_PER_CLASS),
+        common_codes, "AEF common orchards (12)")
+    log(f"  Eligible districts on the common orchards = {COMMON_DISTRICTS_CSV.name} "
+        f"({len(common_codes)}): True")
 
     pixels = pd.read_parquet(PIXEL_PARQUET)
     log(f"  Loaded {PIXEL_PARQUET.name}: {len(pixels):,} pixel rows, "
         f"{pixels[ID_COL].nunique():,} distinct parcels.")
+    pixels = pixels.loc[pixels[ID_COL].isin(common_ids)].reset_index(drop=True)   # D16
+    log(f"  D16: pixel rows of common parcels: {len(pixels):,} "
+        f"({pixels[ID_COL].nunique():,} distinct parcels).")
     need_px = [ID_COL, *[f"d{y}" for y in YEARS], "edge_dist_m"]
     missing = [c for c in need_px if c not in pixels.columns]
     if missing:
@@ -305,7 +331,7 @@ def step3_build_scores(meta_orch: pd.DataFrame, pixels_orch: pd.DataFrame):
     Z["parcel_mean_z"] = meta_orch.set_index(ID_COL)["z_parcel"]
     log(f"  parcel_mean: raw = loo_d_Y (Y in {BASELINE_YEARS}) + d_raw "
         f"({EVENT_YEAR}); z = z_parcel. n={pm_wide.shape[0]:,} "
-        f"(all orchards).")
+        f"(common orchards).")
 
     # --- pixel aggregates (V0, V1) ------------------------------------------
     for variant in VARIANTS:
@@ -628,6 +654,17 @@ def main() -> None:
             f"orchards {n0[0]} -> {len(meta_orch)}, pixel rows {n0[1]:,} -> {len(pixels):,}, "
             f"orchard pixel rows {n0[2]:,} -> {len(pixels_orch):,}. Reproduction gate skipped "
             f"(population differs from 05's R2).")
+        # D16: the sensitivity population is a subset of the common orchards, so its
+        # eligible districts must be a subset of the common eligible-district file.
+        elig = population.eligible_districts(meta_orch["label"].to_numpy(),
+                                             meta_orch[DISTRICT_COL].to_numpy(), MIN_PER_CLASS)
+        common_codes = pd.read_csv(COMMON_DISTRICTS_CSV)["OKRES_KOD"].to_numpy()
+        extra = sorted(set(elig.tolist()) - set(common_codes.tolist()))
+        if extra:
+            fail(f"D16: eligible districts {extra} not in {COMMON_DISTRICTS_CSV.name}.")
+        log(f"  D16: eligible districts after the east filter: {len(elig)} "
+            f"(subset of {COMMON_DISTRICTS_CSV.name}; dropped "
+            f"{sorted(set(common_codes.tolist()) - set(elig.tolist()))}).")
     else:
         step2_reproduction_gate(meta_orch)
 
