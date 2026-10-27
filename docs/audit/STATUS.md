@@ -10,6 +10,7 @@
 | 2c F10 + amendment A | done | 2026-10-23 | v2-F10 9b5a2bf (test_v2_F10.py PASS); **amendment A a12c6d1 (v2_analysis_plan.md §7, committed alone, before any v2 2024 value)**; run_plan_R2.md updated (D13, D14, F10) |
 | R2 run | done | 2026-10-23 | runs/R2_20261023/RUN_REPORT.md: HEAD 0a97ec9, 15/15 run steps exit 0 (+2 REUSE), ~14 min, F.1–F.7 PASS; first attempt stopped at P0.5 (test_v2_F8 stub, fixed 0a97ec9) |
 | 3b Verification of R2 | done | 2026-10-23 | 08_r1_vs_r2.csv (79 rows; expected effect yes 34 / no 2 / n.a. 43), 09_primary_results.md, 09_blind_v2_*.csv, 09_evidence/, tools/verify/blind_v2*.py, blind_a1.py, r1_vs_r2.py, build_09.py |
+| 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 ad466d3 (12 on common orchards); D18 2f4fd8d (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md e07a392; step 15 post hoc 744dc41 (test_15 PASS); 07 D17 notes 80a8eb7; run_plan_R2b.md 65461fe; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
@@ -50,6 +51,31 @@
   <windows-sync-copy>/src/**/__pycache__.
 - The first path_table.py truncated 6 original results/*/run_log.txt. Restored from _frozen; all 6464
   manifest files were re-verified OK.
+
+## Phase 3c results (evidence: docs/audit/11_r2_vs_r2b.md, 09_primary_results.md, 10_methods_facts_v2.md)
+- R2b vs R2: 90 identical, 32 different, 5 only in R2b (15 outputs). Differences: 12 outputs (main + east-of-18, D16),
+  t04 COMPARE_aggregation.csv (AEF rows from 12), both A2_stability.csv (score label of 15 pseudo rows only, D18),
+  12 run logs, lpis_filtered_national_with_szif.gpkg (gpkg_contents.last_change only). No unexplained difference.
+- E1/E2 identical to R2 (AEF E1 0.5194952090099698, E2 0.01758204469436242; TESSERA E1 0.5813418003781085,
+  E2 0.021479470648116727).
+- 12 on common orchards (4,792 / 2,219): pmean_V0 2024 AUC 0.5403516391596693 -> 0.5398629760692876; AGG parcel_mean
+  now equals 13 d_raw (0.5194063373567954). Flags changed: exc_V1 cond3_point True -> False; east-of-18 pmean_V0
+  cond1_ci_low True -> False (lower bound 0.4995722406251282).
+- Post hoc (D22, step 15): largest weight share E1 district 3705 0.24573012102703315, A1 district 3704
+  0.8270268134079581; verifier's independent LODO (tools/verify/lodo_check.py) matches exactly.
+- Orchestrator trace check: every number with >= 4 decimals in 09, 10, 11 found in run outputs / audit evidence,
+  except values derived by commands stated in the text (1289/2219, max area 975.810852330719 m², a pandas
+  parse difference -2.0816681711721685e-17, a file mtime).
+- 10_methods_facts_v2.md: 14 draft statements wrong/obsolete (W1–W14); 3.8 diagnostics: baseline without 2021 done,
+  label-noise bound partly (grid 0–0.3 vs draft 0.1–0.4), four not done.
+
+## Open questions after 3c (user decision)
+1. src/15_district_influence.py:144 reads MAIN_contrast.csv without `float_precision='round_trip'`, so the
+   `pipeline_value` column of E2/Contrast_fd loses the last digit (presentation only; gate unaffected). Fix + rerun 15?
+2. 12's parcel_mean_vs_pmean_V0_scatter.png is byte-identical R2 vs R2b (verified for main by re-render; east-of-18
+   copy UNVERIFIED).
+3. UNVERIFIED items listed at the end of 10_methods_facts_v2.md (S2 reduction grid, SZIF eligibility rules, TMI time
+   convention, steps never re-executed: 01, 09, 11 export, CHMU_export, t01/t03 loops).
 
 ## Phase 3b results (evidence: docs/audit/09_primary_results.md, 09_blind_v2_comparison.csv)
 - Blind recomputation (tools/verify/blind_v2.py, written before reading 13/t05 outputs; 09 §1.1): points max |Δ|

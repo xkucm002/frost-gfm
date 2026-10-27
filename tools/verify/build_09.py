@@ -1,26 +1,38 @@
 #!/usr/bin/env python3
-"""Generate sections 1-9 of docs/audit/09_primary_results.md from the R2 output files.
+"""Generate the generated blocks of docs/audit/09_primary_results.md from a run's output files.
 
+Blocks (text between marker comments; everything outside the markers is hand-written and kept):
+  <!-- DIFFNOTE BELOW --> ... <!-- DIFFNOTE END -->   diff note vs the previous run (--prev)
+  <!-- GENERATED BELOW --> ... <!-- GENERATED END --> sections 1.3-9
+  <!-- POSTHOC BELOW --> ... <!-- POSTHOC END -->     section 11, post-hoc district influence (D22)
 Every number is copied as the string stored in the source CSV (read with dtype=str); the
 table caption names the file and each row names its key columns, each column is the stored
-column. No rounding, no interpretation. Section 10 (deviations) is static text kept in
-DEVIATIONS below and was written by the verifier.
+column. No rounding, no interpretation. Section 10 (deviations) is hand-written.
 
-Usage: PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B tools/verify/build_09.py
+Usage: PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B tools/verify/build_09.py \
+           [--run runs/R2b_20261027] [--prev runs/R2_20261023]
+(phase 3b generated the R2 version with RUN = runs/R2_20261023 and no diff note / post-hoc block.)
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-RUN = REPO / "runs/R2_20261023"
-RES = RUN / "results"
 OUT = REPO / "docs/audit/09_primary_results.md"
-A13 = RES / "13_controls_ci"
-T05 = RES / "tessera/t05_controls_ci"
+RUN = PREV = RES = A13 = T05 = Path()
+
+
+def set_run(run: Path, prev: Path) -> None:
+    """Set the module-level run paths used by the builders."""
+    global RUN, PREV, RES, A13, T05
+    RUN, PREV = run.resolve(), prev.resolve()
+    RES = RUN / "results"
+    A13 = RES / "13_controls_ci"
+    T05 = RES / "tessera/t05_controls_ci"
 
 
 def rel(p: Path) -> str:
@@ -56,6 +68,8 @@ def build() -> str:
             "Contrast_m_excl2021", "AUC_d_raw"]
     bc = bc[bc["quantity"].isin(keep)]
     s.append("### 1.3 Blind vs pipeline, estimands (`docs/audit/09_blind_v2_comparison.csv`)\n")
+    s.append("Computed against R2 (`runs/R2_20261023`); the R2b files it compares with (13 and t05 `MAIN_*.csv`, both score "
+             "tables) are byte-identical to R2 (`docs/audit/11_evidence/r2_vs_r2b_files.csv`), so every row holds for R2b.\n")
     s.append(md(bc, ["model", "quantity", "pipeline_point", "blind_point", "abs_delta_point", "pipeline_ci", "blind_ci",
                      "abs_delta_ci_lo", "abs_delta_ci_hi", "pipeline_key"]))
     s.append("\nThe same file has 70 further rows (every per-year AUC term: p_Y, m_Y, plc_*, x21_*, fd_Y); all point |delta| = 0.0, "
@@ -200,14 +214,135 @@ def build() -> str:
     return "\n".join(s)
 
 
+def build_diffnote() -> str:
+    """Diff note: what changed between PREV (R2) and RUN (R2b); values copied from both runs' files."""
+    s: list[str] = []
+    s.append(f"## Diff note vs R2 (`{rel(PREV)}` -> `{rel(RUN)}`)\n")
+    s.append("File-level evidence: `docs/audit/11_r2_vs_r2b.md` (own `filecmp` byte comparison + sha256, "
+             "`docs/audit/11_evidence/r2_vs_r2b_files.csv`: 90 identical, 32 different, 5 only in R2b). Numbers that changed:\n")
+    s.append("1. **Section 8, AEF pixel level (12 and 12 `--exclude-east-of-18`)** now runs on the v2-F3 common orchards "
+             "(D16, ad466d3). TESSERA pixel level (t04) is byte-identical to R2. Primary rows (`is_primary` = pmean_V0) and the "
+             "parcel_mean reference row, R2 next to R2b:\n")
+    rows = []
+    for sub in ("", "sens_excl_east18/"):
+        for run in (PREV, RUN):
+            d = run / f"results/12_aggregation_test/{sub}"
+            c = t(d / "AGG_contrast.csv").set_index("score")
+            a = t(d / "AGG_auc.csv")
+            a = a[(a["year"] == "2024") & (a["kind"] == "raw")].set_index("score")
+            tau = (d / "tau.txt").read_text().split()[2]
+            for sc in ("parcel_mean", "pmean_V0"):
+                rows.append(dict(analysis=("12 main" if not sub else "12 east-of-18"), run=run.name, score=sc,
+                                 n=c.loc[sc, "n"], n_damaged=c.loc[sc, "n_damaged"], n_eligible_districts=c.loc[sc, "n_eligible_districts"],
+                                 auc_2024=a.loc[sc, "auc"], auc_ci_two_stage=f"[{a.loc[sc, 'ci_low_two_stage']}, {a.loc[sc, 'ci_high_two_stage']}]",
+                                 contrast=c.loc[sc, "contrast"], contrast_ci_two_stage=f"[{c.loc[sc, 'ci_low_two_stage']}, {c.loc[sc, 'ci_high_two_stage']}]",
+                                 tau=tau, source=f"{rel(d / 'AGG_contrast.csv')}; AGG_auc.csv year 2024 kind raw; tau.txt"))
+    s.append(md(pd.DataFrame(rows), ["analysis", "run", "score", "n", "n_damaged", "n_eligible_districts", "auc_2024", "auc_ci_two_stage",
+                                     "contrast", "contrast_ci_two_stage", "tau", "source"]))
+    # parcel_mean = 13 d_raw now?
+    m13 = t(A13 / "MAIN_auc_two_stage.csv")
+    d13 = m13[(m13["model"] == "AEF") & (m13["score"] == "d_raw") & (m13["kind"] == "event")].iloc[0]
+    cols = ["n", "n_damaged", "auc", "ci_low_fixed", "ci_high_fixed", "ci_low_two_stage", "ci_high_two_stage"]
+    eq = {}
+    for run in (PREV, RUN):
+        a = t(run / "results/12_aggregation_test/AGG_auc.csv")
+        r = a[(a["score"] == "parcel_mean") & (a["year"] == "2024")].iloc[0]
+        eq[run.name] = all(r[c] == d13[c] for c in cols)
+    s.append(f"\n   AGG `parcel_mean` 2024 row string-equal to 13 `MAIN_auc_two_stage.csv` AEF d_raw event (cols {', '.join(cols)}): "
+             f"R2 {eq[PREV.name]}, R2b {eq[RUN.name]} (13 d_raw auc {d13['auc']}). All seven parcel_mean/parcel_mean_z rows and the "
+             "parcel_mean contrast row equal the 13 rows in R2b (`docs/audit/11_evidence/r2_vs_r2b_details.log`, section 4).\n")
+    flips = []
+    for sub in ("", "sens_excl_east18/"):
+        va = t(PREV / f"results/12_aggregation_test/{sub}AGG_verdict.csv")
+        vb = t(RUN / f"results/12_aggregation_test/{sub}AGG_verdict.csv")
+        bc = [x for x in va.columns if x.startswith(("cond", "all_"))]
+        flips += [f"{'12 main' if not sub else '12 east-of-18'} {va.loc[i, 'score']} `{c}` {va.loc[i, c]} -> {vb.loc[i, c]}"
+                  for i in va.index for c in bc if va.loc[i, c] != vb.loc[i, c]]
+    s.append("   Decision-rule booleans of `AGG_verdict.csv` that changed: " + "; ".join(flips) + ". "
+             "t04 `COMPARE_aggregation.csv` AEF rows follow these files; its TESSERA rows are identical.\n")
+    s.append("2. **A2 labels (D18, 2f4fd8d):** in both `A2_stability.csv` only column `score` of the 15 `kind = pseudo` rows changed "
+             "(`d_event_m` -> `loo_d_<year>`, TESSERA `d_event_m_cosine` -> `loo_d_<year>_cosine`); every number is string-equal.\n")
+    s.append("3. **Logs:** 13/t05 A1 rule text (D18), start times, run times, run-directory name; 12 logs (D16 content).\n")
+    rows = []
+    for est, f, kw, col in (("E1", "MAIN_auc_two_stage.csv", dict(score="d_event_m", metric="cosine", kind="event"), "auc"),
+                            ("E2", "MAIN_contrast.csv", dict(score="d_event_m", metric="cosine", contrast_type="matched (v2-F1, E2)"), "contrast")):
+        for model, sub in (("AEF", "13_controls_ci"), ("TESSERA", "tessera/t05_controls_ci")):
+            vals = {}
+            for run in (PREV, RUN):
+                m = sel(t(run / "results" / sub / f), model=model, **kw).iloc[0]
+                vals[run.name] = f"{m[col]} [{m['ci_low_two_stage']}, {m['ci_high_two_stage']}]"
+            rows.append(dict(estimand=est, model=model, R2=vals[PREV.name], R2b=vals[RUN.name], equal=vals[PREV.name] == vals[RUN.name]))
+    s.append("4. **Everything else is identical**, including the primary estimands (strings from both runs):\n")
+    s.append(md(pd.DataFrame(rows), ["estimand", "model", "R2", "R2b", "equal"]))
+    s.append("\nNew in R2b: `results/15_district_influence/*` (post hoc, D22), section 11.\n")
+    return "\n".join(s)
+
+
+def build_posthoc() -> str:
+    """Section 11: post-hoc district-influence diagnostics from results/15_district_influence (D22)."""
+    d = RES / "15_district_influence"
+    s: list[str] = []
+    s.append("## 11. Post-hoc district-influence diagnostics (D22; not in the analysis plan)\n")
+    s.append("**POST HOC.** Added after the R2 results were seen (`docs/prompts/05_cleanup_R2b.md` task 2, decision D22). Not part of "
+             "`docs/audit/v2_analysis_plan.md`; point estimates only; no number here replaces a planned estimate (sections 2-9). "
+             f"Source `{rel(d)}/` (script `src/15_district_influence.py`, 744dc41); every row has `post_hoc = post hoc`. "
+             "District names: none in the data, `OKRES_KOD` is used (`run_log.txt` line 4). Weights w_k = n1_k x n0_k of the 19 eligible "
+             "districts for E1, E2 and Contrast_fd (identical weights, same population); A1 primary: stratum weights summed per OKRES_KOD (12 districts).\n")
+    ls = t(d / "lodo_summary.csv")
+    s.append(f"\n### 11.1 Largest weight share and leave-one-district-out (`{rel(d / 'lodo_summary.csv')}`)\n\n"
+             "`delta` = estimate without the district minus the full estimate; most influential = largest |delta|.\n\n")
+    s.append(md(ls, ["model", "estimand", "n_districts", "full_estimate", "pipeline_value", "largest_share_district", "largest_share",
+                     "lodo_min", "lodo_min_district", "lodo_max", "lodo_max_district", "most_influential_district", "most_influential_delta"]))
+    ew = t(d / "equal_weights.csv")
+    s.append(f"\n### 11.2 Equal district weights next to the planned n1 x n0 weights (`{rel(d / 'equal_weights.csv')}`)\n\n")
+    s.append(md(ew, ["model", "estimand", "n_districts", "planned_weighted_estimate", "equal_weight_estimate", "difference"]))
+    dw = t(d / "district_weights.csv")
+    for est in ("E1", "A1"):
+        a = dw[(dw["model"] == "AEF") & (dw["estimand"] == est)].set_index("OKRES_KOD")
+        b = dw[(dw["model"] == "TESSERA") & (dw["estimand"] == est)].set_index("OKRES_KOD")
+        assert list(a.index) == list(b.index) and (a["weight"] == b["weight"]).all()
+        tab = pd.DataFrame(dict(OKRES_KOD=a.index, n1=a["n1"], n0=a["n0"], n_strata=a["n_strata"], weight=a["weight"], weight_share=a["weight_share"],
+                                AEF_district_term=a["district_term"], TESSERA_district_term=b["district_term"])).reset_index(drop=True)
+        lab = "E1 (= E2 and Contrast_fd weights)" if est == "E1" else "A1 primary (change years 2020-2024)"
+        s.append(f"\n### 11.{3 if est == 'E1' else 4} District weights, {lab} (`{rel(d / 'district_weights.csv')}`, estimand {est}; "
+                 "weights equal for AEF and TESSERA, checked)\n\n")
+        cols = ["OKRES_KOD", "n1", "n0"] + (["n_strata"] if est == "A1" else []) + ["weight", "weight_share", "AEF_district_term", "TESSERA_district_term"]
+        s.append(md(tab, cols))
+    s.append("\n`district_term` = the district's AUC (E1, A1) or contrast (E2, Contrast_fd: rows in the same file).\n")
+    s.append("\n### 11.5 Checks\n\n"
+             "- Gate lines (`run_log.txt`): recomputed full estimates equal the planned pipeline values, max |diff| 1.145e-16 (AEF E2).\n"
+             "- `pipeline_value` of E2 and Contrast_fd differs from the `MAIN_contrast.csv` string in the last digit (e.g. AEF E2 "
+             "0.0175820446943624 vs 0.01758204469436242): src/15_district_influence.py:144 reads MAIN_contrast.csv with pandas' default "
+             "float parser, which is not round-trip exact (difference -2.0816681711721685e-17; with `float_precision='round_trip'` the "
+             "string is reproduced). Presentation only; the planned value is the MAIN string (section 2).\n"
+             "- Independent check (`tools/verify/lodo_check.py`, written from the definitions; the 15 output files had been read, "
+             "src/15_district_influence.py and src/common/district_influence.py had not; log `docs/audit/11_evidence/lodo_check.log`): E1 full, largest share, equal-weight "
+             "estimate and all 19 LODO values per model equal `lodo.csv`, max |diff| 0.0 (AEF and TESSERA). AEF most influential "
+             "district 3705: E1 without 3705 = 0.5413618397797748 (delta 0.021866630769804996), same strings as the pipeline.\n"
+             "- A1 weight share of 3704 (0.8270268134079581) agrees with the phase-3b independent value 0.827027 (section 1.2).\n")
+    return "\n".join(s)
+
+
+def replace_block(text: str, start: str, end: str, body: str) -> str:
+    """Replace the text between two marker comments (markers kept)."""
+    assert text.count(start) == 1 and text.count(end) == 1, (start, end)
+    a, rest = text.split(start)
+    _, b = rest.split(end)
+    return a + start + "\n\n" + body + "\n" + end + b
+
+
 def main() -> int:
-    header = OUT.read_text().split("<!-- GENERATED BELOW -->")[0] if OUT.exists() else "# 09 Primary results (R2)\n\n<!-- GENERATED BELOW -->"
-    footer = ""
-    if OUT.exists() and "<!-- GENERATED END -->" in OUT.read_text():
-        footer = OUT.read_text().split("<!-- GENERATED END -->")[1]
-    body = build()
-    OUT.write_text(header + "<!-- GENERATED BELOW -->\n\n" + body + "\n<!-- GENERATED END -->" + footer)
-    print(f"wrote {OUT}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", type=Path, default=REPO / "runs/R2b_20261027")
+    ap.add_argument("--prev", type=Path, default=REPO / "runs/R2_20261023")
+    a = ap.parse_args()
+    set_run(a.run, a.prev)
+    text = OUT.read_text()
+    text = replace_block(text, "<!-- DIFFNOTE BELOW -->", "<!-- DIFFNOTE END -->", build_diffnote())
+    text = replace_block(text, "<!-- GENERATED BELOW -->", "<!-- GENERATED END -->", build())
+    text = replace_block(text, "<!-- POSTHOC BELOW -->", "<!-- POSTHOC END -->", build_posthoc())
+    OUT.write_text(text)
+    print(f"wrote {OUT} from {rel(RUN)} (prev {rel(PREV)})")
     return 0
 
 

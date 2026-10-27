@@ -1,13 +1,64 @@
-# 09 Primary results of run R2 (Phase 3b, task 3b.1 c-d)
+# 09 Primary results of run R2b (manuscript numbers; phase 3c task 4b)
 
-Run `runs/R2_20261023/` (HEAD 0a97ec9; `runs/R2_20261023/RUN_REPORT.md`). Analysis plan
-`docs/audit/v2_analysis_plan.md` (4ddfbe1) with amendment A (a12c6d1). Written by the
-results-verifier on 2026-10-23. Sections 1.3-9 are generated from the output files by
-`tools/verify/build_09.py` (numbers copied as the strings stored in the CSVs, read with
-`dtype=str`; no rounding). No interpretation. Paths are relative to the repo root; every
-`results/...` path below is under `runs/R2_20261023/`.
+Run `runs/R2b_20261027/` (HEAD 65461fe; `runs/R2b_20261027/RUN_REPORT.md`). Analysis plan
+`docs/audit/v2_analysis_plan.md` (4ddfbe1) with amendment A (a12c6d1). First written for R2
+(`runs/R2_20261023/`, HEAD 0a97ec9) by the results-verifier on 2026-10-23 (phase 3b); moved to R2b by the
+results-verifier on 2026-10-27 (phase 3c). The diff note, sections 1.3-9 and section 11 are generated from the
+output files by `tools/verify/build_09.py --run runs/R2b_20261027 --prev runs/R2_20261023` (numbers copied as the
+strings stored in the CSVs, read with `dtype=str`; no rounding). No interpretation. Paths are relative to the repo
+root; every `results/...` path in sections 2-9 and 11 is under `runs/R2b_20261027/`. Section 1 (blind
+recomputation) was run on R2 in phase 3b and names R2 paths; see the note at its top.
 
-## 1. Blind recomputation (task 3b.1 a)
+<!-- DIFFNOTE BELOW -->
+
+## Diff note vs R2 (`runs/R2_20261023` -> `runs/R2b_20261027`)
+
+File-level evidence: `docs/audit/11_r2_vs_r2b.md` (own `filecmp` byte comparison + sha256, `docs/audit/11_evidence/r2_vs_r2b_files.csv`: 90 identical, 32 different, 5 only in R2b). Numbers that changed:
+
+1. **Section 8, AEF pixel level (12 and 12 `--exclude-east-of-18`)** now runs on the v2-F3 common orchards (D16, ad466d3). TESSERA pixel level (t04) is byte-identical to R2. Primary rows (`is_primary` = pmean_V0) and the parcel_mean reference row, R2 next to R2b:
+
+| analysis | run | score | n | n_damaged | n_eligible_districts | auc_2024 | auc_ci_two_stage | contrast | contrast_ci_two_stage | tau | source |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 12 main | R2_20261023 | parcel_mean | 4800 | 2222 | 19 | 0.5199787665283274 | [0.47117672391293586, 0.5767958052587782] | 0.01896213364218391 | [-0.02408339204829534, 0.05546739257298926] | 0.09812399744987488 | runs/R2_20261023/results/12_aggregation_test/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 main | R2_20261023 | pmean_V0 | 4800 | 2222 | 19 | 0.5403516391596693 | [0.49236884452065033, 0.595994585273094] | 0.016803397355467653 | [-0.026410739863378968, 0.05391076986991031] | 0.09812399744987488 | runs/R2_20261023/results/12_aggregation_test/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 main | R2b_20261027 | parcel_mean | 4792 | 2219 | 19 | 0.5194063373567954 | [0.46968575983703814, 0.5759118706083077] | 0.01919789293389562 | [-0.023679984132555988, 0.05551676863269292] | 0.09826000034809113 | runs/R2b_20261027/results/12_aggregation_test/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 main | R2b_20261027 | pmean_V0 | 4792 | 2219 | 19 | 0.5398629760692876 | [0.4908677904135832, 0.5947135880365529] | 0.017168387545041797 | [-0.026005833176233964, 0.05339216857731308] | 0.09826000034809113 | runs/R2b_20261027/results/12_aggregation_test/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 east-of-18 | R2_20261023 | parcel_mean | 4528 | 2194 | 19 | 0.5295865029485134 | [0.4788598270669387, 0.5770902967505053] | 0.02369212054968406 | [-0.02403294410545139, 0.06828956230082794] | 0.09826280176639537 | runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 east-of-18 | R2_20261023 | pmean_V0 | 4528 | 2194 | 19 | 0.5496399199626257 | [0.5001771228819193, 0.5969718365277523] | 0.02120108949553534 | [-0.0266137067728221, 0.0691757026072397] | 0.09826280176639537 | runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 east-of-18 | R2b_20261027 | parcel_mean | 4521 | 2191 | 19 | 0.5290063690882194 | [0.47804504949802873, 0.5767114611460393] | 0.02397399215158247 | [-0.02403270342092513, 0.06910455890344537] | 0.09839800000190735 | runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+| 12 east-of-18 | R2b_20261027 | pmean_V0 | 4521 | 2191 | 19 | 0.5491500500491633 | [0.4995722406251282, 0.5957798396092394] | 0.021623010213572602 | [-0.026005833176233964, 0.0692544678249874] | 0.09839800000190735 | runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv; AGG_auc.csv year 2024 kind raw; tau.txt |
+
+
+   AGG `parcel_mean` 2024 row string-equal to 13 `MAIN_auc_two_stage.csv` AEF d_raw event (cols n, n_damaged, auc, ci_low_fixed, ci_high_fixed, ci_low_two_stage, ci_high_two_stage): R2 False, R2b True (13 d_raw auc 0.5194063373567954). All seven parcel_mean/parcel_mean_z rows and the parcel_mean contrast row equal the 13 rows in R2b (`docs/audit/11_evidence/r2_vs_r2b_details.log`, section 4).
+
+   Decision-rule booleans of `AGG_verdict.csv` that changed: 12 main exc_V1 `cond3_z_auc2024_point_gt_0p5` True -> False; 12 east-of-18 pmean_V0 `cond1_auc2024_ci_low_gt_0p5` True -> False. t04 `COMPARE_aggregation.csv` AEF rows follow these files; its TESSERA rows are identical.
+
+2. **A2 labels (D18, 2f4fd8d):** in both `A2_stability.csv` only column `score` of the 15 `kind = pseudo` rows changed (`d_event_m` -> `loo_d_<year>`, TESSERA `d_event_m_cosine` -> `loo_d_<year>_cosine`); every number is string-equal.
+
+3. **Logs:** 13/t05 A1 rule text (D18), start times, run times, run-directory name; 12 logs (D16 content).
+
+4. **Everything else is identical**, including the primary estimands (strings from both runs):
+
+| estimand | model | R2 | R2b | equal |
+|---|---|---|---|---|
+| E1 | AEF | 0.5194952090099698 [0.4690549345136519, 0.5767030264283335] | 0.5194952090099698 [0.4690549345136519, 0.5767030264283335] | True |
+| E1 | TESSERA | 0.5813418003781085 [0.5250053420532047, 0.6251973697818519] | 0.5813418003781085 [0.5250053420532047, 0.6251973697818519] | True |
+| E2 | AEF | 0.01758204469436242 [-0.025539864439479466, 0.053099828647664646] | 0.01758204469436242 [-0.025539864439479466, 0.053099828647664646] | True |
+| E2 | TESSERA | 0.021479470648116727 [-0.03721600508507253, 0.07626121384555472] | 0.021479470648116727 [-0.03721600508507253, 0.07626121384555472] | True |
+
+
+New in R2b: `results/15_district_influence/*` (post hoc, D22), section 11.
+
+<!-- DIFFNOTE END -->
+
+## 1. Blind recomputation (task 3b.1 a; run on R2)
+
+Done on R2 (`runs/R2_20261023`) in phase 3b. It holds for R2b without rerunning: every file it read or compared with
+is byte-identical in R2b (`docs/audit/11_evidence/r2_vs_r2b_files.csv`: `data/processed/szif_ground_truth_by_dpb.csv`,
+`common_population.csv`, `common_eligible_districts.csv`, staged `data/raw/tessera/v1.1_dclimate/tessera_{2019..2024}.parquet`,
+`results/04_validate_szif/parcel_scores.csv`, `results/tessera/t02_validate/tessera_parcel_scores.csv`, all 13 and t05
+`MAIN_*.csv` and `A1_*.csv`), and the AEF CSVs in `data/raw/gee_exports` are read in place with unchanged hashes
+(`runs/R2b_20261027/F2_input_hashes.csv`, RUN_REPORT F.2: 0 mismatches).
 
 ### 1.1 What was read, in time order (local time, +0200)
 
@@ -73,6 +124,8 @@ TESSERA 0.6661851752549068 / 0.6736173221702145, primary / sensitivity); blind t
 
 ### 1.3 Blind vs pipeline, estimands (`docs/audit/09_blind_v2_comparison.csv`)
 
+Computed against R2 (`runs/R2_20261023`); the R2b files it compares with (13 and t05 `MAIN_*.csv`, both score tables) are byte-identical to R2 (`docs/audit/11_evidence/r2_vs_r2b_files.csv`), so every row holds for R2b.
+
 | model | quantity | pipeline_point | blind_point | abs_delta_point | pipeline_ci | blind_ci | abs_delta_ci_lo | abs_delta_ci_hi | pipeline_key |
 |---|---|---|---|---|---|---|---|---|---|
 | AEF | E1 | 0.5194952090099698 | 0.5194952090099698 | 0.0 | [0.4690549345136519, 0.5767030264283335] | [0.47145839189588046, 0.5748518486855957] | 0.00240345738222858 | 0.0018511777427377973 | score=d_event_m |
@@ -103,10 +156,10 @@ The same file has 70 further rows (every per-year AUC term: p_Y, m_Y, plc_*, x21
 
 | estimand | model | point | ci_low_two_stage | ci_high_two_stage | n | n_damaged | n_eligible | source |
 |---|---|---|---|---|---|---|---|---|
-| E1 | AEF | 0.5194952090099698 | 0.4690549345136519 | 0.5767030264283335 | 4792 | 2219 | 19 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv: model=AEF, score=d_event_m, metric=cosine, kind=event; cols auc, ci_low_two_stage, ci_high_two_stage |
-| E2 | AEF | 0.01758204469436242 | -0.025539864439479466 | 0.053099828647664646 | 4792 | 2219 | 19 | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv: model=AEF, score=d_event_m, metric=cosine, contrast_type=matched (v2-F1, E2); cols contrast, ci_low_two_stage, ci_high_two_stage |
-| E1 | TESSERA | 0.5813418003781085 | 0.5250053420532047 | 0.6251973697818519 | 4792 | 2219 | 19 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv: model=TESSERA, score=d_event_m, metric=cosine, kind=event; cols auc, ci_low_two_stage, ci_high_two_stage |
-| E2 | TESSERA | 0.021479470648116727 | -0.03721600508507253 | 0.07626121384555472 | 4792 | 2219 | 19 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv: model=TESSERA, score=d_event_m, metric=cosine, contrast_type=matched (v2-F1, E2); cols contrast, ci_low_two_stage, ci_high_two_stage |
+| E1 | AEF | 0.5194952090099698 | 0.4690549345136519 | 0.5767030264283335 | 4792 | 2219 | 19 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv: model=AEF, score=d_event_m, metric=cosine, kind=event; cols auc, ci_low_two_stage, ci_high_two_stage |
+| E2 | AEF | 0.01758204469436242 | -0.025539864439479466 | 0.053099828647664646 | 4792 | 2219 | 19 | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv: model=AEF, score=d_event_m, metric=cosine, contrast_type=matched (v2-F1, E2); cols contrast, ci_low_two_stage, ci_high_two_stage |
+| E1 | TESSERA | 0.5813418003781085 | 0.5250053420532047 | 0.6251973697818519 | 4792 | 2219 | 19 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv: model=TESSERA, score=d_event_m, metric=cosine, kind=event; cols auc, ci_low_two_stage, ci_high_two_stage |
+| E2 | TESSERA | 0.021479470648116727 | -0.03721600508507253 | 0.07626121384555472 | 4792 | 2219 | 19 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv: model=TESSERA, score=d_event_m, metric=cosine, contrast_type=matched (v2-F1, E2); cols contrast, ci_low_two_stage, ci_high_two_stage |
 
 
 `n` is the common-orchard population (4,792); the AUCs use the 19 eligible districts (3,040 orchards, 1,289 claimed; tools/verify/blind_v2.py log). 95 % two-stage percentile interval, B = 2,000, seed 42 (src/13_controls_ci.py:106-107).
@@ -117,70 +170,70 @@ The same file has 70 further rows (every per-year AUC term: p_Y, m_Y, plc_*, x21
 
 | model | contrast_type | score | contrast | ci_low_two_stage | ci_high_two_stage | auc_event | auc_event_mean | auc_pseudo_mean | contrast_e2 | contrast_placebo | file |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AEF | matched (v2-F1, E2) | d_event_m | 0.01758204469436242 | -0.025539864439479466 | 0.053099828647664646 |  | 0.5177904891172622 | 0.5002084444228998 |  |  | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| AEF | fd (F10a) | fd_2024 | 0.00022621875353467935 | -0.054004904946638066 | 0.054410023751259716 | 0.49467578005073765 |  | 0.49444956129720297 |  |  | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| AEF | placebo_2023 (F10b) | plc_d_event_m | -0.020666698983631493 | -0.054844426799595274 | 0.015805997408456875 |  | 0.4881356343012264 | 0.5088023332848579 |  |  | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| AEF | D_placebo (F10b) | d_event_m - plc_d_event_m | 0.03824874367799391 | -0.020294504170736593 | 0.08981615882365196 |  |  |  | 0.01758204469436242 | -0.020666698983631493 | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| AEF | excl_2021 (F10c) | x21_d_event_m | 0.01856003684133989 | -0.01699754852940124 | 0.05450798687074078 |  | 0.5169381291709083 | 0.4983780923295684 |  |  | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| AEF | unmatched d_raw (v1, descriptive) | d_raw | 0.01919789293389562 | -0.023679984132555988 | 0.05551676863269292 | 0.5194063373567954 |  | 0.5002084444228998 |  |  | runs/R2_20261023/results/13_controls_ci/MAIN_contrast.csv |
-| TESSERA | matched (v2-F1, E2) | d_event_m | 0.021479470648116727 | -0.03721600508507253 | 0.07626121384555472 |  | 0.5789212597152875 | 0.5574417890671708 |  |  | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
-| TESSERA | fd (F10a) | fd_2024_cosine | -0.019796160744582902 | -0.08064517388858113 | 0.038376417343418685 | 0.5327855607801315 |  | 0.5525817215247144 |  |  | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
-| TESSERA | placebo_2023 (F10b) | plc_d_event_m_cosine | -0.04137177436295192 | -0.07401322812132326 | -0.00385433388265571 |  | 0.5290569909674083 | 0.5704287653303602 |  |  | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
-| TESSERA | D_placebo (F10b) | d_event_m_cosine - plc_d_event_m_cosine | 0.06285124501106865 | -0.0014234585581348082 | 0.12251082746186805 |  |  |  | 0.021479470648116727 | -0.04137177436295192 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
-| TESSERA | excl_2021 (F10c) | x21_d_event_m_cosine | 0.025964661399001332 | -0.033780722530944336 | 0.08059627113739065 |  | 0.5812973645515213 | 0.5553327031525199 |  |  | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
-| TESSERA | unmatched d_raw (v1, descriptive) | d_raw | 0.022558857272125143 | -0.037330819921593775 | 0.07792628572654545 | 0.5800006463392958 |  | 0.5574417890671707 |  |  | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| AEF | matched (v2-F1, E2) | d_event_m | 0.01758204469436242 | -0.025539864439479466 | 0.053099828647664646 |  | 0.5177904891172622 | 0.5002084444228998 |  |  | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| AEF | fd (F10a) | fd_2024 | 0.00022621875353467935 | -0.054004904946638066 | 0.054410023751259716 | 0.49467578005073765 |  | 0.49444956129720297 |  |  | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| AEF | placebo_2023 (F10b) | plc_d_event_m | -0.020666698983631493 | -0.054844426799595274 | 0.015805997408456875 |  | 0.4881356343012264 | 0.5088023332848579 |  |  | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| AEF | D_placebo (F10b) | d_event_m - plc_d_event_m | 0.03824874367799391 | -0.020294504170736593 | 0.08981615882365196 |  |  |  | 0.01758204469436242 | -0.020666698983631493 | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| AEF | excl_2021 (F10c) | x21_d_event_m | 0.01856003684133989 | -0.01699754852940124 | 0.05450798687074078 |  | 0.5169381291709083 | 0.4983780923295684 |  |  | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| AEF | unmatched d_raw (v1, descriptive) | d_raw | 0.01919789293389562 | -0.023679984132555988 | 0.05551676863269292 | 0.5194063373567954 |  | 0.5002084444228998 |  |  | runs/R2b_20261027/results/13_controls_ci/MAIN_contrast.csv |
+| TESSERA | matched (v2-F1, E2) | d_event_m | 0.021479470648116727 | -0.03721600508507253 | 0.07626121384555472 |  | 0.5789212597152875 | 0.5574417890671708 |  |  | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| TESSERA | fd (F10a) | fd_2024_cosine | -0.019796160744582902 | -0.08064517388858113 | 0.038376417343418685 | 0.5327855607801315 |  | 0.5525817215247144 |  |  | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| TESSERA | placebo_2023 (F10b) | plc_d_event_m_cosine | -0.04137177436295192 | -0.07401322812132326 | -0.00385433388265571 |  | 0.5290569909674083 | 0.5704287653303602 |  |  | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| TESSERA | D_placebo (F10b) | d_event_m_cosine - plc_d_event_m_cosine | 0.06285124501106865 | -0.0014234585581348082 | 0.12251082746186805 |  |  |  | 0.021479470648116727 | -0.04137177436295192 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| TESSERA | excl_2021 (F10c) | x21_d_event_m_cosine | 0.025964661399001332 | -0.033780722530944336 | 0.08059627113739065 |  | 0.5812973645515213 | 0.5553327031525199 |  |  | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
+| TESSERA | unmatched d_raw (v1, descriptive) | d_raw | 0.022558857272125143 | -0.037330819921593775 | 0.07792628572654545 | 0.5800006463392958 |  | 0.5574417890671707 |  |  | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_contrast.csv |
 
 
 ### 3.2 F10 AUC rows (`MAIN_auc_two_stage.csv`, cosine; E1's draws)
 
 | model | kind | score | year | auc | ci_low_two_stage | ci_high_two_stage | file |
 |---|---|---|---|---|---|---|---|
-| AEF | fd_pseudo (F10a) | fd_2020 | 2020 | 0.49975762276407 | 0.42822387887731883 | 0.5769756299770239 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | fd_pseudo (F10a) | fd_2021 | 2021 | 0.49512821755780695 | 0.41410663931018205 | 0.5791906795771564 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | fd_pseudo (F10a) | fd_2022 | 2022 | 0.504556692035484 | 0.4595510771742198 | 0.5681313924111717 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | fd_pseudo (F10a) | fd_2023 | 2023 | 0.4783557128314509 | 0.4125766081029349 | 0.5478272232185223 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | fd_event (F10a) | fd_2024 | 2024 | 0.49467578005073765 | 0.4488001504195165 | 0.5663125793422499 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_event (F10b) | plc_d_event_m | 2023 | 0.4877841873091279 | 0.41198206493207484 | 0.5685501214037126 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_pseudo (F10b) | plc_p_2019 | 2019 | 0.5124743484091974 | 0.4572529918453245 | 0.5761749154546302 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_matched_event (F10b) | plc_m_2019 | 2019 | 0.49817409148932734 | 0.4249282756998832 | 0.5765442026403057 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_pseudo (F10b) | plc_p_2020 | 2020 | 0.5027065458012183 | 0.4188778911047685 | 0.5868613973672152 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_matched_event (F10b) | plc_m_2020 | 2020 | 0.4769176078982662 | 0.3971389588011966 | 0.5601940357966566 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_pseudo (F10b) | plc_p_2021 | 2021 | 0.5107049945869084 | 0.44669951291957266 | 0.5965296983076335 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_matched_event (F10b) | plc_m_2021 | 2021 | 0.4891253413479406 | 0.41995628956590464 | 0.564368652528717 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_pseudo (F10b) | plc_p_2022 | 2022 | 0.5093234443421074 | 0.4696086847048166 | 0.5480178450991459 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | placebo_matched_event (F10b) | plc_m_2022 | 2022 | 0.4883254964693716 | 0.4200905537513186 | 0.5621005882039529 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_event (F10c) | x21_d_event_m | 2024 | 0.5198022201754812 | 0.4686832375931046 | 0.5766395802332414 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_pseudo (F10c) | x21_p_2019 | 2019 | 0.4868227576066056 | 0.41758727489778386 | 0.5645151466138049 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_matched_event (F10c) | x21_m_2019 | 2019 | 0.5068188795708307 | 0.46880339021931894 | 0.5587916879694501 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_pseudo (F10c) | x21_p_2020 | 2020 | 0.5111412736115823 | 0.44442072073168887 | 0.5862601595792808 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_matched_event (F10c) | x21_m_2020 | 2020 | 0.5199718842406321 | 0.470759752802642 | 0.5756092306030175 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_pseudo (F10c) | x21_p_2022 | 2022 | 0.5064229967521451 | 0.45906363828309116 | 0.5498180879363304 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_matched_event (F10c) | x21_m_2022 | 2022 | 0.5182590851067268 | 0.46253919255780823 | 0.5776266671517838 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_pseudo (F10c) | x21_p_2023 | 2023 | 0.4891253413479406 | 0.41995628956590464 | 0.564368652528717 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | excl_2021_matched_event (F10c) | x21_m_2023 | 2023 | 0.5227026677654435 | 0.46640294781602765 | 0.584757922343698 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | fd_pseudo (F10a) | fd_2020_cosine | 2020 | 0.5851390437410119 | 0.5375801320758592 | 0.633795127053685 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | fd_pseudo (F10a) | fd_2021_cosine | 2021 | 0.56239597976958 | 0.5048397791015587 | 0.6210477288129024 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | fd_pseudo (F10a) | fd_2022_cosine | 2022 | 0.5414465073440302 | 0.5000878074755356 | 0.5924699942166028 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | fd_pseudo (F10a) | fd_2023_cosine | 2023 | 0.5213453552442354 | 0.4795780637830435 | 0.5722672665330572 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | fd_event (F10a) | fd_2024_cosine | 2024 | 0.5327855607801315 | 0.4791838916029124 | 0.5827289461758949 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_event (F10b) | plc_d_event_m_cosine | 2023 | 0.5308546221338892 | 0.48857457971277424 | 0.5780257504535213 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_pseudo (F10b) | plc_p_2019_cosine | 2019 | 0.5808408874238532 | 0.52905100743397 | 0.6231999266686372 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_matched_event (F10b) | plc_m_2019_cosine | 2019 | 0.5242134858694072 | 0.48465062934936354 | 0.5747295099037864 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_pseudo (F10b) | plc_p_2020_cosine | 2020 | 0.5828122222760839 | 0.5309743187632237 | 0.637290685480699 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_matched_event (F10b) | plc_m_2020_cosine | 2020 | 0.5362353967715352 | 0.49557560238155274 | 0.576126396484022 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_pseudo (F10b) | plc_p_2021_cosine | 2021 | 0.5670657811818314 | 0.5261887724826013 | 0.6090899180752006 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_matched_event (F10b) | plc_m_2021_cosine | 2021 | 0.5283985328097985 | 0.4896116874586175 | 0.5777605227071071 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_pseudo (F10b) | plc_p_2022_cosine | 2022 | 0.5509961704396723 | 0.5109122150674176 | 0.5960409999976539 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | placebo_matched_event (F10b) | plc_m_2022_cosine | 2022 | 0.5273805484188925 | 0.4780489322062226 | 0.5825592894748965 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_event (F10c) | x21_d_event_m_cosine | 2024 | 0.5854864511125115 | 0.5327191117363819 | 0.6274803074968227 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_pseudo (F10c) | x21_p_2019_cosine | 2019 | 0.5690694329988527 | 0.5166079017619827 | 0.6160532627357006 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_matched_event (F10c) | x21_m_2019_cosine | 2019 | 0.5771082779905311 | 0.523310394514095 | 0.6221058313926611 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_pseudo (F10c) | x21_p_2020_cosine | 2020 | 0.5734403024867905 | 0.5238568772928135 | 0.6322296149371045 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_matched_event (F10c) | x21_m_2020_cosine | 2020 | 0.5774395268796355 | 0.5214943715419583 | 0.6251180446856536 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_pseudo (F10c) | x21_p_2022_cosine | 2022 | 0.550422544314638 | 0.508373543381227 | 0.5956129199801784 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_matched_event (F10c) | x21_m_2022_cosine | 2022 | 0.5840564254205245 | 0.5342496134538507 | 0.6228296001760304 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_pseudo (F10c) | x21_p_2023_cosine | 2023 | 0.5283985328097985 | 0.4896116874586175 | 0.5777605227071071 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | excl_2021_matched_event (F10c) | x21_m_2023_cosine | 2023 | 0.5865852279153941 | 0.5340378465857069 | 0.6274195591664453 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | fd_pseudo (F10a) | fd_2020 | 2020 | 0.49975762276407 | 0.42822387887731883 | 0.5769756299770239 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | fd_pseudo (F10a) | fd_2021 | 2021 | 0.49512821755780695 | 0.41410663931018205 | 0.5791906795771564 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | fd_pseudo (F10a) | fd_2022 | 2022 | 0.504556692035484 | 0.4595510771742198 | 0.5681313924111717 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | fd_pseudo (F10a) | fd_2023 | 2023 | 0.4783557128314509 | 0.4125766081029349 | 0.5478272232185223 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | fd_event (F10a) | fd_2024 | 2024 | 0.49467578005073765 | 0.4488001504195165 | 0.5663125793422499 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_event (F10b) | plc_d_event_m | 2023 | 0.4877841873091279 | 0.41198206493207484 | 0.5685501214037126 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_pseudo (F10b) | plc_p_2019 | 2019 | 0.5124743484091974 | 0.4572529918453245 | 0.5761749154546302 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_matched_event (F10b) | plc_m_2019 | 2019 | 0.49817409148932734 | 0.4249282756998832 | 0.5765442026403057 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_pseudo (F10b) | plc_p_2020 | 2020 | 0.5027065458012183 | 0.4188778911047685 | 0.5868613973672152 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_matched_event (F10b) | plc_m_2020 | 2020 | 0.4769176078982662 | 0.3971389588011966 | 0.5601940357966566 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_pseudo (F10b) | plc_p_2021 | 2021 | 0.5107049945869084 | 0.44669951291957266 | 0.5965296983076335 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_matched_event (F10b) | plc_m_2021 | 2021 | 0.4891253413479406 | 0.41995628956590464 | 0.564368652528717 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_pseudo (F10b) | plc_p_2022 | 2022 | 0.5093234443421074 | 0.4696086847048166 | 0.5480178450991459 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | placebo_matched_event (F10b) | plc_m_2022 | 2022 | 0.4883254964693716 | 0.4200905537513186 | 0.5621005882039529 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_event (F10c) | x21_d_event_m | 2024 | 0.5198022201754812 | 0.4686832375931046 | 0.5766395802332414 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_pseudo (F10c) | x21_p_2019 | 2019 | 0.4868227576066056 | 0.41758727489778386 | 0.5645151466138049 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_matched_event (F10c) | x21_m_2019 | 2019 | 0.5068188795708307 | 0.46880339021931894 | 0.5587916879694501 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_pseudo (F10c) | x21_p_2020 | 2020 | 0.5111412736115823 | 0.44442072073168887 | 0.5862601595792808 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_matched_event (F10c) | x21_m_2020 | 2020 | 0.5199718842406321 | 0.470759752802642 | 0.5756092306030175 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_pseudo (F10c) | x21_p_2022 | 2022 | 0.5064229967521451 | 0.45906363828309116 | 0.5498180879363304 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_matched_event (F10c) | x21_m_2022 | 2022 | 0.5182590851067268 | 0.46253919255780823 | 0.5776266671517838 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_pseudo (F10c) | x21_p_2023 | 2023 | 0.4891253413479406 | 0.41995628956590464 | 0.564368652528717 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | excl_2021_matched_event (F10c) | x21_m_2023 | 2023 | 0.5227026677654435 | 0.46640294781602765 | 0.584757922343698 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | fd_pseudo (F10a) | fd_2020_cosine | 2020 | 0.5851390437410119 | 0.5375801320758592 | 0.633795127053685 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | fd_pseudo (F10a) | fd_2021_cosine | 2021 | 0.56239597976958 | 0.5048397791015587 | 0.6210477288129024 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | fd_pseudo (F10a) | fd_2022_cosine | 2022 | 0.5414465073440302 | 0.5000878074755356 | 0.5924699942166028 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | fd_pseudo (F10a) | fd_2023_cosine | 2023 | 0.5213453552442354 | 0.4795780637830435 | 0.5722672665330572 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | fd_event (F10a) | fd_2024_cosine | 2024 | 0.5327855607801315 | 0.4791838916029124 | 0.5827289461758949 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_event (F10b) | plc_d_event_m_cosine | 2023 | 0.5308546221338892 | 0.48857457971277424 | 0.5780257504535213 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_pseudo (F10b) | plc_p_2019_cosine | 2019 | 0.5808408874238532 | 0.52905100743397 | 0.6231999266686372 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_matched_event (F10b) | plc_m_2019_cosine | 2019 | 0.5242134858694072 | 0.48465062934936354 | 0.5747295099037864 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_pseudo (F10b) | plc_p_2020_cosine | 2020 | 0.5828122222760839 | 0.5309743187632237 | 0.637290685480699 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_matched_event (F10b) | plc_m_2020_cosine | 2020 | 0.5362353967715352 | 0.49557560238155274 | 0.576126396484022 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_pseudo (F10b) | plc_p_2021_cosine | 2021 | 0.5670657811818314 | 0.5261887724826013 | 0.6090899180752006 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_matched_event (F10b) | plc_m_2021_cosine | 2021 | 0.5283985328097985 | 0.4896116874586175 | 0.5777605227071071 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_pseudo (F10b) | plc_p_2022_cosine | 2022 | 0.5509961704396723 | 0.5109122150674176 | 0.5960409999976539 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | placebo_matched_event (F10b) | plc_m_2022_cosine | 2022 | 0.5273805484188925 | 0.4780489322062226 | 0.5825592894748965 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_event (F10c) | x21_d_event_m_cosine | 2024 | 0.5854864511125115 | 0.5327191117363819 | 0.6274803074968227 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_pseudo (F10c) | x21_p_2019_cosine | 2019 | 0.5690694329988527 | 0.5166079017619827 | 0.6160532627357006 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_matched_event (F10c) | x21_m_2019_cosine | 2019 | 0.5771082779905311 | 0.523310394514095 | 0.6221058313926611 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_pseudo (F10c) | x21_p_2020_cosine | 2020 | 0.5734403024867905 | 0.5238568772928135 | 0.6322296149371045 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_matched_event (F10c) | x21_m_2020_cosine | 2020 | 0.5774395268796355 | 0.5214943715419583 | 0.6251180446856536 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_pseudo (F10c) | x21_p_2022_cosine | 2022 | 0.550422544314638 | 0.508373543381227 | 0.5956129199801784 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_matched_event (F10c) | x21_m_2022_cosine | 2022 | 0.5840564254205245 | 0.5342496134538507 | 0.6228296001760304 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_pseudo (F10c) | x21_p_2023_cosine | 2023 | 0.5283985328097985 | 0.4896116874586175 | 0.5777605227071071 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | excl_2021_matched_event (F10c) | x21_m_2023_cosine | 2023 | 0.5865852279153941 | 0.5340378465857069 | 0.6274195591664453 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
 
 
 E1_placebo = row `placebo_event (F10b)`; E1_excl2021 = row `excl_2021_event (F10c)`; AUC of fd_2024 = row `fd_event (F10a)`.
@@ -190,32 +243,32 @@ E1_placebo = row `placebo_event (F10b)`; E1_excl2021 = row `excl_2021_event (F10
 
 | model | kind | score | year | auc | ci_low_two_stage | ci_high_two_stage | file |
 |---|---|---|---|---|---|---|---|
-| AEF | pseudo | loo_d_2019 | 2019 | 0.5027469420072067 | 0.44303923082555624 | 0.5715193893486137 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | matched_event | m_d_2019 | 2019 | 0.5217735550277118 | 0.482603171659934 | 0.5737201827012381 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | pseudo | loo_d_2020 | 2020 | 0.5011957276972546 | 0.42343565213320644 | 0.5830058937800171 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | matched_event | m_d_2020 | 2020 | 0.5133307479761501 | 0.46133250098477147 | 0.5719534108699463 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | pseudo | loo_d_2021 | 2021 | 0.5061886987574127 | 0.44455033862077675 | 0.5878293782943477 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | matched_event | m_d_2021 | 2021 | 0.5201415483057831 | 0.47161928579904194 | 0.5752246911692667 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | pseudo | loo_d_2022 | 2022 | 0.503272092685055 | 0.4591159107341829 | 0.5440130569147452 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | matched_event | m_d_2022 | 2022 | 0.514833486838916 | 0.4593263420032626 | 0.5740968860069758 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | pseudo | loo_d_2023 | 2023 | 0.4876387609675699 | 0.4136798593917971 | 0.5665165633512129 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| AEF | matched_event | m_d_2023 | 2023 | 0.5188731074377494 | 0.46309533583286966 | 0.5785010943577775 | runs/R2_20261023/results/13_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | pseudo | loo_d_2019_cosine | 2019 | 0.5770194063373568 | 0.5257842873554719 | 0.6162381876936979 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | matched_event | m_d_2019_cosine | 2019 | 0.5722445747895357 | 0.5140700332292181 | 0.6196067598243893 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | pseudo | loo_d_2020_cosine | 2020 | 0.5742805435713477 | 0.5189638287613413 | 0.6338452806705415 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | matched_event | m_d_2020_cosine | 2020 | 0.5746117924604521 | 0.5152758700700252 | 0.6237395292223814 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | pseudo | loo_d_2021_cosine | 2021 | 0.5631150322361724 | 0.5212987089757188 | 0.6042880663352272 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | matched_event | m_d_2021_cosine | 2021 | 0.5837170972902225 | 0.5303961551722806 | 0.6262656090982842 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | pseudo | loo_d_2022_cosine | 2022 | 0.5453810978072939 | 0.5075132425925192 | 0.5927217843220988 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | matched_event | m_d_2022_cosine | 2022 | 0.5805661932231325 | 0.5274003339950213 | 0.621305780624601 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | pseudo | loo_d_2023_cosine | 2023 | 0.5274128653836831 | 0.48614541423661584 | 0.5750078061686876 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
-| TESSERA | matched_event | m_d_2023_cosine | 2023 | 0.5834666408130949 | 0.5261224971777593 | 0.6265207371117683 | runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | pseudo | loo_d_2019 | 2019 | 0.5027469420072067 | 0.44303923082555624 | 0.5715193893486137 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | matched_event | m_d_2019 | 2019 | 0.5217735550277118 | 0.482603171659934 | 0.5737201827012381 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | pseudo | loo_d_2020 | 2020 | 0.5011957276972546 | 0.42343565213320644 | 0.5830058937800171 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | matched_event | m_d_2020 | 2020 | 0.5133307479761501 | 0.46133250098477147 | 0.5719534108699463 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | pseudo | loo_d_2021 | 2021 | 0.5061886987574127 | 0.44455033862077675 | 0.5878293782943477 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | matched_event | m_d_2021 | 2021 | 0.5201415483057831 | 0.47161928579904194 | 0.5752246911692667 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | pseudo | loo_d_2022 | 2022 | 0.503272092685055 | 0.4591159107341829 | 0.5440130569147452 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | matched_event | m_d_2022 | 2022 | 0.514833486838916 | 0.4593263420032626 | 0.5740968860069758 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | pseudo | loo_d_2023 | 2023 | 0.4876387609675699 | 0.4136798593917971 | 0.5665165633512129 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| AEF | matched_event | m_d_2023 | 2023 | 0.5188731074377494 | 0.46309533583286966 | 0.5785010943577775 | runs/R2b_20261027/results/13_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | pseudo | loo_d_2019_cosine | 2019 | 0.5770194063373568 | 0.5257842873554719 | 0.6162381876936979 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | matched_event | m_d_2019_cosine | 2019 | 0.5722445747895357 | 0.5140700332292181 | 0.6196067598243893 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | pseudo | loo_d_2020_cosine | 2020 | 0.5742805435713477 | 0.5189638287613413 | 0.6338452806705415 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | matched_event | m_d_2020_cosine | 2020 | 0.5746117924604521 | 0.5152758700700252 | 0.6237395292223814 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | pseudo | loo_d_2021_cosine | 2021 | 0.5631150322361724 | 0.5212987089757188 | 0.6042880663352272 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | matched_event | m_d_2021_cosine | 2021 | 0.5837170972902225 | 0.5303961551722806 | 0.6262656090982842 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | pseudo | loo_d_2022_cosine | 2022 | 0.5453810978072939 | 0.5075132425925192 | 0.5927217843220988 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | matched_event | m_d_2022_cosine | 2022 | 0.5805661932231325 | 0.5274003339950213 | 0.621305780624601 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | pseudo | loo_d_2023_cosine | 2023 | 0.5274128653836831 | 0.48614541423661584 | 0.5750078061686876 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
+| TESSERA | matched_event | m_d_2023_cosine | 2023 | 0.5834666408130949 | 0.5261224971777593 | 0.6265207371117683 | runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_auc_two_stage.csv |
 
 
 ## 4. Label-noise translation (`MAIN_label_noise_bound.csv`, analysis 15)
 
 
-AEF, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.01758204469436242, U = 0.053099828647664646; cells = U_adjusted, rows a, columns b. Source runs/R2_20261023/results/13_controls_ci/MAIN_label_noise_bound.csv.
+AEF, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.01758204469436242, U = 0.053099828647664646; cells = U_adjusted, rows a, columns b. Source runs/R2b_20261027/results/13_controls_ci/MAIN_label_noise_bound.csv.
 
 
 | a \ b | b=0.0 | b=0.1 | b=0.2 | b=0.3 |
@@ -226,7 +279,7 @@ AEF, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.01758204469
 | 0.3 | 0.07585689806809236 | 0.08849971441277442 | 0.1061996572953293 | 0.13274957161916162 |
 
 
-AEF, Contrast_fd (`contrast_type` fd (F10a)): estimate 0.00022621875353467935, U = 0.054410023751259716; cells = U_adjusted, rows a, columns b. Source runs/R2_20261023/results/13_controls_ci/MAIN_label_noise_bound.csv.
+AEF, Contrast_fd (`contrast_type` fd (F10a)): estimate 0.00022621875353467935, U = 0.054410023751259716; cells = U_adjusted, rows a, columns b. Source runs/R2b_20261027/results/13_controls_ci/MAIN_label_noise_bound.csv.
 
 
 | a \ b | b=0.0 | b=0.1 | b=0.2 | b=0.3 |
@@ -241,7 +294,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 
 
 
-TESSERA, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.021479470648116727, U = 0.07626121384555472; cells = U_adjusted, rows a, columns b. Source runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_label_noise_bound.csv.
+TESSERA, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.021479470648116727, U = 0.07626121384555472; cells = U_adjusted, rows a, columns b. Source runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_label_noise_bound.csv.
 
 
 | a \ b | b=0.0 | b=0.1 | b=0.2 | b=0.3 |
@@ -252,7 +305,7 @@ TESSERA, E2 Contrast_m (`contrast_type` matched (v2-F1, E2)): estimate 0.0214794
 | 0.3 | 0.10894459120793532 | 0.12710202307592453 | 0.15252242769110946 | 0.1906530346138868 |
 
 
-TESSERA, Contrast_fd (`contrast_type` fd (F10a)): estimate -0.019796160744582902, U = 0.038376417343418685; cells = U_adjusted, rows a, columns b. Source runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_label_noise_bound.csv.
+TESSERA, Contrast_fd (`contrast_type` fd (F10a)): estimate -0.019796160744582902, U = 0.038376417343418685; cells = U_adjusted, rows a, columns b. Source runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_label_noise_bound.csv.
 
 
 | a \ b | b=0.0 | b=0.1 | b=0.2 | b=0.3 |
@@ -270,7 +323,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 ## 5. Decision-rule table under both readings (secondary, plan 4.10)
 
 
-`runs/R2_20261023/results/13_controls_ci/MAIN_decision_rule.csv`
+`runs/R2b_20261027/results/13_controls_ci/MAIN_decision_rule.csv`
 
 
 | model | score | metric | z_score | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low | auc_2024 | auc_2024_ci_low_two_stage | contrast | contrast_ci_low_two_stage | z_auc_2024 | z_auc_2024_ci_low_two_stage |
@@ -290,7 +343,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | Sentinel-2 | did_CIre_SUMMER_eventm | CIre | did_CIre_SUMMER_z_m | False | False | False | False | False | False | False | False | 0.4741026369056887 | 0.42162534947845615 | -0.02173403141361263 | -0.07818453067763546 | 0.46819501561627025 | 0.423638025550263 |
 
 
-`runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_decision_rule.csv`
+`runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_decision_rule.csv`
 
 
 | model | score | metric | z_score | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low | auc_2024 | auc_2024_ci_low_two_stage | contrast | contrast_ci_low_two_stage | z_auc_2024 | z_auc_2024_ci_low_two_stage |
@@ -299,39 +352,39 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | TESSERA | d_event_m | euclidean | z_m_euclidean | True | True | True | False | True | False | True | False | 0.5801622311632492 | 0.5238020803616721 | 0.021325965065361108 | -0.03862321771720885 | 0.5077075961025741 | 0.4262339059152139 |
 
 
-`runs/R2_20261023/results/12_aggregation_test/AGG_verdict.csv`
+`runs/R2b_20261027/results/12_aggregation_test/AGG_verdict.csv`
 
 
 | score | is_primary | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low | auc_2024 | auc_2024_ci_low_two_stage | contrast | contrast_ci_low_two_stage | z_auc_2024 | z_auc_2024_ci_low_two_stage |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| parcel_mean | False | True | False | True | False | True | False | True | False | 0.5199787665283274 | 0.47117672391293586 | 0.01896213364218391 | -0.02408339204829534 | 0.5254077791718946 | 0.4700306681039897 |
-| pmean_V0 | True | True | False | True | False | True | False | True | False | 0.5403516391596693 | 0.49236884452065033 | 0.016803397355467653 | -0.026410739863378968 | 0.5233085609497152 | 0.4653304493587635 |
-| pmed_V0 | False | True | False | True | False | True | False | True | False | 0.5372751986616479 | 0.4876237580645441 | 0.018814142779011056 | -0.024132293770486778 | 0.5253032204098703 | 0.46723508383743007 |
-| p90_V0 | False | True | True | True | False | True | False | True | False | 0.5533571405591481 | 0.5090615623085342 | 0.0135492069620049 | -0.029339218576552896 | 0.5149358170060805 | 0.45752572877694153 |
-| exc_V0 | False | True | False | False | False | False | False | False | False | 0.5031126339156452 | 0.4826330211343363 | -0.025046649293826273 | -0.04574984424187973 | 0.4761546723952739 | 0.36895670484598725 |
-| pmean_V1 | False | True | False | True | False | True | False | True | False | 0.5517911407199626 | 0.4971283180017894 | 0.027986208508648858 | -0.014177856869628663 | 0.5238867461430575 | 0.4690295635197972 |
-| pmed_V1 | False | True | False | True | False | True | False | True | False | 0.5506223702664796 | 0.4943637352208798 | 0.02950561009817665 | -0.012717109063655623 | 0.5286056568489949 | 0.4724574137285267 |
-| p90_V1 | False | True | True | True | False | True | False | True | False | 0.5654511453950444 | 0.5140183119900886 | 0.024476975222066266 | -0.020656759455388734 | 0.5192554932211314 | 0.4604838509133143 |
-| exc_V1 | False | True | False | False | False | True | False | False | False | 0.5021841397849462 | 0.47792425739244054 | -0.015613312295465143 | -0.035042863713682294 | 0.5077380952380952 | 0.36069940476190476 |
+| parcel_mean | False | True | False | True | False | True | False | True | False | 0.5194063373567954 | 0.46968575983703814 | 0.01919789293389562 | -0.023679984132555988 | 0.5256596700437894 | 0.47002398164984177 |
+| pmean_V0 | True | True | False | True | False | True | False | True | False | 0.5398629760692876 | 0.4908677904135832 | 0.017168387545041797 | -0.026005833176233964 | 0.5237044936739541 | 0.46632813333270395 |
+| pmed_V0 | False | True | False | True | False | True | False | True | False | 0.5367322701051918 | 0.48564329562348035 | 0.01911710052191906 | -0.02444030004018127 | 0.5256596700437894 | 0.46782539693100134 |
+| p90_V0 | False | True | True | True | False | True | False | True | False | 0.5528543959151356 | 0.5085397194258169 | 0.01385266695751941 | -0.029452494307385852 | 0.5152940035871831 | 0.45787898113612024 |
+| exc_V0 | False | True | False | False | False | False | False | False | False | 0.503441756750206 | 0.4824964079609057 | -0.024275696026629268 | -0.04479857460601276 | 0.4826513911620295 | 0.38025619558981266 |
+| pmean_V1 | False | True | False | True | False | True | False | True | False | 0.5509428962593296 | 0.4957785706280341 | 0.0284885689469887 | -0.014638209757337596 | 0.5245329682462572 | 0.4705288473603903 |
+| pmed_V1 | False | True | False | True | False | True | False | True | False | 0.5497799172665577 | 0.4936280299808181 | 0.030001913762899513 | -0.013514952435448879 | 0.5291701629642716 | 0.474347549328463 |
+| p90_V1 | False | True | True | True | False | True | False | True | False | 0.5645747766049846 | 0.5128862890734952 | 0.02488775044531788 | -0.020609797167277996 | 0.5199841010466811 | 0.460948259886429 |
+| exc_V1 | False | True | False | False | False | False | False | False | False | 0.5020904179363748 | 0.47757182773773926 | -0.015603056132138082 | -0.03512713979249683 | 0.4928571428571429 | 0.3481845238095238 |
 
 
-`runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/AGG_verdict.csv`
+`runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/AGG_verdict.csv`
 
 
 | score | is_primary | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low | auc_2024 | auc_2024_ci_low_two_stage | contrast | contrast_ci_low_two_stage | z_auc_2024 | z_auc_2024_ci_low_two_stage |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| parcel_mean | False | True | False | True | False | True | False | True | False | 0.5295865029485134 | 0.4788598270669387 | 0.02369212054968406 | -0.02403294410545139 | 0.5247119800435446 | 0.46984408518669996 |
-| pmean_V0 | True | True | True | True | False | True | False | True | False | 0.5496399199626257 | 0.5001771228819193 | 0.02120108949553534 | -0.0266137067728221 | 0.5210009960598341 | 0.46508476208673794 |
-| pmed_V0 | False | True | False | True | False | True | False | True | False | 0.5461008224104648 | 0.494024712312957 | 0.022556788632577374 | -0.02412863970083671 | 0.5228080072633036 | 0.4670350906494757 |
-| p90_V0 | False | True | True | True | False | True | False | True | False | 0.5601382143203434 | 0.5151832459646035 | 0.016420002291819058 | -0.029339218576552896 | 0.5119659400424867 | 0.45712871528990134 |
-| exc_V0 | False | True | False | False | False | False | False | False | False | 0.5050816680917081 | 0.4822328812677014 | -0.025529983163944392 | -0.045621024530324836 | 0.48308311575282853 | 0.3800179910116657 |
-| pmean_V1 | False | True | True | True | False | True | False | True | False | 0.5599415659093029 | 0.5067810025707719 | 0.030370186180959213 | -0.014361286789149167 | 0.5212445218039972 | 0.4684656686228479 |
-| pmed_V1 | False | True | True | True | False | True | False | True | False | 0.558651664439126 | 0.5021254654684915 | 0.0317859696018401 | -0.013647056159084158 | 0.5267926522239145 | 0.47228425764938653 |
-| p90_V1 | False | True | True | True | False | True | False | True | False | 0.5704472694495384 | 0.518941991746896 | 0.024107170608895556 | -0.021194887638083207 | 0.5137848506511671 | 0.46022110803567345 |
-| exc_V1 | False | True | False | False | False | False | False | False | False | 0.5024010816523171 | 0.47724537305906384 | -0.016565132253753334 | -0.03633197118363319 | 0.4928571428571429 | 0.3481845238095238 |
+| parcel_mean | False | True | False | True | False | True | False | True | False | 0.5290063690882194 | 0.47804504949802873 | 0.02397399215158247 | -0.02403270342092513 | 0.5249847195032288 | 0.4698725213417074 |
+| pmean_V0 | True | True | False | True | False | True | False | True | False | 0.5491500500491633 | 0.4995722406251282 | 0.021623010213572602 | -0.026005833176233964 | 0.5214236993861227 | 0.46632813333270395 |
+| pmed_V0 | False | True | False | True | False | True | False | True | False | 0.5455491677665671 | 0.49320384281526775 | 0.022907457768250317 | -0.02428943999766874 | 0.5231864929266802 | 0.46716449563746254 |
+| p90_V0 | False | True | True | True | False | True | False | True | False | 0.5596205121845352 | 0.5147487078330222 | 0.016766912630991504 | -0.029452494307385852 | 0.5123439839134016 | 0.4577414572835574 |
+| exc_V0 | False | True | False | False | False | False | False | False | False | 0.5050226328517393 | 0.4821030923206078 | -0.025405486805623267 | -0.04562074015572602 | 0.48652482269503544 | 0.38171090225563914 |
+| pmean_V1 | False | True | True | True | False | True | False | True | False | 0.559105080921867 | 0.5063413220219325 | 0.030924217024143497 | -0.014993782822021054 | 0.5219107901045013 | 0.46923193516380574 |
+| pmed_V1 | False | True | True | True | False | True | False | True | False | 0.5578203581556395 | 0.5016808536875761 | 0.03233271186175124 | -0.013514952435448879 | 0.5273786955363717 | 0.47402390173274567 |
+| p90_V1 | False | True | True | True | False | True | False | True | False | 0.5695552039105708 | 0.5178018101376246 | 0.024541338305105964 | -0.020895044045556557 | 0.5145158005232895 | 0.46022287179731364 |
+| exc_V1 | False | True | False | False | False | False | False | False | False | 0.5023109342441286 | 0.4764509309164764 | -0.01635044730286561 | -0.03643350607499481 | 0.48214285714285715 | 0.3350892857142857 |
 
 
-`runs/R2_20261023/results/tessera/t04_aggregation_test/AGG_verdict.csv`
+`runs/R2b_20261027/results/tessera/t04_aggregation_test/AGG_verdict.csv`
 
 
 | score | is_primary | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low | auc_2024 | auc_2024_ci_low_two_stage | contrast | contrast_ci_low_two_stage | z_auc_2024 | z_auc_2024_ci_low_two_stage |
@@ -347,7 +400,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | exc_V1 | False | True | False | False | False | False | False | False | False | 0.5108684446931653 | 0.47817405585790695 | -0.017167135472659467 | -0.045768481158046694 | 0.48302954116907604 | 0.35190131992457574 |
 
 
-`runs/R2_20261023/results/13_controls_ci/A2_stability.csv` (rows kind = summary)
+`runs/R2b_20261027/results/13_controls_ci/A2_stability.csv` (rows kind = summary)
 
 
 | parcel_set | model | score | n | n_damaged | n_eligible_districts | auc | ci_low_two_stage | ci_high_two_stage | contrast | contrast_ci_low_two_stage | contrast_ci_high_two_stage | z_score | z_auc | z_ci_low_two_stage | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low |
@@ -357,7 +410,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | stable_full_only | AEF | d_event_m | 957 | 404 | 3 | 0.5767850735557948 | 0.4900966985098196 | 0.6544983490472213 | 0.015321133835665579 | -0.1414323943010454 | 0.12409832997237599 | z_m | 0.4947972730534625 | 0.3012191358024692 | True | False | True | False | False | False | False | False |
 
 
-`runs/R2_20261023/results/tessera/t05_controls_ci/A2_stability.csv` (rows kind = summary)
+`runs/R2b_20261027/results/tessera/t05_controls_ci/A2_stability.csv` (rows kind = summary)
 
 
 | parcel_set | model | score | n | n_damaged | n_eligible_districts | auc | ci_low_two_stage | ci_high_two_stage | contrast | contrast_ci_low_two_stage | contrast_ci_high_two_stage | z_score | z_auc | z_ci_low_two_stage | cond1_auc2024_point_gt_0p5 | cond1_auc2024_ci_low_gt_0p5 | cond2_contrast_point_gt_0 | cond2_contrast_ci_low_gt_0 | cond3_z_auc2024_point_gt_0p5 | cond3_z_auc2024_ci_low_gt_0p5 | all_point | all_ci_low |
@@ -370,7 +423,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 ## 6. Positive control A1 (plan 4.8)
 
 
-`runs/R2_20261023/results/13_controls_ci/A1_positive_control.csv`
+`runs/R2b_20261027/results/13_controls_ci/A1_positive_control.csv`
 
 
 | model | score_source | split_type | split_value | change_years | level_used | n_eligible_strata | n_pos | n_neg | auc | ci_low_fixed | ci_high_fixed | ci_low_two_stage | ci_high_two_stage |
@@ -389,7 +442,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | AEF | pmean_V0 | by_class | vinice | 2020-2024 (primary, D6) | (Y, OKRES_KOD) | 21 | 2176 | 22460 | 0.6970005705835318 | 0.6621753209991168 | 0.8263757115749526 | 0.6537680518910176 | 0.8304338007021187 |
 
 
-`runs/R2_20261023/results/tessera/t05_controls_ci/A1_positive_control.csv`
+`runs/R2b_20261027/results/tessera/t05_controls_ci/A1_positive_control.csv`
 
 
 | model | score_source | split_type | split_value | change_years | level_used | n_eligible_strata | n_pos | n_neg | auc | ci_low_fixed | ci_high_fixed | ci_low_two_stage | ci_high_two_stage |
@@ -408,7 +461,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | TESSERA | pmean_V0 | by_class | vinice | 2020-2024 (primary, D6) | (Y, OKRES_KOD) | 21 | 2142 | 22270 | 0.6760569367982422 | 0.6466658709614854 | 0.806752846567209 | 0.6377107672232191 | 0.8087332975199937 |
 
 
-`runs/R2_20261023/results/13_controls_ci/A1_event_time_profile.csv` (primary change years)
+`runs/R2b_20261027/results/13_controls_ci/A1_event_time_profile.csv` (primary change years)
 
 
 | model | k | change_years | level_used | n_eligible_strata | n_pos | n_neg | auc | ci_low_two_stage | ci_high_two_stage |
@@ -420,7 +473,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | AEF | 2 | 2020-2024 (primary, D6) | (Y, OKRES_KOD, KULTURANAZ) | 31 | 2232 | 18570 | 0.6141754492686742 | 0.5949976698471594 | 0.7936003314863432 |
 
 
-`runs/R2_20261023/results/tessera/t05_controls_ci/A1_event_time_profile.csv` (primary change years)
+`runs/R2b_20261027/results/tessera/t05_controls_ci/A1_event_time_profile.csv` (primary change years)
 
 
 | model | k | change_years | level_used | n_eligible_strata | n_pos | n_neg | auc | ci_low_two_stage | ci_high_two_stage |
@@ -438,7 +491,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 ## 7. Sentinel-2 paired table (`MAIN_s2_paired.csv`, plan 4.5 / D7)
 
 
-`runs/R2_20261023/results/13_controls_ci/MAIN_s2_paired.csv`
+`runs/R2b_20261027/results/13_controls_ci/MAIN_s2_paired.csv`
 
 
 | s2_score | n | n_damaged | n_eligible | s2_auc | s2_ci_low_two_stage | s2_ci_high_two_stage | aef_auc | aef_ci_low_two_stage | aef_ci_high_two_stage | diff_s2_minus_aef | diff_ci_low_two_stage | diff_ci_high_two_stage |
@@ -457,7 +510,7 @@ Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = 
 | did_CIre_SUMMER_eventm | 4434 | 2100 | 19 | 0.4741026369056887 | 0.42162534947845615 | 0.5490792802582264 | 0.528269570712853 | 0.4764247136381105 | 0.5768878397683799 | -0.05416693380716425 | -0.11150962056532597 | 0.02227382974975223 |
 
 
-`runs/R2_20261023/results/tessera/t05_controls_ci/MAIN_s2_paired.csv`
+`runs/R2b_20261027/results/tessera/t05_controls_ci/MAIN_s2_paired.csv`
 
 
 | s2_score | n | n_damaged | n_eligible | s2_auc | tessera_auc | tessera_ci_low_two_stage | tessera_ci_high_two_stage | diff_s2_minus_tessera | diff_ci_low_two_stage | diff_ci_high_two_stage |
@@ -482,89 +535,89 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 ## 8. Pixel level (12, 12 --exclude-east-of-18, t04; plan 4.6)
 
 
-`runs/R2_20261023/results/12_aggregation_test/AGG_contrast.csv` (tau = 0.09812399744987488, `runs/R2_20261023/results/12_aggregation_test/tau.txt`)
+`runs/R2b_20261027/results/12_aggregation_test/AGG_contrast.csv` (tau = 0.09826000034809113, `runs/R2b_20261027/results/12_aggregation_test/tau.txt`)
 
 
 | score | contrast | auc_event | auc_pseudo_mean | ci_low_two_stage | ci_high_two_stage | n | n_damaged | n_eligible_districts |
 |---|---|---|---|---|---|---|---|---|
-| parcel_mean | 0.01896213364218391 | 0.5199787665283274 | 0.5010166328861435 | -0.02408339204829534 | 0.05546739257298926 | 4800 | 2222 | 19 |
-| pmean_V0 | 0.016803397355467653 | 0.5403516391596693 | 0.5235482418042017 | -0.026410739863378968 | 0.05391076986991031 | 4800 | 2222 | 19 |
-| pmed_V0 | 0.018814142779011056 | 0.5372751986616479 | 0.5184610558826368 | -0.024132293770486778 | 0.054475176536889984 | 4800 | 2222 | 19 |
-| p90_V0 | 0.0135492069620049 | 0.5533571405591481 | 0.5398079335971432 | -0.029339218576552896 | 0.05248240820915562 | 4800 | 2222 | 19 |
-| exc_V0 | -0.025046649293826273 | 0.5031126339156452 | 0.5281592832094715 | -0.04574984424187973 | -0.008084944073021365 | 4800 | 2222 | 19 |
-| pmean_V1 | 0.027986208508648858 | 0.5517911407199626 | 0.5238049322113137 | -0.014177856869628663 | 0.07254029436027833 | 3898 | 2070 | 16 |
-| pmed_V1 | 0.02950561009817665 | 0.5506223702664796 | 0.521116760168303 | -0.012717109063655623 | 0.07233425715542836 | 3898 | 2070 | 16 |
-| p90_V1 | 0.024476975222066266 | 0.5654511453950444 | 0.5409741701729781 | -0.020656759455388734 | 0.0708319704116922 | 3898 | 2070 | 16 |
-| exc_V1 | -0.015613312295465143 | 0.5021841397849462 | 0.5177974520804114 | -0.035042863713682294 | -0.00042031863447747776 | 3898 | 2070 | 16 |
+| parcel_mean | 0.01919789293389562 | 0.5194063373567954 | 0.5002084444228998 | -0.023679984132555988 | 0.05551676863269292 | 4792 | 2219 | 19 |
+| pmean_V0 | 0.017168387545041797 | 0.5398629760692876 | 0.5226945885242458 | -0.026005833176233964 | 0.05339216857731308 | 4792 | 2219 | 19 |
+| pmed_V0 | 0.01911710052191906 | 0.5367322701051918 | 0.5176151695832727 | -0.02444030004018127 | 0.05447549721662073 | 4792 | 2219 | 19 |
+| p90_V0 | 0.01385266695751941 | 0.5528543959151356 | 0.5390017289576162 | -0.029452494307385852 | 0.05310724414972013 | 4792 | 2219 | 19 |
+| exc_V0 | -0.024275696026629268 | 0.503441756750206 | 0.5277174527768352 | -0.04479857460601276 | -0.0074093697462678625 | 4792 | 2219 | 19 |
+| pmean_V1 | 0.0284885689469887 | 0.5509428962593296 | 0.5224543273123409 | -0.014638209757337596 | 0.07244546273700028 | 3891 | 2067 | 16 |
+| pmed_V1 | 0.030001913762899513 | 0.5497799172665577 | 0.5197780035036582 | -0.013514952435448879 | 0.07298339172393242 | 3891 | 2067 | 16 |
+| p90_V1 | 0.02488775044531788 | 0.5645747766049846 | 0.5396870261596667 | -0.020609797167277996 | 0.07062851163856533 | 3891 | 2067 | 16 |
+| exc_V1 | -0.015603056132138082 | 0.5020904179363748 | 0.5176934740685128 | -0.03512713979249683 | -0.0004352198460774599 | 3891 | 2067 | 16 |
 
 
-`runs/R2_20261023/results/12_aggregation_test/AGG_auc.csv` (year 2024)
+`runs/R2b_20261027/results/12_aggregation_test/AGG_auc.csv` (year 2024)
 
 
 | score | kind | year | n | n_damaged | auc | ci_low_two_stage | ci_high_two_stage | n_eligible_districts |
 |---|---|---|---|---|---|---|---|---|
-| parcel_mean | raw | 2024 | 4800 | 2222 | 0.5199787665283274 | 0.47117672391293586 | 0.5767958052587782 | 19 |
-| pmean_V0 | raw | 2024 | 4800 | 2222 | 0.5403516391596693 | 0.49236884452065033 | 0.595994585273094 | 19 |
-| pmed_V0 | raw | 2024 | 4800 | 2222 | 0.5372751986616479 | 0.4876237580645441 | 0.5936186239908922 | 19 |
-| p90_V0 | raw | 2024 | 4800 | 2222 | 0.5533571405591481 | 0.5090615623085342 | 0.6062779393380031 | 19 |
-| exc_V0 | raw | 2024 | 4800 | 2222 | 0.5031126339156452 | 0.4826330211343363 | 0.5276008059773958 | 19 |
-| pmean_V1 | raw | 2024 | 3898 | 2070 | 0.5517911407199626 | 0.4971283180017894 | 0.6159055715041009 | 16 |
-| pmed_V1 | raw | 2024 | 3898 | 2070 | 0.5506223702664796 | 0.4943637352208798 | 0.6149207882389416 | 16 |
-| p90_V1 | raw | 2024 | 3898 | 2070 | 0.5654511453950444 | 0.5140183119900886 | 0.6270008172732301 | 16 |
-| exc_V1 | raw | 2024 | 3898 | 2070 | 0.5021841397849462 | 0.47792425739244054 | 0.525414052984478 | 16 |
-| parcel_mean_z | z | 2024 | 4800 | 2222 | 0.5254077791718946 | 0.4700306681039897 | 0.5750110457249685 | 19 |
-| pmean_V0_z | z | 2024 | 4800 | 2222 | 0.5233085609497152 | 0.4653304493587635 | 0.5737296223013334 | 19 |
-| pmed_V0_z | z | 2024 | 4800 | 2222 | 0.5253032204098703 | 0.46723508383743007 | 0.5766058240585129 | 19 |
-| p90_V0_z | z | 2024 | 4800 | 2222 | 0.5149358170060805 | 0.45752572877694153 | 0.5664798296738115 | 19 |
-| exc_V0_z | z | 2024 | 1803 | 1078 | 0.4761546723952739 | 0.36895670484598725 | 0.5508407679370089 | 4 |
-| pmean_V1_z | z | 2024 | 3898 | 2070 | 0.5238867461430575 | 0.4690295635197972 | 0.5804484542301707 | 16 |
-| pmed_V1_z | z | 2024 | 3898 | 2070 | 0.5286056568489949 | 0.4724574137285267 | 0.5855173856259219 | 16 |
-| p90_V1_z | z | 2024 | 3898 | 2070 | 0.5192554932211314 | 0.4604838509133143 | 0.5803046018158153 | 16 |
-| exc_V1_z | z | 2024 | 1062 | 687 | 0.5077380952380952 | 0.36069940476190476 | 0.6595535714285713 | 1 |
+| parcel_mean | raw | 2024 | 4792 | 2219 | 0.5194063373567954 | 0.46968575983703814 | 0.5759118706083077 | 19 |
+| pmean_V0 | raw | 2024 | 4792 | 2219 | 0.5398629760692876 | 0.4908677904135832 | 0.5947135880365529 | 19 |
+| pmed_V0 | raw | 2024 | 4792 | 2219 | 0.5367322701051918 | 0.48564329562348035 | 0.5929566726071475 | 19 |
+| p90_V0 | raw | 2024 | 4792 | 2219 | 0.5528543959151356 | 0.5085397194258169 | 0.6042234370182047 | 19 |
+| exc_V0 | raw | 2024 | 4792 | 2219 | 0.503441756750206 | 0.4824964079609057 | 0.5281113437885422 | 19 |
+| pmean_V1 | raw | 2024 | 3891 | 2067 | 0.5509428962593296 | 0.4957785706280341 | 0.6138616335657034 | 16 |
+| pmed_V1 | raw | 2024 | 3891 | 2067 | 0.5497799172665577 | 0.4936280299808181 | 0.6119481573926389 | 16 |
+| p90_V1 | raw | 2024 | 3891 | 2067 | 0.5645747766049846 | 0.5128862890734952 | 0.6251010356370867 | 16 |
+| exc_V1 | raw | 2024 | 3891 | 2067 | 0.5020904179363748 | 0.47757182773773926 | 0.5247757465570069 | 16 |
+| parcel_mean_z | z | 2024 | 4792 | 2219 | 0.5256596700437894 | 0.47002398164984177 | 0.5750114558865184 | 19 |
+| pmean_V0_z | z | 2024 | 4792 | 2219 | 0.5237044936739541 | 0.46632813333270395 | 0.5739735653746578 | 19 |
+| pmed_V0_z | z | 2024 | 4792 | 2219 | 0.5256596700437894 | 0.46782539693100134 | 0.5766733075143533 | 19 |
+| p90_V0_z | z | 2024 | 4792 | 2219 | 0.5152940035871831 | 0.45787898113612024 | 0.5654074150616677 | 19 |
+| exc_V0_z | z | 2024 | 1797 | 1075 | 0.4826513911620295 | 0.38025619558981266 | 0.5599348297982236 | 4 |
+| pmean_V1_z | z | 2024 | 3891 | 2067 | 0.5245329682462572 | 0.4705288473603903 | 0.5799017577876957 | 16 |
+| pmed_V1_z | z | 2024 | 3891 | 2067 | 0.5291701629642716 | 0.474347549328463 | 0.5861316499694675 | 16 |
+| p90_V1_z | z | 2024 | 3891 | 2067 | 0.5199841010466811 | 0.460948259886429 | 0.5812664030006078 | 16 |
+| exc_V1_z | z | 2024 | 1058 | 685 | 0.4928571428571429 | 0.3481845238095238 | 0.6446577380952381 | 1 |
 
 
-`runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv` (tau = 0.09826280176639537, `runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/tau.txt`)
+`runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/AGG_contrast.csv` (tau = 0.09839800000190735, `runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/tau.txt`)
 
 
 | score | contrast | auc_event | auc_pseudo_mean | ci_low_two_stage | ci_high_two_stage | n | n_damaged | n_eligible_districts |
 |---|---|---|---|---|---|---|---|---|
-| parcel_mean | 0.02369212054968406 | 0.5295865029485134 | 0.5058943823988293 | -0.02403294410545139 | 0.06828956230082794 | 4528 | 2194 | 19 |
-| pmean_V0 | 0.02120108949553534 | 0.5496399199626257 | 0.5284388304670904 | -0.0266137067728221 | 0.0691757026072397 | 4528 | 2194 | 19 |
-| pmed_V0 | 0.022556788632577374 | 0.5461008224104648 | 0.5235440337778874 | -0.02412863970083671 | 0.06744208298645259 | 4528 | 2194 | 19 |
-| p90_V0 | 0.016420002291819058 | 0.5601382143203434 | 0.5437182120285243 | -0.029339218576552896 | 0.06403452587495786 | 4528 | 2194 | 19 |
-| exc_V0 | -0.025529983163944392 | 0.5050816680917081 | 0.5306116512556525 | -0.045621024530324836 | -0.0067499667976878225 | 4528 | 2194 | 19 |
-| pmean_V1 | 0.030370186180959213 | 0.5599415659093029 | 0.5295713797283437 | -0.014361286789149167 | 0.0799101531983456 | 3737 | 2047 | 16 |
-| pmed_V1 | 0.0317859696018401 | 0.558651664439126 | 0.5268656948372858 | -0.013647056159084158 | 0.07943856764382287 | 3737 | 2047 | 16 |
-| p90_V1 | 0.024107170608895556 | 0.5704472694495384 | 0.5463400988406428 | -0.021194887638083207 | 0.07625945701885024 | 3737 | 2047 | 16 |
-| exc_V1 | -0.016565132253753334 | 0.5024010816523171 | 0.5189662139060705 | -0.03633197118363319 | -0.0007572451312784959 | 3737 | 2047 | 16 |
+| parcel_mean | 0.02397399215158247 | 0.5290063690882194 | 0.5050323769366369 | -0.02403270342092513 | 0.06910455890344537 | 4521 | 2191 | 19 |
+| pmean_V0 | 0.021623010213572602 | 0.5491500500491633 | 0.5275270398355907 | -0.026005833176233964 | 0.0692544678249874 | 4521 | 2191 | 19 |
+| pmed_V0 | 0.022907457768250317 | 0.5455491677665671 | 0.5226417099983168 | -0.02428943999766874 | 0.06778312647690186 | 4521 | 2191 | 19 |
+| p90_V0 | 0.016766912630991504 | 0.5596205121845352 | 0.5428535995535437 | -0.029452494307385852 | 0.0648233833178816 | 4521 | 2191 | 19 |
+| exc_V0 | -0.025405486805623267 | 0.5050226328517393 | 0.5304281196573626 | -0.04562074015572602 | -0.006628326041610889 | 4521 | 2191 | 19 |
+| pmean_V1 | 0.030924217024143497 | 0.559105080921867 | 0.5281808638977235 | -0.014993782822021054 | 0.08037513365068882 | 3730 | 2044 | 16 |
+| pmed_V1 | 0.03233271186175124 | 0.5578203581556395 | 0.5254876462938882 | -0.013514952435448879 | 0.0798335790837278 | 3730 | 2044 | 16 |
+| p90_V1 | 0.024541338305105964 | 0.5695552039105708 | 0.5450138656054648 | -0.020895044045556557 | 0.07581698993353876 | 3730 | 2044 | 16 |
+| exc_V1 | -0.01635044730286561 | 0.5023109342441286 | 0.5186613815469943 | -0.03643350607499481 | -0.00039609536519722734 | 3730 | 2044 | 16 |
 
 
-`runs/R2_20261023/results/12_aggregation_test/sens_excl_east18/AGG_auc.csv` (year 2024)
+`runs/R2b_20261027/results/12_aggregation_test/sens_excl_east18/AGG_auc.csv` (year 2024)
 
 
 | score | kind | year | n | n_damaged | auc | ci_low_two_stage | ci_high_two_stage | n_eligible_districts |
 |---|---|---|---|---|---|---|---|---|
-| parcel_mean | raw | 2024 | 4528 | 2194 | 0.5295865029485134 | 0.4788598270669387 | 0.5770902967505053 | 19 |
-| pmean_V0 | raw | 2024 | 4528 | 2194 | 0.5496399199626257 | 0.5001771228819193 | 0.5969718365277523 | 19 |
-| pmed_V0 | raw | 2024 | 4528 | 2194 | 0.5461008224104648 | 0.494024712312957 | 0.5947856395024349 | 19 |
-| p90_V0 | raw | 2024 | 4528 | 2194 | 0.5601382143203434 | 0.5151832459646035 | 0.6081051285897714 | 19 |
-| exc_V0 | raw | 2024 | 4528 | 2194 | 0.5050816680917081 | 0.4822328812677014 | 0.5285849207742404 | 19 |
-| pmean_V1 | raw | 2024 | 3737 | 2047 | 0.5599415659093029 | 0.5067810025707719 | 0.6166493383401319 | 16 |
-| pmed_V1 | raw | 2024 | 3737 | 2047 | 0.558651664439126 | 0.5021254654684915 | 0.6163838643369123 | 16 |
-| p90_V1 | raw | 2024 | 3737 | 2047 | 0.5704472694495384 | 0.518941991746896 | 0.6292290438430226 | 16 |
-| exc_V1 | raw | 2024 | 3737 | 2047 | 0.5024010816523171 | 0.47724537305906384 | 0.5265372780288479 | 16 |
-| parcel_mean_z | z | 2024 | 4528 | 2194 | 0.5247119800435446 | 0.46984408518669996 | 0.5825041254088821 | 19 |
-| pmean_V0_z | z | 2024 | 4528 | 2194 | 0.5210009960598341 | 0.46508476208673794 | 0.5801391595489757 | 19 |
-| pmed_V0_z | z | 2024 | 4528 | 2194 | 0.5228080072633036 | 0.4670350906494757 | 0.5804562191493747 | 19 |
-| p90_V0_z | z | 2024 | 4528 | 2194 | 0.5119659400424867 | 0.45712871528990134 | 0.5702217277721149 | 19 |
-| exc_V0_z | z | 2024 | 1750 | 1070 | 0.48308311575282853 | 0.3800179910116657 | 0.5590654704243085 | 4 |
-| pmean_V1_z | z | 2024 | 3737 | 2047 | 0.5212445218039972 | 0.4684656686228479 | 0.5796188350824192 | 16 |
-| pmed_V1_z | z | 2024 | 3737 | 2047 | 0.5267926522239145 | 0.47228425764938653 | 0.5858090071243497 | 16 |
-| p90_V1_z | z | 2024 | 3737 | 2047 | 0.5137848506511671 | 0.46022110803567345 | 0.5774745061915115 | 16 |
-| exc_V1_z | z | 2024 | 1028 | 682 | 0.4928571428571429 | 0.3481845238095238 | 0.6446577380952381 | 1 |
+| parcel_mean | raw | 2024 | 4521 | 2191 | 0.5290063690882194 | 0.47804504949802873 | 0.5767114611460393 | 19 |
+| pmean_V0 | raw | 2024 | 4521 | 2191 | 0.5491500500491633 | 0.4995722406251282 | 0.5957798396092394 | 19 |
+| pmed_V0 | raw | 2024 | 4521 | 2191 | 0.5455491677665671 | 0.49320384281526775 | 0.594708757337201 | 19 |
+| p90_V0 | raw | 2024 | 4521 | 2191 | 0.5596205121845352 | 0.5147487078330222 | 0.6063826430631769 | 19 |
+| exc_V0 | raw | 2024 | 4521 | 2191 | 0.5050226328517393 | 0.4821030923206078 | 0.5281895181246489 | 19 |
+| pmean_V1 | raw | 2024 | 3730 | 2044 | 0.559105080921867 | 0.5063413220219325 | 0.6154576976272402 | 16 |
+| pmed_V1 | raw | 2024 | 3730 | 2044 | 0.5578203581556395 | 0.5016808536875761 | 0.614633732237724 | 16 |
+| p90_V1 | raw | 2024 | 3730 | 2044 | 0.5695552039105708 | 0.5178018101376246 | 0.6300771885839688 | 16 |
+| exc_V1 | raw | 2024 | 3730 | 2044 | 0.5023109342441286 | 0.4764509309164764 | 0.5263472177178111 | 16 |
+| parcel_mean_z | z | 2024 | 4521 | 2191 | 0.5249847195032288 | 0.4698725213417074 | 0.5831929111157916 | 19 |
+| pmean_V0_z | z | 2024 | 4521 | 2191 | 0.5214236993861227 | 0.46632813333270395 | 0.5808351927132387 | 19 |
+| pmed_V0_z | z | 2024 | 4521 | 2191 | 0.5231864929266802 | 0.46716449563746254 | 0.5812241773153226 | 19 |
+| p90_V0_z | z | 2024 | 4521 | 2191 | 0.5123439839134016 | 0.4577414572835574 | 0.5709943237654979 | 19 |
+| exc_V0_z | z | 2024 | 1746 | 1068 | 0.48652482269503544 | 0.38171090225563914 | 0.5640963878868975 | 4 |
+| pmean_V1_z | z | 2024 | 3730 | 2044 | 0.5219107901045013 | 0.46923193516380574 | 0.5809348804761627 | 16 |
+| pmed_V1_z | z | 2024 | 3730 | 2044 | 0.5273786955363717 | 0.47402390173274567 | 0.5872551956648489 | 16 |
+| p90_V1_z | z | 2024 | 3730 | 2044 | 0.5145158005232895 | 0.46022287179731364 | 0.5774750914284277 | 16 |
+| exc_V1_z | z | 2024 | 1023 | 680 | 0.48214285714285715 | 0.3350892857142857 | 0.6345386904761904 | 1 |
 
 
-`runs/R2_20261023/results/tessera/t04_aggregation_test/AGG_contrast.csv` (tau = 0.22246361076831817, `runs/R2_20261023/results/tessera/t04_aggregation_test/tau.txt`)
+`runs/R2b_20261027/results/tessera/t04_aggregation_test/AGG_contrast.csv` (tau = 0.22246361076831817, `runs/R2b_20261027/results/tessera/t04_aggregation_test/tau.txt`)
 
 
 | score | contrast | auc_event | auc_pseudo_mean | ci_low_two_stage | ci_high_two_stage | n | n_damaged | n_eligible_districts |
@@ -580,7 +633,7 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 | exc_V1 | -0.017167135472659467 | 0.5108684446931653 | 0.5280355801658247 | -0.045768481158046694 | 0.01276940922629889 | 3892 | 2067 | 16 |
 
 
-`runs/R2_20261023/results/tessera/t04_aggregation_test/AGG_auc.csv` (year 2024)
+`runs/R2b_20261027/results/tessera/t04_aggregation_test/AGG_auc.csv` (year 2024)
 
 
 | score | kind | year | n | n_damaged | auc | ci_low_two_stage | ci_high_two_stage | n_eligible_districts |
@@ -608,7 +661,7 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 ## 9. Dose-response (07, t02 Analysis D, 10 Step 4; plan 4.7)
 
 
-`runs/R2_20261023/results/07_dose_response/D1_model_comparison.csv` (AEF, response d_raw / loo_d_Y, common population)
+`runs/R2b_20261027/results/07_dose_response/D1_model_comparison.csv` (AEF, response d_raw / loo_d_Y, common population)
 
 
 | KULTURANAZ | year | dose_var | n_obs | n_districts | lrt_stat | lrt_p | converged_m0 | converged_m1 |
@@ -657,7 +710,7 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 | chmelnice | 2024 | tpm_fdd_ev | 2413 | 10 | 48.85471606977808 | 2.4622559635220267e-11 | True | True |
 
 
-`runs/R2_20261023/results/07_dose_response/D3_label_vs_dose.csv`
+`runs/R2b_20261027/results/07_dose_response/D3_label_vs_dose.csv`
 
 
 | score | n_damaged | n_undamaged | auc_pooled | ci_low_pooled | ci_high_pooled | n_eligible_districts | auc_stratified | ci_low_stratified | ci_high_stratified |
@@ -670,7 +723,7 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 | gdd | 2219 | 2573 | 0.43714102510435704 | 0.3727336876495002 | 0.5296671842605775 | 19 | 0.5735534118635578 | 0.5256062682101361 | 0.6074322766403327 |
 
 
-`runs/R2_20261023/results/tessera/t02_validate/T_dose_response.csv` (TESSERA, rows model = M1, term = tmi_fdd_z)
+`runs/R2b_20261027/results/tessera/t02_validate/T_dose_response.csv` (TESSERA, rows model = M1, term = tmi_fdd_z)
 
 
 | KULTURANAZ | year | term | coef | p | n_obs | n_districts | converged | lrt_stat | lrt_p |
@@ -695,7 +748,7 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 | chmelnice | 2024 | tmi_fdd_z | 0.044608255058453096 | 0.022553864921014435 | 2413 | 10 | True | 5.256560952755535 | 0.07220250947775383 |
 
 
-`runs/R2_20261023/results/10_s2/S2_dose_response.csv` (S2, NOBS population; rows model = M1, term = Intercept, carrying the LRT)
+`runs/R2b_20261027/results/10_s2/S2_dose_response.csv` (S2, NOBS population; rows model = M1, term = Intercept, carrying the LRT)
 
 
 | score | KULTURANAZ | year | n_obs | n_districts | converged | lrt_stat | lrt_p |
@@ -751,23 +804,29 @@ S2 matched contrasts and z_m rows: `MAIN_contrast.csv` / `MAIN_auc_two_stage.csv
 
 <!-- GENERATED END -->
 
-## 10. Deviations from the analysis plan and process deviations (task 3b.1 d)
+## 10. Deviations from the analysis plan and process deviations (task 3b.1 d; updated for R2b, phase 3c task 4c)
 
 ### 10.1 Deviations found in what was run or output
 
-| # | Plan text | What was run / output | Evidence | Reason (as documented) |
-|---|---|---|---|---|
-| V1 | Section 1: "Frost-damage analyses: orchards of the common population." | AEF pixel level (12 and 12 `--exclude-east-of-18`) uses all 4,800 orchards (2,222 claimed); TESSERA pixel level (t04) uses 4,792 (4,791 with pixel data). The AEF `parcel_mean` row of `AGG_*` (2024 AUC 0.5199787665283274) is therefore not the 13 d_raw value (0.5194063373567954). | `results/12_aggregation_test/AGG_contrast.csv` cols n, n_damaged (4800, 2222); `results/tessera/t04_aggregation_test/AGG_contrast.csv` (4792 / 4791) | 07_v2_changes.md F3: "12:213 only the reproduction gate uses common orchards ...; the pixel analysis itself is unchanged"; plan 4.6 "unchanged v1 method". Sections 1 and 4.6 of the plan conflict; not resolved before R2. |
-| V2 | Section 4.8 / D6: primary change years 2020-2024. | The A1 rule text logged by 13 still says "change_year in 2019–2024" and contains a pass criterion ("considered sensitive ... if the ... two-stage CI lower bound is > 0.5"). The A1 tables carry `change_years` and run both sets as planned. | `results/13_controls_ci/run_log.txt:20`; `results/13_controls_ci/A1_positive_control.csv` col change_years | 07 F4/F7: the A1 rule is kept verbatim "as written"; the primary set follows D6. Documentation only; plan section 3 states no binary verdict (A1 is secondary). |
-| V3 | Section 4.9: A2 per subset. | `A2_stability.csv` pseudo-year rows are labelled `score = d_event_m` (AEF) / `d_event_m_cosine` (TESSERA) with `kind = pseudo`; the values are the p_Y AUCs (e.g. AEF all 2019 0.5027469420072067 = MAIN `loo_d_2019`). | `results/13_controls_ci/A2_stability.csv` rows parcel_set=all, kind=pseudo; `results/13_controls_ci/MAIN_auc_two_stage.csv` row loo_d_2019 | Labelling only. UNVERIFIED in code. |
-| V4 | Section 4.9: "stable_full_only is expected to have too few" | Computed and written with 3 eligible districts (957 orchards) for both models, including the decision-rule columns. | `A2_stability.csv` rows parcel_set=stable_full_only, col n_eligible_districts = 3 | Plan does not say to suppress; reported as is. |
+V1-V4 were found in R2 (phase 3b); the last column gives their state in R2b. D16 and D22 are the phase-3c decisions
+(`docs/prompts/05_cleanup_R2b.md`, decisions approved by the user) that changed what R2b computes.
+
+| # | Plan text | What was run / output (R2) | Evidence | Reason (as documented) | State in R2b |
+|---|---|---|---|---|---|
+| V1 | Section 1: "Frost-damage analyses: orchards of the common population." | AEF pixel level (12 and 12 `--exclude-east-of-18`) used all 4,800 orchards (2,222 claimed); TESSERA pixel level (t04) uses 4,792 (4,791 with pixel data). The AEF `parcel_mean` row of `AGG_*` (2024 AUC 0.5199787665283274) was therefore not the 13 d_raw value (0.5194063373567954). | `runs/R2_20261023/results/12_aggregation_test/AGG_contrast.csv` cols n, n_damaged (4800, 2222); `results/tessera/t04_aggregation_test/AGG_contrast.csv` (4792 / 4791) | 07_v2_changes.md F3: "12:213 only the reproduction gate uses common orchards ...; the pixel analysis itself is unchanged"; plan 4.6 "unchanged v1 method". Sections 1 and 4.6 of the plan conflict; not resolved before R2. | **Resolved by D16** (row D16 below). |
+| V2 | Section 4.8 / D6: primary change years 2020-2024. | The A1 rule text logged by 13 still said "change_year in 2019–2024" and contained a pass criterion ("considered sensitive ... if the ... two-stage CI lower bound is > 0.5"). The A1 tables carry `change_years` and run both sets as planned. | `runs/R2_20261023/results/13_controls_ci/run_log.txt:20`; `results/13_controls_ci/A1_positive_control.csv` col change_years | 07 F4/F7: the A1 rule is kept verbatim "as written"; the primary set follows D6. Documentation only; plan section 3 states no binary verdict (A1 is secondary). | **Fixed by D18 (text only, 2f4fd8d).** `runs/R2b_20261027/results/13_controls_ci/run_log.txt:20` and `results/tessera/t05_controls_ci/run_log.txt:18`: "Positives = parcels with culture_change and change_year in 2020–2024 (primary, D6); 2019–2024 as sensitivity. ... The stratified AUC and its two-stage CI are reported for the primary score (parcel-mean cosine distance); no pass/fail verdict is drawn." These are the only content lines that differ in those logs; every A1 file is byte-identical to R2 (`docs/audit/11_evidence/r2_vs_r2b_details.log` section 1). |
+| V3 | Section 4.9: A2 per subset. | `A2_stability.csv` pseudo-year rows were labelled `score = d_event_m` (AEF) / `d_event_m_cosine` (TESSERA) with `kind = pseudo`; the values are the p_Y AUCs (e.g. AEF all 2019 0.5027469420072067 = MAIN `loo_d_2019`). | `runs/R2_20261023/results/13_controls_ci/A2_stability.csv` rows parcel_set=all, kind=pseudo; `results/13_controls_ci/MAIN_auc_two_stage.csv` row loo_d_2019 | Labelling only. | **Fixed by D18 (text only, 2f4fd8d).** All 15 pseudo rows per file now read `loo_d_<year>` / `loo_d_<year>_cosine`; only column `score` of those rows differs from R2, every number is string-equal (`docs/audit/11_evidence/r2_vs_r2b_details.log` section 3). |
+| V4 | Section 4.9: "stable_full_only is expected to have too few" | Computed and written with 3 eligible districts (957 orchards) for both models, including the decision-rule columns. | `A2_stability.csv` rows parcel_set=stable_full_only, col n_eligible_districts = 3 | Plan does not say to suppress; reported as is. | **Kept as is (D19).** Same values in R2b (`runs/R2b_20261027/results/13_controls_ci/A2_stability.csv` rows stable_full_only: n 957, n_damaged 404, n_eligible_districts 3); reported and not interpretable, as the plan anticipated. |
+| D16 | Section 1 governs the population, section 4.6 the method (user decision D16). | R2b: 12 and 12 `--exclude-east-of-18` run on the common orchards and the common eligible-district file (ad466d3): n 4792 / n_damaged 2219 (V0 rows), 3891 / 2067 (V1 rows); east-of-18: 4521 / 2191 and 3730 / 2044; log "Eligible districts on the common orchards = common_eligible_districts.csv (19): True". The AGG parcel_mean rows (6 years raw + z) and the parcel_mean contrast are now string-equal to 13 (`MAIN_auc_two_stage.csv` d_raw / loo_d_Y / z_parcel; `MAIN_contrast.csv` unmatched d_raw). Independent recomputation from `aef_pixel_distances.parquet`: tau and the pmean_V0 2024 AUC equal both runs' files with the respective population, \|diff\| 0.0. | `runs/R2b_20261027/results/12_aggregation_test/AGG_contrast.csv` cols n, n_damaged; `run_log.txt:37` (both dirs); `docs/audit/11_evidence/r2_vs_r2b_details.log` sections 4 and 6 (`tools/verify/r2_vs_r2b_details.py`) | `docs/prompts/05_cleanup_R2b.md` D16. | **Superseded R2 values (4,800 orchards, 2,222 claimed; `runs/R2_20261023/results/12_aggregation_test/`):** AGG parcel_mean 2024 AUC 0.5199787665283274 [two-stage 0.47117672391293586, 0.5767958052587782], parcel_mean contrast 0.01896213364218391 [-0.02408339204829534, 0.05546739257298926]; pmean_V0 2024 AUC 0.5403516391596693 [0.49236884452065033, 0.595994585273094], pmean_V0 contrast 0.016803397355467653 [-0.026410739863378968, 0.05391076986991031]; tau 0.09812399744987488. East-of-18 (4,528 / 2,194): pmean_V0 2024 AUC 0.5496399199626257 [0.5001771228819193, 0.5969718365277523], contrast 0.02120108949553534 [-0.0266137067728221, 0.0691757026072397], tau 0.09826280176639537. R2b values: diff note and section 8. |
+| D22 | Not in the plan. | Post-hoc district-influence diagnostics (`src/15_district_influence.py`, 744dc41; step 18 of R2b): district weight shares, leave-one-district-out and equal-weight point estimates for E1, E2, Contrast_fd and A1 (primary), both models. Added after the R2 results were seen; not planned. | `runs/R2b_20261027/results/15_district_influence/*.csv` (col `post_hoc` = "post hoc" in every row), `run_log.txt` (every line prefixed `[post hoc]`) | `docs/prompts/05_cleanup_R2b.md` task 2, D22. | Reported separately in section 11; replaces no planned number. |
 
 No other deviation was found: E1/E2 rows, F10 kinds and contrast types (plan 7.1), 32 label-noise rows per
 model, MAIN_decision_rule.csv with both readings and the after-the-fact label (13 run_log.txt:7), A1 levels
 and both change-year sets, MAIN_s2_paired.csv for both models, east-of-18 sensitivity, B = 2,000 / seed 42
 (`src/13_controls_ci.py:106-107`), eligible districts asserted equal to the common file (13 run_log.txt:84).
 Dose-response populations: 07 and t02 common population (`D1_model_comparison.csv` n_obs vinice 11428),
-10 Step 4 NOBS population (as plan 4.7; same table shape as R1, 385 lines).
+10 Step 4 NOBS population (as plan 4.7; same table shape as R1, 385 lines). (Checked in R2; the files are
+byte-identical in R2b, and the cited log lines have the same numbers in R2b.)
 
 ### 10.2 Process deviations
 
@@ -780,6 +839,11 @@ Dose-response populations: 07 and t02 common population (`D1_model_comparison.cs
 3. External calls: t02 Step 0b network read (6 tile-years) and 00c EE read (6 getInfo), approved by D13
    (`runs/R2_20261023/network_calls.log`, `ee_calls.log`).
 4. D10 evidence copy: only existence of `_frozen/2026-10-23_evidence/MANIFEST.sha256` was checked (D14, RUN_REPORT P0.0).
+
+5. R2b (phase 3c): no incidents, all exit codes 0 (`runs/R2b_20261027/RUN_REPORT.md`); steps 9 and 10 REUSE of
+   the same staged R1 files S3/S4 (`runs/R2b_20261027/staged_inputs.csv`); the same external calls as R2 (t02 Step 0b
+   network read of 6 tile-years, `network_calls.log`; 00c 6 getInfo, `ee_calls.log`); D21 (`src/**/__pycache__/`
+   deleted before the run) checked in P0.1.
 
 ### 10.3 Verification observations (not plan deviations)
 
@@ -794,10 +858,110 @@ Dose-response populations: 07 and t02 common population (`D1_model_comparison.cs
   share of district 3704 (0.827027) gives the mechanism: replicates without 3704 are dominated by districts
   with higher AUC_d (3706 0.651430, 3507 0.858631, 3713 0.797907; `docs/audit/09_evidence/a1_AEF_2020-2024.log`). Not a code defect.
 - `ci_low_fixed` of the unmatched parcel contrast is the same string (-0.013491693300242207) in 13
-  `MAIN_contrast.csv` (d_raw), 12 `AGG_contrast.csv` (parcel_mean) and 12 sens_excl_east18 (parcel_mean),
-  while the points and upper bounds differ. The east-of-18 filter changes one eligible district only (3705: 99
+  `MAIN_contrast.csv` (d_raw), 12 `AGG_contrast.csv` (parcel_mean) and 12 sens_excl_east18 (parcel_mean), in R2 and
+  in R2b. In R2b (D16) the 12 parcel_mean row equals the 13 row in every column; vs sens_excl_east18 the points and
+  upper bounds differ. The rest of this bullet describes R2. The east-of-18 filter changes one eligible district only (3705: 99
   of 272 removed orchards; others in non-eligible 3802, 3803, 3804, 3806, 3807, 3810; check with the gpkg
   centroids), and 13 vs 12 differ by 6 orchards in 3506 and 2 in non-eligible districts
   (`excluded_parcels.csv`); consistent with low-tail stage-1 replicates that omit those districts. Not checked
   replicate by replicate (UNVERIFIED).
 - `MAIN_*` column `n` is the common-orchard population (4,792), not the 3,040 orchards in eligible districts.
+- R2b: `results/12_aggregation_test/figures/parcel_mean_vs_pmean_V0_scatter.png` is byte-identical to R2 although it
+  now plots 4,792 instead of 4,800 orchards; an independent re-render gives the pipeline sha256 for both populations and
+  0 differing pixels (the 8 removed orchards are overplotted), `docs/audit/11_r2_vs_r2b.md` section 4.
+
+<!-- POSTHOC BELOW -->
+
+## 11. Post-hoc district-influence diagnostics (D22; not in the analysis plan)
+
+**POST HOC.** Added after the R2 results were seen (`docs/prompts/05_cleanup_R2b.md` task 2, decision D22). Not part of `docs/audit/v2_analysis_plan.md`; point estimates only; no number here replaces a planned estimate (sections 2-9). Source `runs/R2b_20261027/results/15_district_influence/` (script `src/15_district_influence.py`, 744dc41); every row has `post_hoc = post hoc`. District names: none in the data, `OKRES_KOD` is used (`run_log.txt` line 4). Weights w_k = n1_k x n0_k of the 19 eligible districts for E1, E2 and Contrast_fd (identical weights, same population); A1 primary: stratum weights summed per OKRES_KOD (12 districts).
+
+
+### 11.1 Largest weight share and leave-one-district-out (`runs/R2b_20261027/results/15_district_influence/lodo_summary.csv`)
+
+`delta` = estimate without the district minus the full estimate; most influential = largest |delta|.
+
+
+| model | estimand | n_districts | full_estimate | pipeline_value | largest_share_district | largest_share | lodo_min | lodo_min_district | lodo_max | lodo_max_district | most_influential_district | most_influential_delta |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AEF | E1 | 19 | 0.5194952090099698 | 0.5194952090099698 | 3705 | 0.24573012102703315 | 0.5079861219641797 | 3704 | 0.5413618397797748 | 3705 | 3705 | 0.021866630769804996 |
+| AEF | E2 | 19 | 0.017582044694362284 | 0.0175820446943624 | 3705 | 0.24573012102703315 | 0.007018070030741536 | 3705 | 0.025797136743959476 | 3306 | 3705 | -0.010563974663620749 |
+| AEF | Contrast_fd | 19 | 0.00022621875353465992 | 0.0002262187535346 | 3705 | 0.24573012102703315 | -0.015089600359901022 | 3705 | 0.018113337292532738 | 3704 | 3704 | 0.01788711853899808 |
+| AEF | A1 | 12 | 0.6906797098462075 | 0.6906797098462075 | 3704 | 0.8270268134079581 | 0.6866008963131613 | 3507 | 0.696500071874082 | 3706 | 3706 | 0.005820362027874504 |
+| TESSERA | E1 | 19 | 0.5813418003781085 | 0.5813418003781085 | 3705 | 0.24573012102703315 | 0.5655373343759038 | 3705 | 0.5907161619148678 | 3306 | 3705 | -0.015804466002204642 |
+| TESSERA | E2 | 19 | 0.021479470648116717 | 0.0214794706481167 | 3705 | 0.24573012102703315 | -0.004569457684850987 | 3705 | 0.03636212088060931 | 3704 | 3705 | -0.026048928332967704 |
+| TESSERA | Contrast_fd | 19 | -0.019796160744582837 | -0.0197961607445829 | 3705 | 0.24573012102703315 | -0.04780738868239802 | 3705 | -0.0006199272757582189 | 3704 | 3705 | -0.028011227937815183 |
+| TESSERA | A1 | 12 | 0.6661851752549068 | 0.6661851752549068 | 3704 | 0.8270268134079581 | 0.6610354407042717 | 3507 | 0.6765069232484613 | 3704 | 3704 | 0.010321747993554453 |
+
+
+### 11.2 Equal district weights next to the planned n1 x n0 weights (`runs/R2b_20261027/results/15_district_influence/equal_weights.csv`)
+
+
+| model | estimand | n_districts | planned_weighted_estimate | equal_weight_estimate | difference |
+|---|---|---|---|---|---|
+| AEF | E1 | 19 | 0.5194952090099698 | 0.5449957356871042 | 0.025500526677134427 |
+| AEF | E2 | 19 | 0.017582044694362284 | 0.020939568785963765 | 0.0033575240916014805 |
+| AEF | Contrast_fd | 19 | 0.00022621875353465992 | 0.023326365828494126 | 0.023100147074959467 |
+| AEF | A1 | 12 | 0.6906797098462075 | 0.7507358769258331 | 0.06005616707962558 |
+| TESSERA | E1 | 19 | 0.5813418003781085 | 0.551879912726672 | -0.029461887651436425 |
+| TESSERA | E2 | 19 | 0.021479470648116717 | -0.0006384666173105636 | -0.02211793726542728 |
+| TESSERA | Contrast_fd | 19 | -0.019796160744582837 | -0.024861815297899832 | -0.005065654553316996 |
+| TESSERA | A1 | 12 | 0.6661851752549068 | 0.7630241636146824 | 0.09683898835977556 |
+
+
+### 11.3 District weights, E1 (= E2 and Contrast_fd weights) (`runs/R2b_20261027/results/15_district_influence/district_weights.csv`, estimand E1; weights equal for AEF and TESSERA, checked)
+
+
+| OKRES_KOD | n1 | n0 | weight | weight_share | AEF_district_term | TESSERA_district_term |
+|---|---|---|---|---|---|---|
+| 3205.0 | 46 | 29 | 1334.0 | 0.010777707757687398 | 0.7076461769115443 | 0.782608695652174 |
+| 3306.0 | 176 | 50 | 8800.0 | 0.07109732253946709 | 0.37022727272727274 | 0.45886363636363636 |
+| 3505.0 | 74 | 31 | 2294.0 | 0.018533779307447446 | 0.42153443766346993 | 0.26852659110723626 |
+| 3506.0 | 117 | 66 | 7722.0 | 0.062387900528382376 | 0.6203056203056203 | 0.6915306915306915 |
+| 3604.0 | 151 | 23 | 3473.0 | 0.0280592046794965 | 0.4667434494673194 | 0.6141664267204145 |
+| 3605.0 | 29 | 27 | 783.0 | 0.006326045857773038 | 0.6500638569604087 | 0.3793103448275862 |
+| 3606.0 | 50 | 21 | 1050.0 | 0.00848320325755005 | 0.32666666666666666 | 0.36190476190476195 |
+| 3608.0 | 46 | 24 | 1104.0 | 0.008919482282224054 | 0.7418478260869565 | 0.48007246376811596 |
+| 3703.0 | 50 | 79 | 3950.0 | 0.03191300273078353 | 0.6326582278481012 | 0.6554430379746836 |
+| 3704.0 | 109 | 255 | 27795.0 | 0.22456250908914635 | 0.5592372728908077 | 0.5566468789350603 |
+| 3705.0 | 77 | 395 | 30415.0 | 0.24573012102703315 | 0.4523754726286372 | 0.6298536906131843 |
+| 3706.0 | 54 | 234 | 12636.0 | 0.10208929177371662 | 0.5302310857866414 | 0.5918012029123141 |
+| 3708.0 | 25 | 80 | 2000.0 | 0.01615848239533343 | 0.6024999999999999 | 0.6185 |
+| 3711.0 | 31 | 141 | 4371.0 | 0.03531436327500121 | 0.5115534202699611 | 0.42576069549302226 |
+| 3713.0 | 50 | 109 | 5450.0 | 0.044031864527283596 | 0.5453211009174312 | 0.6194495412844037 |
+| 3801.0 | 33 | 49 | 1617.0 | 0.013064133016627079 | 0.5912183055040198 | 0.756338899196042 |
+| 3805.0 | 102 | 58 | 5916.0 | 0.047796790925396286 | 0.5904327248140636 | 0.6125760649087221 |
+| 3808.0 | 44 | 56 | 2464.0 | 0.019907250311050787 | 0.5710227272727273 | 0.520698051948052 |
+| 3809.0 | 25 | 24 | 600.0 | 0.004847544718600029 | 0.4633333333333333 | 0.46166666666666667 |
+
+
+### 11.4 District weights, A1 primary (change years 2020-2024) (`runs/R2b_20261027/results/15_district_influence/district_weights.csv`, estimand A1; weights equal for AEF and TESSERA, checked)
+
+
+| OKRES_KOD | n1 | n0 | n_strata | weight | weight_share | AEF_district_term | TESSERA_district_term |
+|---|---|---|---|---|---|---|---|
+| 3212.0 | 133 | 420 | 5.0 | 11172.0 | 0.002643785412277416 | 0.7682599355531686 | 0.7841031149301826 |
+| 3306.0 | 11 | 68 | 1.0 | 748.0 | 0.00017700962123017426 | 0.8770053475935828 | 0.9518716577540105 |
+| 3506.0 | 10 | 84 | 1.0 | 840.0 | 0.0001987808580659711 | 0.8107142857142857 | 0.9011904761904762 |
+| 3507.0 | 202 | 2480 | 5.0 | 100192.0 | 0.023709823489697354 | 0.8586314276588949 | 0.8782337911210476 |
+| 3703.0 | 83 | 748 | 4.0 | 15521.0 | 0.003672949640526116 | 0.8056826235422976 | 0.771793054571226 |
+| 3704.0 | 1404 | 13705 | 10.0 | 3494816.0 | 0.8270268134079581 | 0.6901021398551455 | 0.6640263750652395 |
+| 3705.0 | 205 | 200 | 5.0 | 8200.0 | 0.0019404798049297179 | 0.5074390243902439 | 0.5498780487804878 |
+| 3706.0 | 510 | 6116 | 8.0 | 545712.0 | 0.12913940430583004 | 0.6514296918521125 | 0.6260664966135984 |
+| 3708.0 | 17 | 16 | 1.0 | 272.0 | 6.436713499279064e-05 | 0.6911764705882353 | 0.7610294117647058 |
+| 3711.0 | 51 | 286 | 4.0 | 3923.0 | 0.0009283539359438151 | 0.8330359418812133 | 0.7476421106296202 |
+| 3713.0 | 160 | 1487 | 6.0 | 43188.0 | 0.010220175831134715 | 0.7979068259701769 | 0.7902426599981476 |
+| 3805.0 | 25 | 94 | 2.0 | 1175.0 | 0.0002780565574137096 | 0.7174468085106384 | 0.7302127659574468 |
+
+
+`district_term` = the district's AUC (E1, A1) or contrast (E2, Contrast_fd: rows in the same file).
+
+
+### 11.5 Checks
+
+- Gate lines (`run_log.txt`): recomputed full estimates equal the planned pipeline values, max |diff| 1.145e-16 (AEF E2).
+- `pipeline_value` of E2 and Contrast_fd differs from the `MAIN_contrast.csv` string in the last digit (e.g. AEF E2 0.0175820446943624 vs 0.01758204469436242): src/15_district_influence.py:144 reads MAIN_contrast.csv with pandas' default float parser, which is not round-trip exact (difference -2.0816681711721685e-17; with `float_precision='round_trip'` the string is reproduced). Presentation only; the planned value is the MAIN string (section 2).
+- Independent check (`tools/verify/lodo_check.py`, written from the definitions; the 15 output files had been read, src/15_district_influence.py and src/common/district_influence.py had not; log `docs/audit/11_evidence/lodo_check.log`): E1 full, largest share, equal-weight estimate and all 19 LODO values per model equal `lodo.csv`, max |diff| 0.0 (AEF and TESSERA). AEF most influential district 3705: E1 without 3705 = 0.5413618397797748 (delta 0.021866630769804996), same strings as the pipeline.
+- A1 weight share of 3704 (0.8270268134079581) agrees with the phase-3b independent value 0.827027 (section 1.2).
+
+<!-- POSTHOC END -->

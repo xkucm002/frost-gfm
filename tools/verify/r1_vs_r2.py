@@ -4,16 +4,24 @@
 
 r1_value: copied from the ledger (rerun_value; where the ledger says "same as original
 (byte-identical file)" the original_value, which R1 reproduced byte-identically).
-r2_value: read from runs/R2_20261023 by the functions below; numbers are copied as the
+r2b_value (column name from --label; default r2b): read from the run directory --run
+(default runs/R2b_20261027; phase 3b used runs/R2_20261023 with label r2) by the functions
+below; numbers are copied as the
 strings stored in the CSV files (read with dtype=str), never re-formatted, except where a
 row says "verifier-computed" (ranges, counts, differences of two stored values; computed
 in float64 and printed with repr()).
 fix_responsible / expected_effect_held refer to docs/audit/07_v2_changes.md.
 
-Usage: PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B tools/verify/r1_vs_r2.py
+changed_vs_<compare label>: with --compare-to (default runs/R2_20261023), the same rows are
+also built from that run; "yes" if value, quantity or delta string differs after replacing the
+run-directory name (the note then carries the earlier value), else "no".
+
+Usage: PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B tools/verify/r1_vs_r2.py \
+           [--run runs/R2b_20261027] [--label r2b] [--compare-to runs/R2_20261023] [--compare-label r2] [--out <csv>]
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import re
 import sys
@@ -22,8 +30,6 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-R2 = REPO / "runs/R2_20261023"
-RES = R2 / "results"
 LEDGER = REPO / "docs/audit/04_claims_ledger.csv"
 OUT = REPO / "docs/audit/08_r1_vs_r2.csv"
 
@@ -68,8 +74,9 @@ def log_line(path: Path, pattern: str) -> str:
     return "NOT_FOUND"
 
 
-def build() -> list[dict]:
-    """All rows (R2 side); R1 side is merged from the ledger in main()."""
+def build(R2: Path) -> list[dict]:
+    """All rows of run `R2` (the later run); R1 side is merged from the ledger in main()."""
+    RES = R2 / "results"
     ps = t(RES / "04_validate_szif/parcel_scores.csv")
     pop = t(R2 / "data/processed/common_population.csv")
     m13a = t(RES / "13_controls_ci/MAIN_auc_two_stage.csv")
@@ -203,7 +210,10 @@ def build() -> list[dict]:
     add("C24a", "pixel aggregates", "unchanged (pmean, pmed, p90, exc x V0/V1)", rel(RES / "12_aggregation_test/AGG_auc.csv"))
     tau12 = (RES / "12_aggregation_test/tau.txt").read_text().split()[2]
     tau4 = (RES / "tessera/t04_aggregation_test/tau.txt").read_text().split()[2]
-    add("C24b", "tau", f"AEF {tau12}; TESSERA {tau4}", rel(RES / "12_aggregation_test/tau.txt") + "; " + rel(RES / "tessera/t04_aggregation_test/tau.txt"), note="Same as R1.")
+    _same = tau12 == "0.09812399744987488" and tau4 == "0.22246361076831817"  # R1 tau.txt values (runs/R1_20261023)
+    add("C24b", "tau", f"AEF {tau12}; TESSERA {tau4}", rel(RES / "12_aggregation_test/tau.txt") + "; " + rel(RES / "tessera/t04_aggregation_test/tau.txt"),
+        fix="" if _same else "D16 (AEF)",
+        note="Same as R1." if _same else "TESSERA same as R1 (0.22246361076831817); AEF tau now from the common orchards (D16), R1 0.09812399744987488 (all 4,800 orchards).")
     add("C24c", "interior pixels >= 10 m", "unchanged", "src/common/agg_eval.py:78, 116-123")
     pr = dict(change_years="2020-2024 (primary, D6)")
     se = dict(change_years="2019-2024 (sensitivity)")
@@ -278,8 +288,11 @@ def build() -> list[dict]:
     add("C34c", "AEF parcel pseudo-years", rng(r2p, "stratified_auc", "year"), rel(RES / "05_robustness/R2_stratified_auc.csv"), fix="F3; F6", held="yes")
     a12p = t(RES / "12_aggregation_test/AGG_pseudo_years.csv")
     a12p = a12p[a12p["score"] == "pmean_V0"]
-    add("C34d", "AEF pixel pseudo-years pmean_V0", rng(a12p, "auc", "year"), rel(RES / "12_aggregation_test/AGG_pseudo_years.csv") + " pmean_V0", fix="F6", held="n.a.",
-        note="Pixel level on all 4,800 orchards (not the common population), n_damaged 2222.")
+    _n12 = t(RES / "12_aggregation_test/AGG_contrast.csv").set_index("score").loc["pmean_V0"]
+    _pop12 = ("all 4,800 orchards (not the common population)" if _n12["n"] == "4800" else "the common orchards (D16)")
+    add("C34d", "AEF pixel pseudo-years pmean_V0", rng(a12p, "auc", "year"), rel(RES / "12_aggregation_test/AGG_pseudo_years.csv") + " pmean_V0",
+        fix="F6" + ("; D16" if _n12["n"] != "4800" else ""), held="n.a.",
+        note=f"Pixel level on {_pop12}: n {_n12['n']}, n_damaged {_n12['n_damaged']} (AGG_contrast.csv pmean_V0).")
     nd = t(RES / "10_s2/S2_ndvi_timecourse.csv")
 
     def ndd(w: str, lab_: str) -> str:
@@ -296,12 +309,12 @@ def build() -> list[dict]:
             b_ = float(one(auc_, "auc", score="parcel_mean", year=y))
             parts.append(f"{y} {a_ - b_!r}")
         add(cid, f"{lab_} pixel pmean_V0 minus parcel_mean AUC per year", "; ".join(parts) + " (verifier differences of stored AGG_auc.csv rows)",
-            rel(base / "AGG_auc.csv") + " kind raw", fix="F6" + ("; F3" if lab_ == "TESSERA" else ""), held="n.a.")
+            rel(base / "AGG_auc.csv") + " kind raw", fix="F6" + ("; F3" if lab_ == "TESSERA" else ("; D16" if _n12["n"] != "4800" else "")), held="n.a.")
     c12 = t(RES / "12_aggregation_test/AGG_contrast.csv")
     add("C37a", "AEF pixel contrast pmean_V0 [two-stage]", ci(c12, "contrast", "ci_low_two_stage", "ci_high_two_stage", score="pmean_V0"),
         rel(RES / "12_aggregation_test/AGG_contrast.csv") + " pmean_V0", r2q=f"parcel-level E2 {ci(m13c, 'contrast', 'ci_low_two_stage', 'ci_high_two_stage', model='AEF', contrast_type='matched (v2-F1, E2)')}",
-        delta=d("0.016564757305736033", one(c12, "contrast", score="pmean_V0")), fix="F2a; F6", held="yes",
-        note="Pixel level unchanged method (unmatched); CI narrower (F2a): R1 [-0.03199093468815218, 0.0611821083269981].")
+        delta=d("0.016564757305736033", one(c12, "contrast", score="pmean_V0")), fix="F2a; F6" + ("; D16" if _n12["n"] != "4800" else ""), held="yes",
+        note=f"Pixel level unchanged method (unmatched), population {_pop12} (n {_n12['n']}); CI narrower (F2a): R1 [-0.03199093468815218, 0.0611821083269981].")
     c4 = t(RES / "tessera/t04_aggregation_test/AGG_contrast.csv")
     add("C37b", "TESSERA pixel contrast pmean_V0 [two-stage]", ci(c4, "contrast", "ci_low_two_stage", "ci_high_two_stage", score="pmean_V0"),
         rel(RES / "tessera/t04_aggregation_test/AGG_contrast.csv") + " pmean_V0", r2q=f"parcel-level E2 {ci(m5c, 'contrast', 'ci_low_two_stage', 'ci_high_two_stage', model='TESSERA', metric='cosine', contrast_type='matched (v2-F1, E2)')}",
@@ -371,8 +384,25 @@ def build() -> list[dict]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", type=Path, default=REPO / "runs/R2b_20261027")
+    ap.add_argument("--label", default="r2b")
+    ap.add_argument("--compare-to", type=Path, default=REPO / "runs/R2_20261023")
+    ap.add_argument("--compare-label", default="r2")
+    ap.add_argument("--no-compare", action="store_true")
+    ap.add_argument("--out", type=Path, default=OUT)
+    a = ap.parse_args()
+    run = a.run.resolve()
+    L_ = a.label
     led = pd.read_csv(LEDGER, dtype=str, keep_default_na=False)
-    r2rows = {r["claim_id"]: r for r in build()}
+    r2rows = {r["claim_id"]: r for r in build(run)}
+    prev = None
+    if not a.no_compare:
+        prun = a.compare_to.resolve()
+        prev = {r["claim_id"]: r for r in build(prun)}
+
+        def norm(x: str, rd: Path) -> str:
+            return x.replace(rd.name, "RUNID")
     out = []
     for _, L in led.iterrows():
         cid = L["claim_id"]
@@ -382,20 +412,33 @@ def main() -> int:
         if r is None:
             print(f"missing R2 row for {cid}")
             return 1
-        out.append(dict(claim_id=cid, quantity=r["quantity"], r1_value=r1, r2_value=r["r2_value"],
-                        r2_quantity=r["r2_quantity"], delta=r["delta"], fix_responsible=r["fix_responsible"],
-                        expected_effect_held=r["expected_effect_held"],
-                        source_r1=(f"runs/R1_20261023/{L['source_file']}" if L['source_file'].startswith(("results/", "data/")) else L['source_file'])
-                        + f" (via docs/audit/04_claims_ledger.csv {cid} {'original_value' if same else 'rerun_value'})",
-                        source_r2=r["source_r2"], note=r["note"]))
+        row = {"claim_id": cid, "quantity": r["quantity"], "r1_value": r1, f"{L_}_value": r["r2_value"],
+               f"{L_}_quantity": r["r2_quantity"], "delta": r["delta"], "fix_responsible": r["fix_responsible"],
+               "expected_effect_held": r["expected_effect_held"],
+               "source_r1": (f"runs/R1_20261023/{L['source_file']}" if L['source_file'].startswith(("results/", "data/")) else L['source_file'])
+               + f" (via docs/audit/04_claims_ledger.csv {cid} {'original_value' if same else 'rerun_value'})",
+               f"source_{L_}": r["source_r2"], "note": r["note"]}
+        if prev is not None:
+            p_ = prev[cid]
+            changed = [k for k in ("r2_value", "r2_quantity", "delta") if norm(r[k], run) != norm(p_[k], prun)]
+            row[f"changed_vs_{a.compare_label}"] = "yes" if changed else "no"
+            if changed:
+                lab = {"r2_value": "value", "r2_quantity": "quantity", "delta": "delta"}
+                row["note"] = (row["note"] + " " if row["note"] else "") + f"[{L_} vs {a.compare_label}: changed " + "; ".join(
+                    f"{lab[k]}; {a.compare_label} {lab[k]} was: {p_[k]}" for k in changed) + "]"
+        out.append(row)
     extra = set(r2rows) - set(led["claim_id"])
     assert not extra, extra
-    with OUT.open("w", newline="") as f:
+    with a.out.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0]))
         w.writeheader()
         w.writerows(out)
     held = pd.Series([o["expected_effect_held"] for o in out]).value_counts().to_dict()
-    print(f"wrote {OUT} ({len(out)} rows); expected_effect_held: {held}")
+    msg = ""
+    if prev is not None:
+        ch = [o["claim_id"] for o in out if o[f"changed_vs_{a.compare_label}"] == "yes"]
+        msg = f"; changed vs {a.compare_label}: {len(ch)} {ch}"
+    print(f"wrote {a.out} ({len(out)} rows); expected_effect_held: {held}{msg}")
     return 0
 
 

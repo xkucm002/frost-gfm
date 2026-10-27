@@ -1,0 +1,17 @@
+all_4800: orchards 4800, points drawn 4800; render sha256 e782050e38a5b8d3; R2_20261023 pipeline PNG sha256 e782050e38a5b8d3; equal True
+common_4792: orchards 4792, points drawn 4792; render sha256 e782050e38a5b8d3; R2b_20261027 pipeline PNG sha256 e782050e38a5b8d3; equal True
+control 4,800 minus 8 largest d_raw vs all_4800: differing pixels 238351
+control 4,800 minus 8 random interior, draw 1 vs all_4800: differing pixels 26
+control 4,800 minus 8 random interior, draw 2 vs all_4800: differing pixels 246
+control 4,800 minus 8 random interior, draw 3 vs all_4800: differing pixels 10
+control 4,800 minus 8 random interior, draw 4 vs all_4800: differing pixels 312
+control 4,800 minus 8 random interior, draw 5 vs all_4800: differing pixels 533
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 7
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 12
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 30
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 41
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 42
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 45
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 48
+  non-common orchard [redacted: parcel ID] (label [redacted]): d_raw [redacted: value], pmean_V0 2024 [redacted: value], other orchards within 0.0005: 40
+render all_4800 vs common_4792: shape (1800, 1800, 4) / (1800, 1800, 4); differing pixels 0; max |diff| 0.0

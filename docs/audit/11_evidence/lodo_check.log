@@ -1,0 +1,10 @@
+common orchards 4792 (claimed 2219); eligible districts 19
+AEF: d_event_m NaN among common orchards = 0
+AEF E1 full 0.5194952090099698; largest share 3705 0.24573012102703315; equal weights 0.5449957356871042
+AEF LODO min 0.5079861219641797 (3704), max 0.5413618397797748 (3705); most influential 3705 estimate_without 0.5413618397797748 delta 0.021866630769804996
+TESSERA: d_event_m_cosine NaN among common orchards = 0
+TESSERA E1 full 0.5813418003781085; largest share 3705 0.24573012102703315; equal weights 0.551879912726672
+TESSERA LODO min 0.5655373343759038 (3705), max 0.5907161619148678 (3306); most influential 3705 estimate_without 0.5655373343759038 delta -0.015804466002204642
+AEF: 19 LODO rows vs pipeline lodo.csv, max |diff| 0.0; full vs pipeline |diff| 0.0
+TESSERA: 19 LODO rows vs pipeline lodo.csv, max |diff| 0.0; full vs pipeline |diff| 0.0
+wrote docs/audit/11_evidence/lodo_check_E1.csv

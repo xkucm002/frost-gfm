@@ -1,0 +1,92 @@
+== 1. run logs (run-dir name normalised to RUNID)
+results/04_validate_szif/run_log.txt: lines 190 / 190; differing lines after normalisation: 0
+results/05_robustness/run_log.txt: lines 162 / 162; differing lines after normalisation: 0
+results/06_chmi/run_log.txt: lines 538 / 538; differing lines after normalisation: 0
+results/07_dose_response/run_log.txt: lines 534 / 534; differing lines after normalisation: 0
+results/10_s2/run_log.txt: lines 1078 / 1078; differing lines after normalisation: 0
+results/14_descriptives/run_log.txt: lines 22 / 22; differing lines after normalisation: 0
+results/tessera/t02_validate/run_log.txt: lines 444 / 444; differing lines after normalisation: 0
+results/13_controls_ci/run_log.txt: lines 358 / 358; differing lines after normalisation: 6
+   -13_controls_ci.py run started 2026-10-23T21:01:05
+   +13_controls_ci.py run started 2026-10-27T13:10:38
+   -Positive control. Positives = parcels with culture_change and change_year in 2019–2024. Negatives = stable_full parcels. Each positive is scored in its change year Y (loo_d_Y for Y ≤ 2023, d_raw for 2024) and compared w
+   +Positive control. Positives = parcels with culture_change and change_year in 2020–2024 (primary, D6); 2019–2024 as sensitivity. Negatives = stable_full parcels. Each positive is scored in its change year Y (loo_d_Y for 
+   -Runtime: 184.3 s
+   +Runtime: 190.4 s
+results/tessera/t05_controls_ci/run_log.txt: lines 314 / 314; differing lines after normalisation: 6
+   -t05_controls_ci.py run started 2026-10-23T21:04:40
+   +t05_controls_ci.py run started 2026-10-27T13:13:52
+   -Positive control. Positives = parcels with culture_change and change_year in 2019–2024. Negatives = stable_full parcels. Each positive is scored in its change year Y (loo_d_Y for Y ≤ 2023, d_raw for 2024) and compared w
+   +Positive control. Positives = parcels with culture_change and change_year in 2020–2024 (primary, D6); 2019–2024 as sensitivity. Negatives = stable_full parcels. Each positive is scored in its change year Y (loo_d_Y for 
+   -Runtime: 115.1 s
+   +Runtime: 120.0 s
+results/tessera/t04_aggregation_test/run_log.txt: lines 424 / 424; differing lines after normalisation: 28
+   -t04_aggregation_test.py run started 2026-10-23T20:56:48  mode=full
+   +t04_aggregation_test.py run started 2026-10-27T13:06:15  mode=full
+   -Runtime: 81.6 s
+   -
+   -==============================================================================
+   -t04_aggregation_test.py run started 2026-10-23T21:00:59  mode=compare-only
+   +Runtime: 85.7 s
+   +
+   +==============================================================================
+   +t04_aggregation_test.py run started 2026-10-27T13:10:34  mode=compare-only
+   -    AEF parcel_mean       False                        True                        False                       True                       False                          True                          False       True    
+   -    AEF    pmean_V0        True                        True                        False                       True                       False                          True                          False       True    
+   -    AEF     pmed_V0       False                        True                        False                       True                       False                          True                          False       True    
+   -    AEF      p90_V0       False                        True                         True                       True                       False                          True                          False       True    
+   -    AEF      exc_V0       False                        True                        False                      False                       False                         False                          False      False    
+   -    AEF    pmean_V1       False                        True                        False                       True                       False                          True                          False       True    
+   -    AEF     pmed_V1       False                        True                        False                       True                       False                          True                          False       True    
+   -    AEF      p90_V1       False                        True                         True                       True                       False                          True                          False       True    
+   -    AEF      exc_V1       False                        True                        False                      False                       False                          True                          False      False    
+   +    AEF parcel_mean       False                        True                        False                       True                       False                          True                          False       True    
+   +    AEF    pmean_V0        True                        True                        False                       True                       False                          True                          False       True    
+   +    AEF     pmed_V0       False                        True                        False                       True                       False                          True                          False       True    
+   +    AEF      p90_V0       False                        True                         True                       True                       False                          True                          False       True    
+   +    AEF      exc_V0       False                        True                        False                      False                       False                         False                          False      False    
+   +    AEF    pmean_V1       False                        True                        False                       True                       False                          True                          False       True    
+   +    AEF     pmed_V1       False                        True                        False                       True                       False                          True                          False       True    
+   +    AEF      p90_V1       False                        True                         True                       True                       False                          True                          False       True    
+   +    AEF      exc_V1       False                        True                        False                      False                       False                         False                          False      False    
+results/12_aggregation_test/run_log.txt: lines 231 / 234; differing lines after normalisation: 265
+results/12_aggregation_test/sens_excl_east18/run_log.txt: lines 220 / 224; differing lines after normalisation: 270
+== 2. lpis_filtered_national_with_szif.gpkg
+tables equal: True (13)
+  gpkg_contents: 1 / 1 rows; differing cells 1: [(0, 'last_change', '2026-10-23T18:52:49.858Z', '2026-10-27T12:02:53.048Z')]
+  gpkg_extensions: 1 rows, identical
+  gpkg_geometry_columns: 1 rows, identical
+  gpkg_ogr_contents: 1 rows, identical
+  gpkg_spatial_ref_sys: 4 rows, identical
+  gpkg_tile_matrix: 0 rows, identical
+  gpkg_tile_matrix_set: 0 rows, identical
+  lpis_filtered_national_with_szif: 18718 rows, identical
+  rtree_lpis_filtered_national_with_szif_geom: 18718 rows, identical
+  rtree_lpis_filtered_national_with_szif_geom_node: 562 rows, identical
+  rtree_lpis_filtered_national_with_szif_geom_parent: 561 rows, identical
+  rtree_lpis_filtered_national_with_szif_geom_rowid: 18718 rows, identical
+  sqlite_sequence: 1 rows, identical
+GeoDataFrame shape (18718, 17) / (18718, 17); columns equal True; CRS equal True (5514); GeoDataFrame.equals True; WKB equal True
+== 3. A2_stability.csv
+results/13_controls_ci/A2_stability.csv: shape (24, 30); differing cells 15 in columns ['score']; rows 15 (kind ['pseudo']; parcel_set ['all', 'excl_culture_change', 'stable_full_only']); R2 label ['d_event_m']; R2b label = loo_d_<year>: True; all other cells (incl. every number) string-equal: True
+   pseudo rows in file: 15; changed: 15
+results/tessera/t05_controls_ci/A2_stability.csv: shape (24, 30); differing cells 15 in columns ['score']; rows 15 (kind ['pseudo']; parcel_set ['all', 'excl_culture_change', 'stable_full_only']); R2 label ['d_event_m_cosine']; R2b label = loo_d_<year>_cosine: True; all other cells (incl. every number) string-equal: True
+   pseudo rows in file: 15; changed: 15
+== 4. 12 outputs (D16)
+R2_20261023 main AGG_contrast n/n_damaged/n_elig: parcel_mean 4800/2222/19; pmean_V0 4800/2222/19; pmed_V0 4800/2222/19; p90_V0 4800/2222/19; exc_V0 4800/2222/19; pmean_V1 3898/2070/16; pmed_V1 3898/2070/16; p90_V1 3898/2070/16; exc_V1 3898/2070/16
+R2_20261023 sens_excl_east18/ AGG_contrast n/n_damaged/n_elig: parcel_mean 4528/2194/19; pmean_V0 4528/2194/19; pmed_V0 4528/2194/19; p90_V0 4528/2194/19; exc_V0 4528/2194/19; pmean_V1 3737/2047/16; pmed_V1 3737/2047/16; p90_V1 3737/2047/16; exc_V1 3737/2047/16
+R2b_20261027 main AGG_contrast n/n_damaged/n_elig: parcel_mean 4792/2219/19; pmean_V0 4792/2219/19; pmed_V0 4792/2219/19; p90_V0 4792/2219/19; exc_V0 4792/2219/19; pmean_V1 3891/2067/16; pmed_V1 3891/2067/16; p90_V1 3891/2067/16; exc_V1 3891/2067/16
+R2b_20261027 sens_excl_east18/ AGG_contrast n/n_damaged/n_elig: parcel_mean 4521/2191/19; pmean_V0 4521/2191/19; pmed_V0 4521/2191/19; p90_V0 4521/2191/19; exc_V0 4521/2191/19; pmean_V1 3730/2044/16; pmed_V1 3730/2044/16; p90_V1 3730/2044/16; exc_V1 3730/2044/16
+R2_20261023 AGG_auc parcel_mean rows vs R2b 13 MAIN_auc_two_stage (cols ['n', 'n_damaged', 'auc', 'ci_low_fixed', 'ci_high_fixed', 'ci_low_two_stage', 'ci_high_two_stage']): parcel_mean 2019 vs 13 loo_d_2019: equal False; parcel_mean 2020 vs 13 loo_d_2020: equal False; parcel_mean 2021 vs 13 loo_d_2021: equal False; parcel_mean 2022 vs 13 loo_d_2022: equal False; parcel_mean 2023 vs 13 loo_d_2023: equal False; parcel_mean 2024 vs 13 d_raw: equal False; parcel_mean_z 2024 vs 13 z_parcel: equal False
+R2_20261023 AGG_contrast parcel_mean vs 13 unmatched d_raw: contrast False, auc_pseudo_mean False, ci_low_fixed True, ci_high_fixed False, ci_low_two_stage False, ci_high_two_stage False, n False, n_damaged False, auc_event False
+R2b_20261027 AGG_auc parcel_mean rows vs R2b 13 MAIN_auc_two_stage (cols ['n', 'n_damaged', 'auc', 'ci_low_fixed', 'ci_high_fixed', 'ci_low_two_stage', 'ci_high_two_stage']): parcel_mean 2019 vs 13 loo_d_2019: equal True; parcel_mean 2020 vs 13 loo_d_2020: equal True; parcel_mean 2021 vs 13 loo_d_2021: equal True; parcel_mean 2022 vs 13 loo_d_2022: equal True; parcel_mean 2023 vs 13 loo_d_2023: equal True; parcel_mean 2024 vs 13 d_raw: equal True; parcel_mean_z 2024 vs 13 z_parcel: equal True
+R2b_20261027 AGG_contrast parcel_mean vs 13 unmatched d_raw: contrast True, auc_pseudo_mean True, ci_low_fixed True, ci_high_fixed True, ci_low_two_stage True, ci_high_two_stage True, n True, n_damaged True, auc_event True
+== 5. COMPARE_aggregation.csv
+TESSERA rows 9 / 9, identical: True; AEF rows 9 / 9
+R2_20261023: COMPARE AEF rows vs own 12 AGG_verdict.csv: score/boolean cols equal True; numeric cols max |diff| 9.71445146547012e-17 (COMPARE stores fewer digits)
+R2b_20261027: COMPARE AEF rows vs own 12 AGG_verdict.csv: score/boolean cols equal True; numeric cols max |diff| 9.71445146547012e-17 (COMPARE stores fewer digits)
+AGG_verdict main boolean flips R2 -> R2b: [('exc_V1', 'cond3_z_auc2024_point_gt_0p5', 'True', 'False')]
+AGG_verdict sens_excl_east18/ boolean flips R2 -> R2b: [('pmean_V0', 'cond1_auc2024_ci_low_gt_0p5', 'True', 'False')]
+== 6. independent pixel recomputation (pmean_V0 2024, tau)
+common orchards (R2b rule): orchards with pixel rows 4792 (claimed 2219), pixel rows 1215068, baseline NaN 0; tau 0.09826000034809113 vs R2b_20261027 tau.txt 0.09826000034809113; pmean_V0 2024 AUC own-eligibility 0.5398629760692876 (19 districts), on common_eligible_districts 0.5398629760692876 (19); R2b_20261027 AGG_auc 0.5398629760692876 (n 4792, n_damaged 2219); |diff| 0.0
+all orchards (R2 rule): orchards with pixel rows 4800 (claimed 2222), pixel rows 1219477, baseline NaN 0; tau 0.09812399744987488 vs R2_20261023 tau.txt 0.09812399744987488; pmean_V0 2024 AUC own-eligibility 0.5403516391596693 (19 districts), on common_eligible_districts 0.5403516391596693 (19); R2_20261023 AGG_auc 0.5403516391596693 (n 4800, n_damaged 2222); |diff| 0.0
