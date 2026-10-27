@@ -885,12 +885,12 @@ byte-identical in R2b, and the cited log lines have the same numbers in R2b.)
 | model | estimand | n_districts | full_estimate | pipeline_value | largest_share_district | largest_share | lodo_min | lodo_min_district | lodo_max | lodo_max_district | most_influential_district | most_influential_delta |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AEF | E1 | 19 | 0.5194952090099698 | 0.5194952090099698 | 3705 | 0.24573012102703315 | 0.5079861219641797 | 3704 | 0.5413618397797748 | 3705 | 3705 | 0.021866630769804996 |
-| AEF | E2 | 19 | 0.017582044694362284 | 0.0175820446943624 | 3705 | 0.24573012102703315 | 0.007018070030741536 | 3705 | 0.025797136743959476 | 3306 | 3705 | -0.010563974663620749 |
-| AEF | Contrast_fd | 19 | 0.00022621875353465992 | 0.0002262187535346 | 3705 | 0.24573012102703315 | -0.015089600359901022 | 3705 | 0.018113337292532738 | 3704 | 3704 | 0.01788711853899808 |
+| AEF | E2 | 19 | 0.017582044694362284 | 0.01758204469436242 | 3705 | 0.24573012102703315 | 0.007018070030741536 | 3705 | 0.025797136743959476 | 3306 | 3705 | -0.010563974663620749 |
+| AEF | Contrast_fd | 19 | 0.00022621875353465992 | 0.00022621875353467935 | 3705 | 0.24573012102703315 | -0.015089600359901022 | 3705 | 0.018113337292532738 | 3704 | 3704 | 0.01788711853899808 |
 | AEF | A1 | 12 | 0.6906797098462075 | 0.6906797098462075 | 3704 | 0.8270268134079581 | 0.6866008963131613 | 3507 | 0.696500071874082 | 3706 | 3706 | 0.005820362027874504 |
 | TESSERA | E1 | 19 | 0.5813418003781085 | 0.5813418003781085 | 3705 | 0.24573012102703315 | 0.5655373343759038 | 3705 | 0.5907161619148678 | 3306 | 3705 | -0.015804466002204642 |
-| TESSERA | E2 | 19 | 0.021479470648116717 | 0.0214794706481167 | 3705 | 0.24573012102703315 | -0.004569457684850987 | 3705 | 0.03636212088060931 | 3704 | 3705 | -0.026048928332967704 |
-| TESSERA | Contrast_fd | 19 | -0.019796160744582837 | -0.0197961607445829 | 3705 | 0.24573012102703315 | -0.04780738868239802 | 3705 | -0.0006199272757582189 | 3704 | 3705 | -0.028011227937815183 |
+| TESSERA | E2 | 19 | 0.021479470648116717 | 0.021479470648116727 | 3705 | 0.24573012102703315 | -0.004569457684850987 | 3705 | 0.03636212088060931 | 3704 | 3705 | -0.026048928332967704 |
+| TESSERA | Contrast_fd | 19 | -0.019796160744582837 | -0.019796160744582902 | 3705 | 0.24573012102703315 | -0.04780738868239802 | 3705 | -0.0006199272757582189 | 3704 | 3705 | -0.028011227937815183 |
 | TESSERA | A1 | 12 | 0.6661851752549068 | 0.6661851752549068 | 3704 | 0.8270268134079581 | 0.6610354407042717 | 3507 | 0.6765069232484613 | 3704 | 3704 | 0.010321747993554453 |
 
 
@@ -959,9 +959,145 @@ byte-identical in R2b, and the cited log lines have the same numbers in R2b.)
 
 ### 11.5 Checks
 
-- Gate lines (`run_log.txt`): recomputed full estimates equal the planned pipeline values, max |diff| 1.145e-16 (AEF E2).
-- `pipeline_value` of E2 and Contrast_fd differs from the `MAIN_contrast.csv` string in the last digit (e.g. AEF E2 0.0175820446943624 vs 0.01758204469436242): src/15_district_influence.py:144 reads MAIN_contrast.csv with pandas' default float parser, which is not round-trip exact (difference -2.0816681711721685e-17; with `float_precision='round_trip'` the string is reproduced). Presentation only; the planned value is the MAIN string (section 2).
+- Step 15 was rerun into R2b on 2026-10-27 after 0f6011b (src/15_district_influence.py:143-145 read the reference CSVs with `float_precision='round_trip'`; before, `pipeline_value` of E2 and Contrast_fd lost the last digit, e.g. AEF E2 0.0175820446943624 vs 0.01758204469436242). After the rerun `pipeline_value` equals the `MAIN_contrast.csv` strings; district_weights.csv, lodo.csv and equal_weights.csv are byte-identical to the first R2b run, and in lodo_summary.csv only the 4 `pipeline_value` cells changed (`runs/R2b_20261027/RUN_REPORT.md`, Addendum (post hoc)).
+- Gate lines (`run_log.txt`, second run block): recomputed full estimates equal the planned pipeline values, max |diff| 1.353e-16 (AEF E2; first run 1.145e-16 against the truncated value).
 - Independent check (`tools/verify/lodo_check.py`, written from the definitions; the 15 output files had been read, src/15_district_influence.py and src/common/district_influence.py had not; log `docs/audit/11_evidence/lodo_check.log`): E1 full, largest share, equal-weight estimate and all 19 LODO values per model equal `lodo.csv`, max |diff| 0.0 (AEF and TESSERA). AEF most influential district 3705: E1 without 3705 = 0.5413618397797748 (delta 0.021866630769804996), same strings as the pipeline.
 - A1 weight share of 3704 (0.8270268134079581) agrees with the phase-3b independent value 0.827027 (section 1.2).
 
 <!-- POSTHOC END -->
+
+## 12. Post hoc: event-time increment (P1) and per-year trend (P2) (not in the analysis plan)
+
+**POST HOC.** Added after the user's review of the per-year tables (`docs/prompts/05b_posthoc_calibration.md`,
+2026-10-27). Not part of `docs/audit/v2_analysis_plan.md`; no number here replaces a planned estimate (sections 2-9).
+Script `src/16_posthoc_calibration.py`, numerics `src/common/posthoc_calibration.py` (049a40e), unit check
+`tools/verify/test_16.py` (RESULT: PASS). Run into R2b on 2026-10-27 (`runs/R2b_20261027/RUN_REPORT.md`, Addendum (post hoc));
+source `runs/R2b_20261027/results/16_posthoc_calibration/`; every row has `post_hoc = post hoc`, every log line starts
+`[post hoc]`. B = 2,000, seed 42, 95 % percentile intervals. Numbers are the strings stored in the CSVs.
+
+### 12.1 P1 Positive-control event-time increment (`P1_increment.csv`)
+
+Inc = AUC(k = 0) - mean_{k in {-2, -1, +1, +2}} AUC(k); A1 primary change years 2020-2024, parcel-mean cosine, pools,
+levels and eligible strata as 13 / t05 (overall: `A1_LEVELS_FULL`; by class: `A1_LEVELS_BY_CLASS`). All five AUCs of a
+row are evaluated on ONE set of two-stage cluster draws built on the union of the five pools' eligible rows
+(`n_districts_union`); replicates with an undefined AUC (no eligible stratum drawn) are dropped (`n_nan_reps`).
+
+| model | split_type | split_value | inc | ci_low | ci_high | auc_k0 | mean_auc_k_other | n_valid_reps | n_nan_reps | n_districts_union |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AEF | overall | all | 0.05807022926317462 | 0.030649714892209197 | 0.1100640015413133 | 0.6906797098462075 | 0.6326094805830329 | 2000 | 0 | 12 |
+| AEF | by_class | chmelnice | 0.1019786700034957 | 0.07785396347053318 | 0.16670380184845737 | 0.8492745356671776 | 0.7472958656636819 | 1925 | 75 | 3 |
+| AEF | by_class | ovocný sad | 0.02031143733689711 | -0.026593864991768787 | 0.05927953962208426 | 0.6430925624429178 | 0.6227811251060207 | 2000 | 0 | 8 |
+| AEF | by_class | vinice | 0.056846216648969494 | 0.025833423340211947 | 0.12192582369628477 | 0.6866202488423265 | 0.629774032193357 | 2000 | 0 | 5 |
+| TESSERA | overall | all | 0.048211757060255156 | 0.03297577356111265 | 0.09492787498700324 | 0.6661851752549068 | 0.6179734181946517 | 2000 | 0 | 12 |
+| TESSERA | by_class | chmelnice | 0.1044261880634273 | 0.07544422529321393 | 0.13406457833594898 | 0.8690331895476097 | 0.7646070014841824 | 1925 | 75 | 3 |
+| TESSERA | by_class | ovocný sad | 0.028955934341963085 | -0.024620380627369695 | 0.07428603414263107 | 0.6743835126871303 | 0.6454275783451672 | 2000 | 0 | 8 |
+| TESSERA | by_class | vinice | 0.04644837251182232 | 0.02550472621974676 | 0.07588833728304582 | 0.6605675804452237 | 0.6141192079334014 | 2000 | 0 | 5 |
+
+
+### 12.2 P1 AUC per k on the shared draws (`P1_event_time_aucs.csv`)
+
+`ci_*_shared` are percentile intervals on the shared draws (not the pipeline's per-k intervals). `pipeline_auc`: overall
+rows = `results/13_controls_ci/A1_event_time_profile.csv` / `results/tessera/t05_controls_ci/A1_event_time_profile.csv`;
+by-class k = 0 = `A1_positive_control.csv` (by_class, primary); by-class k != 0 has no pipeline counterpart.
+
+| model | split_type | split_value | k | level_used | n_eligible_strata | n_pos | n_neg | auc | ci_low_shared | ci_high_shared | n_valid_reps | pipeline_auc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AEF | overall | all | -2 | (Y, OKRES_KOD, KULTURANAZ) | 43 | 2973 | 24760 | 0.629616530991124 | 0.6001473104673651 | 0.6749260412191694 | 2000 | 0.629616530991124 |
+| AEF | overall | all | -1 | (Y, OKRES_KOD, KULTURANAZ) | 52 | 3709 | 30950 | 0.6540110309177594 | 0.6341849788052003 | 0.7675018740361693 | 2000 | 0.6540110309177594 |
+| AEF | overall | all | 0 | (Y, OKRES_KOD, KULTURANAZ) | 52 | 3709 | 30950 | 0.6906797098462075 | 0.654545036966226 | 0.8332075931720487 | 2000 | 0.6906797098462075 |
+| AEF | overall | all | 1 | (Y, OKRES_KOD, KULTURANAZ) | 42 | 3093 | 24760 | 0.6326349111545737 | 0.5995967730811035 | 0.7060228381501327 | 2000 | 0.6326349111545737 |
+| AEF | overall | all | 2 | (Y, OKRES_KOD, KULTURANAZ) | 31 | 2232 | 18570 | 0.6141754492686742 | 0.5939297208344577 | 0.7933919753678093 | 2000 | 0.6141754492686742 |
+| AEF | by_class | chmelnice | -2 | (Y, OKRES_KOD) | 9 | 317 | 2960 | 0.6682200575603277 | 0.4794587395325584 | 0.7102298436071945 | 2000 |  |
+| AEF | by_class | chmelnice | -1 | (Y, OKRES_KOD) | 11 | 404 | 3700 | 0.7776015115325657 | 0.6384165508308586 | 0.8146769811420581 | 2000 |  |
+| AEF | by_class | chmelnice | 0 | (Y, OKRES_KOD) | 11 | 404 | 3700 | 0.8492745356671776 | 0.740544886432834 | 0.8781321110000394 | 2000 | 0.8492745356671776 |
+| AEF | by_class | chmelnice | 1 | (Y, OKRES_KOD) | 8 | 316 | 2960 | 0.7121575730133575 | 0.5818921986753507 | 0.7535474751239589 | 1925 |  |
+| AEF | by_class | chmelnice | 2 | (Y, OKRES_KOD) | 6 | 225 | 2220 | 0.8312043205484768 | 0.6542890503749474 | 0.8704722046458427 | 1925 |  |
+| AEF | by_class | ovocný sad | -2 | (Y, OKRES_KOD) | 18 | 930 | 3828 | 0.6185186830763763 | 0.5525366126718733 | 0.6896652432964621 | 2000 |  |
+| AEF | by_class | ovocný sad | -1 | (Y, OKRES_KOD) | 20 | 1129 | 4785 | 0.618909581860779 | 0.552005206682097 | 0.7264907581187153 | 2000 |  |
+| AEF | by_class | ovocný sad | 0 | (Y, OKRES_KOD) | 20 | 1129 | 4785 | 0.6430925624429178 | 0.5359438902363479 | 0.749589971977147 | 2000 | 0.6430925624429178 |
+| AEF | by_class | ovocný sad | 1 | (Y, OKRES_KOD) | 16 | 897 | 3828 | 0.6101810548412491 | 0.5199660745897168 | 0.7262436385758434 | 2000 |  |
+| AEF | by_class | ovocný sad | 2 | (Y, OKRES_KOD) | 12 | 642 | 2871 | 0.6435151806456781 | 0.48731367786476526 | 0.798935150578734 | 2000 |  |
+| AEF | by_class | vinice | -2 | (Y, OKRES_KOD) | 16 | 1726 | 17972 | 0.6286148230446487 | 0.5974050930214623 | 0.6787137358428128 | 2000 |  |
+| AEF | by_class | vinice | -1 | (Y, OKRES_KOD) | 21 | 2176 | 22465 | 0.6508353447289044 | 0.627956523751908 | 0.7436095515010988 | 2000 |  |
+| AEF | by_class | vinice | 0 | (Y, OKRES_KOD) | 21 | 2176 | 22465 | 0.6866202488423265 | 0.6461335756082696 | 0.8148516354030295 | 2000 | 0.6866202488423265 |
+| AEF | by_class | vinice | 1 | (Y, OKRES_KOD) | 18 | 1880 | 17972 | 0.6307831701185088 | 0.5936329416423665 | 0.6978089027573089 | 2000 |  |
+| AEF | by_class | vinice | 2 | (Y, OKRES_KOD) | 13 | 1365 | 13479 | 0.6088627908813664 | 0.5911094092017272 | 0.6842047531622837 | 2000 |  |
+| TESSERA | overall | all | -2 | (Y, OKRES_KOD, KULTURANAZ) | 43 | 2973 | 24760 | 0.6486979034316993 | 0.602201956936804 | 0.7222058061468283 | 2000 | 0.6486979034316993 |
+| TESSERA | overall | all | -1 | (Y, OKRES_KOD, KULTURANAZ) | 52 | 3709 | 30950 | 0.6497500212387881 | 0.6100167277259572 | 0.7812370226514029 | 2000 | 0.6497500212387881 |
+| TESSERA | overall | all | 0 | (Y, OKRES_KOD, KULTURANAZ) | 52 | 3709 | 30950 | 0.6661851752549068 | 0.6327726733670103 | 0.8441714518535601 | 2000 | 0.6661851752549068 |
+| TESSERA | overall | all | 1 | (Y, OKRES_KOD, KULTURANAZ) | 42 | 3093 | 24760 | 0.5939382280831872 | 0.5559233900946878 | 0.7397784691040246 | 2000 | 0.5939382280831872 |
+| TESSERA | overall | all | 2 | (Y, OKRES_KOD, KULTURANAZ) | 31 | 2232 | 18570 | 0.5795075200249319 | 0.5592644698751742 | 0.7749771910961409 | 2000 | 0.5795075200249319 |
+| TESSERA | by_class | chmelnice | -2 | (Y, OKRES_KOD) | 9 | 317 | 2960 | 0.6995793668363959 | 0.6404308917862671 | 0.7532715380484619 | 2000 |  |
+| TESSERA | by_class | chmelnice | -1 | (Y, OKRES_KOD) | 11 | 404 | 3700 | 0.7983850843107198 | 0.7401452832595027 | 0.8988194444444444 | 2000 |  |
+| TESSERA | by_class | chmelnice | 0 | (Y, OKRES_KOD) | 11 | 404 | 3700 | 0.8690331895476097 | 0.7664736456176673 | 0.9051660113157874 | 2000 | 0.8690331895476097 |
+| TESSERA | by_class | chmelnice | 1 | (Y, OKRES_KOD) | 8 | 316 | 2960 | 0.7513470681458003 | 0.5966692343604109 | 0.7895612741301868 | 1925 |  |
+| TESSERA | by_class | chmelnice | 2 | (Y, OKRES_KOD) | 6 | 225 | 2220 | 0.8091164866438134 | 0.6340887840162307 | 0.8500652232219053 | 1925 |  |
+| TESSERA | by_class | ovocný sad | -2 | (Y, OKRES_KOD) | 18 | 930 | 3828 | 0.6494868263207002 | 0.5661329529675231 | 0.722382979331187 | 2000 |  |
+| TESSERA | by_class | ovocný sad | -1 | (Y, OKRES_KOD) | 20 | 1129 | 4785 | 0.6550847794146845 | 0.5777741674569465 | 0.7502690486606588 | 2000 |  |
+| TESSERA | by_class | ovocný sad | 0 | (Y, OKRES_KOD) | 20 | 1129 | 4785 | 0.6743835126871303 | 0.5663044493023941 | 0.7831434943076208 | 2000 | 0.6743835126871303 |
+| TESSERA | by_class | ovocný sad | 1 | (Y, OKRES_KOD) | 16 | 897 | 3828 | 0.6012595119391236 | 0.503961183080764 | 0.7183531995058613 | 2000 |  |
+| TESSERA | by_class | ovocný sad | 2 | (Y, OKRES_KOD) | 12 | 642 | 2871 | 0.6758791957061604 | 0.5736271330904952 | 0.8024837345878459 | 2000 |  |
+| TESSERA | by_class | vinice | -2 | (Y, OKRES_KOD) | 16 | 1726 | 17972 | 0.6472702476344642 | 0.594291790319275 | 0.7611034721250164 | 2000 |  |
+| TESSERA | by_class | vinice | -1 | (Y, OKRES_KOD) | 21 | 2176 | 22465 | 0.6456379214024556 | 0.5994591901633191 | 0.7537811996099393 | 2000 |  |
+| TESSERA | by_class | vinice | 0 | (Y, OKRES_KOD) | 21 | 2176 | 22465 | 0.6605675804452237 | 0.6191434104750242 | 0.7941772468614408 | 2000 | 0.6605675804452237 |
+| TESSERA | by_class | vinice | 1 | (Y, OKRES_KOD) | 18 | 1880 | 17972 | 0.5899959777549922 | 0.5458497094694048 | 0.7274071336636189 | 2000 |  |
+| TESSERA | by_class | vinice | 2 | (Y, OKRES_KOD) | 13 | 1365 | 13479 | 0.5735726849416937 | 0.5542139090950288 | 0.6897415564805516 | 2000 |  |
+
+
+### 12.3 P2 Temporal trend of the label-change association (`P2_trend.csv`)
+
+Common orchards (4,792; 2,219 claimed), 19 common eligible districts, E1's two-stage draws. a) OLS line over AUC(fd_Y),
+Y = 2020-2023, Dev_fd = AUC(fd_2024) - (a + b*2024); b) OLS line over AUC(p_Y), Y = 2019-2023,
+Dev_p = AUC(d_event_m) - (a + b*2024). Point values fit on the point AUCs; CIs over the 2,000 replicates.
+
+| model | series | fit_years | event_score | b | b_ci_low | b_ci_high | pred_2024 | auc_event | dev | dev_ci_low | dev_ci_high | n_valid_reps |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AEF | fd (a) | 2020-2023 | fd_2024 | -0.005477725532018018 | -0.02498300107899265 | 0.014922173119561734 | 0.4807552474671599 | 0.49467578005073765 | 0.013920532583577727 | -0.03459435666832815 | 0.06464313769932052 | 2000 |
+| AEF | pseudo (b) | 2019-2023 | d_event_m | -0.002813999709147319 | -0.011877780808623716 | 0.006114613202470561 | 0.49176644529545754 | 0.5194952090099698 | 0.027728763714512272 | -0.02145187411222564 | 0.07343683650676305 | 2000 |
+| TESSERA | fd (a) | 2020-2023 | fd_2024_cosine | -0.02123305379158792 | -0.045258919891128686 | 0.0027082484598768453 | 0.4994990870457485 | 0.5327855607801315 | 0.03328647373438298 | -0.027800259554581777 | 0.07944544936682776 | 2000 |
+| TESSERA | pseudo (b) | 2019-2023 | d_event_m_cosine | -0.012811252767140114 | -0.021727384389311738 | -0.0005508773519252038 | 0.5190080307657503 | 0.5813418003781085 | 0.06233376961235815 | -0.009742689381859005 | 0.11924547877241794 | 2000 |
+
+
+### 12.4 P2 per-year AUCs (`P2_year_aucs.csv`; equal to `MAIN_auc_two_stage.csv`)
+
+| model | series | role | score | year | auc | ci_low_two_stage | ci_high_two_stage | pipeline_auc |
+|---|---|---|---|---|---|---|---|---|
+| AEF | fd (a) | fit | fd_2020 | 2020 | 0.49975762276407 | 0.42822387887731883 | 0.5769756299770239 | 0.49975762276407 |
+| AEF | fd (a) | fit | fd_2021 | 2021 | 0.49512821755780695 | 0.41410663931018205 | 0.5791906795771564 | 0.49512821755780695 |
+| AEF | fd (a) | fit | fd_2022 | 2022 | 0.504556692035484 | 0.4595510771742198 | 0.5681313924111717 | 0.504556692035484 |
+| AEF | fd (a) | fit | fd_2023 | 2023 | 0.4783557128314509 | 0.4125766081029349 | 0.5478272232185223 | 0.4783557128314509 |
+| AEF | fd (a) | event | fd_2024 | 2024 | 0.49467578005073765 | 0.4488001504195165 | 0.5663125793422499 | 0.49467578005073765 |
+| AEF | pseudo (b) | fit | loo_d_2019 | 2019 | 0.5027469420072067 | 0.44303923082555624 | 0.5715193893486137 | 0.5027469420072067 |
+| AEF | pseudo (b) | fit | loo_d_2020 | 2020 | 0.5011957276972546 | 0.42343565213320644 | 0.5830058937800171 | 0.5011957276972546 |
+| AEF | pseudo (b) | fit | loo_d_2021 | 2021 | 0.5061886987574127 | 0.44455033862077675 | 0.5878293782943477 | 0.5061886987574127 |
+| AEF | pseudo (b) | fit | loo_d_2022 | 2022 | 0.503272092685055 | 0.4591159107341829 | 0.5440130569147452 | 0.503272092685055 |
+| AEF | pseudo (b) | fit | loo_d_2023 | 2023 | 0.4876387609675699 | 0.4136798593917971 | 0.5665165633512129 | 0.4876387609675699 |
+| AEF | pseudo (b) | event | d_event_m | 2024 | 0.5194952090099698 | 0.4690549345136519 | 0.5767030264283335 | 0.5194952090099698 |
+| TESSERA | fd (a) | fit | fd_2020_cosine | 2020 | 0.5851390437410119 | 0.5375801320758592 | 0.633795127053685 | 0.5851390437410119 |
+| TESSERA | fd (a) | fit | fd_2021_cosine | 2021 | 0.56239597976958 | 0.5048397791015587 | 0.6210477288129024 | 0.56239597976958 |
+| TESSERA | fd (a) | fit | fd_2022_cosine | 2022 | 0.5414465073440302 | 0.5000878074755356 | 0.5924699942166028 | 0.5414465073440302 |
+| TESSERA | fd (a) | fit | fd_2023_cosine | 2023 | 0.5213453552442354 | 0.4795780637830435 | 0.5722672665330572 | 0.5213453552442354 |
+| TESSERA | fd (a) | event | fd_2024_cosine | 2024 | 0.5327855607801315 | 0.4791838916029124 | 0.5827289461758949 | 0.5327855607801315 |
+| TESSERA | pseudo (b) | fit | loo_d_2019_cosine | 2019 | 0.5770194063373568 | 0.5257842873554719 | 0.6162381876936979 | 0.5770194063373568 |
+| TESSERA | pseudo (b) | fit | loo_d_2020_cosine | 2020 | 0.5742805435713477 | 0.5189638287613413 | 0.6338452806705415 | 0.5742805435713477 |
+| TESSERA | pseudo (b) | fit | loo_d_2021_cosine | 2021 | 0.5631150322361724 | 0.5212987089757188 | 0.6042880663352272 | 0.5631150322361724 |
+| TESSERA | pseudo (b) | fit | loo_d_2022_cosine | 2022 | 0.5453810978072939 | 0.5075132425925192 | 0.5927217843220988 | 0.5453810978072939 |
+| TESSERA | pseudo (b) | fit | loo_d_2023_cosine | 2023 | 0.5274128653836831 | 0.48614541423661584 | 0.5750078061686876 | 0.5274128653836831 |
+| TESSERA | pseudo (b) | event | d_event_m_cosine | 2024 | 0.5813418003781085 | 0.5250053420532047 | 0.6251973697818519 | 0.5813418003781085 |
+
+
+### 12.5 Checks
+
+- Gates (`runs/R2b_20261027/results/16_posthoc_calibration/run_log.txt`, 86 gate lines, all |diff| 0.000e+00): P1 overall
+  point AUC, level, strata, n_pos and n_neg for every k = `A1_event_time_profile.csv`; P1 by-class k = 0 AUC, level and
+  strata = `A1_positive_control.csv`; P2 every per-year point AUC and two-stage CI = `MAIN_auc_two_stage.csv` (so P2 uses
+  exactly E1's draws).
+- Shared-draw code on real data: the overall k = 0 pool evaluated alone reproduces the pipeline's A1 primary two-stage CI
+  exactly (AEF 0.654545036966226 / 0.8332075931720487, TESSERA 0.6327726733670103 / 0.8441714518535601, run_log gate
+  lines "k=0 alone").
+- `tools/verify/test_16.py`: hand-computed Inc 0.625 and Dev (0.1, 0.03, 0); single pool = `cluster_two_stage_stratified_auc`
+  (point, CI_fixed, CI_two_stage; nested and pooled strata); identical replicates on repeat; five monotone transforms of
+  one pool give Inc = 0 in every replicate (draws are shared); per-replicate Dev = `numpy.polyfit` (max |diff| 2.8e-14).
+- by_class chmelnice: 75 of 2,000 replicates have no eligible hop stratum for at least one k (3 districts in the union);
+  its CI uses the 1,925 finite replicates.
+

@@ -91,7 +91,20 @@ lie in the dense part of the cloud (7-48 other orchards within 0.0005 in both co
 interior orchards (seed 42, 5 draws) changes 10, 26, 246, 312 and 533 pixels, so the render is sensitive in general, and the
 identity is a property of where these 8 points fall (overplotting), not a stale file. The
 `sens_excl_east18/figures/parcel_mean_vs_pmean_V0_scatter.png` is also identical (`manifest.csv` line 94); it was not
-re-rendered here (UNVERIFIED, presumably the same mechanism).
+re-rendered here. Code check (2026-10-27, no re-render): with `--exclude-east-of-18` the figure is drawn by the same
+`step8_figures` (`src/12_aggregation_test.py:599-612`) from `label_s` = the orchards of `meta_orch` after the east filter
+(`:647-649`, centroid lon > 18.0; `:671`): x = parcel_mean d_raw 2024 (`RAW["parcel_mean"]`, `:327-330`), y = pmean_V0 2024
+(`PRIMARY_SCORE`, `:100`), points where both are finite, in `meta_orch` row order, coloured by label, DPI 300 (`:104`).
+pmean is the plain mean of the V0 pixel distances with NaN below 5 pixels and does not depend on tau or on the population
+(`src/common/agg_eval.py:157-162`; tau enters only `exc`, `:154`). So R2 (all orchards minus east) and R2b (common orchards
+minus east, D16) differ in exactly the non-common orchards west of 18 deg E with finite x and y: 7 of the 8 non-common
+orchards ([redacted: parcel ID], [redacted: parcel ID], [redacted: parcel ID], [redacted: parcel ID], [redacted: parcel ID], [redacted: parcel ID], [redacted: parcel ID]; centroid lon 13.92-14.24; [redacted: parcel ID] lies east of
+18 deg E and is excluded in both runs), all with >= 14 finite 2024 pixel distances (read-only check of
+`runs/R2b_20261027/data/processed/agg/aef_pixel_distances.parquet` and `results/04_validate_szif/parcel_scores.csv`). Byte identity
+is therefore NOT implied by the code; it is expected only through the same overplotting as the main figure (the 7 points have
+7-47 east-filtered common orchards within 0.0005 in both coordinates, approximate pmean from mean d2024 with >= 5 pixels).
+Observed: sha256 7bdbfa10b295b111... in both runs (`runs/R2_20261023/.../sens_excl_east18/figures/parcel_mean_vs_pmean_V0_scatter.png`
+and the R2b copy), consistent with that mechanism.
 
 ## 5. Independent check of one post-hoc number (E1 LODO, AEF)
 

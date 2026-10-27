@@ -11,6 +11,7 @@
 | R2 run | done | 2026-10-23 | runs/R2_20261023/RUN_REPORT.md: HEAD 0a97ec9, 15/15 run steps exit 0 (+2 REUSE), ~14 min, F.1–F.7 PASS; first attempt stopped at P0.5 (test_v2_F8 stub, fixed 0a97ec9) |
 | 3b Verification of R2 | done | 2026-10-23 | 08_r1_vs_r2.csv (79 rows; expected effect yes 34 / no 2 / n.a. 43), 09_primary_results.md, 09_blind_v2_*.csv, 09_evidence/, tools/verify/blind_v2*.py, blind_a1.py, r1_vs_r2.py, build_09.py |
 | 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 ad466d3 (12 on common orchards); D18 2f4fd8d (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md e07a392; step 15 post hoc 744dc41 (test_15 PASS); 07 D17 notes 80a8eb7; run_plan_R2b.md 65461fe; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
+| 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix 0f6011b, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 049a40e (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
@@ -69,11 +70,22 @@
 - 10_methods_facts_v2.md: 14 draft statements wrong/obsolete (W1–W14); 3.8 diagnostics: baseline without 2021 done,
   label-noise bound partly (grid 0–0.3 vs draft 0.1–0.4), four not done.
 
+## Post hoc P1/P2 (evidence: docs/audit/09_primary_results.md section 12, runs/R2b_20261027/results/16_posthoc_calibration/)
+- POST HOC, not in the analysis plan; replaces no planned number. B = 2,000, seed 42. 86 gates |diff| 0 (P1 vs
+  A1_event_time_profile / A1_positive_control; P2 points and two-stage CIs vs MAIN_auc_two_stage = E1's draws).
+- P1 Inc overall: AEF 0.05807022926317462 [0.030649714892209197, 0.1100640015413133], TESSERA 0.048211757060255156
+  [0.03297577356111265, 0.09492787498700324]; by class in 09 §12.1 (chmelnice 75/2,000 replicates undefined).
+- P2: AEF b_fd -0.005477725532018018, Dev_fd 0.013920532583577727 [-0.03459435666832815, 0.06464313769932052],
+  b_p -0.002813999709147319, Dev_p 0.027728763714512272 [-0.02145187411222564, 0.07343683650676305];
+  TESSERA b_fd -0.02123305379158792, Dev_fd 0.03328647373438298 [-0.027800259554581777, 0.07944544936682776],
+  b_p -0.012811252767140114, Dev_p 0.06233376961235815 [-0.009742689381859005, 0.11924547877241794] (P2_trend.csv).
+
 ## Open questions after 3c (user decision)
-1. src/15_district_influence.py:144 reads MAIN_contrast.csv without `float_precision='round_trip'`, so the
-   `pipeline_value` column of E2/Contrast_fd loses the last digit (presentation only; gate unaffected). Fix + rerun 15?
-2. 12's parcel_mean_vs_pmean_V0_scatter.png is byte-identical R2 vs R2b (verified for main by re-render; east-of-18
-   copy UNVERIFIED).
+1. RESOLVED 2026-10-27: 15 reads its reference CSVs with `float_precision='round_trip'` (0f6011b); rerun into R2b changed
+   only the 4 `pipeline_value` cells of lodo_summary.csv; all other 15 outputs byte-identical (RUN_REPORT addendum).
+2. RESOLVED 2026-10-27 (code check, no re-render; 11_r2_vs_r2b.md §4): the east-of-18 scatter plots d_raw 2024 vs pmean_V0
+   2024 of the east-filtered orchards; R2 vs R2b differ by 7 plotted non-common orchards west of 18 deg E, so identity is not
+   implied by the code, only by overplotting (as for the main figure); observed sha256 identical in both runs.
 3. UNVERIFIED items listed at the end of 10_methods_facts_v2.md (S2 reduction grid, SZIF eligibility rules, TMI time
    convention, steps never re-executed: 01, 09, 11 export, CHMU_export, t01/t03 loops).
 

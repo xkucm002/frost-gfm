@@ -310,11 +310,13 @@ def build_posthoc() -> str:
         s.append(md(tab, cols))
     s.append("\n`district_term` = the district's AUC (E1, A1) or contrast (E2, Contrast_fd: rows in the same file).\n")
     s.append("\n### 11.5 Checks\n\n"
-             "- Gate lines (`run_log.txt`): recomputed full estimates equal the planned pipeline values, max |diff| 1.145e-16 (AEF E2).\n"
-             "- `pipeline_value` of E2 and Contrast_fd differs from the `MAIN_contrast.csv` string in the last digit (e.g. AEF E2 "
-             "0.0175820446943624 vs 0.01758204469436242): src/15_district_influence.py:144 reads MAIN_contrast.csv with pandas' default "
-             "float parser, which is not round-trip exact (difference -2.0816681711721685e-17; with `float_precision='round_trip'` the "
-             "string is reproduced). Presentation only; the planned value is the MAIN string (section 2).\n"
+             "- Step 15 was rerun into R2b on 2026-10-27 after 0f6011b (src/15_district_influence.py:143-145 read the reference "
+             "CSVs with `float_precision='round_trip'`; before, `pipeline_value` of E2 and Contrast_fd lost the last digit, e.g. AEF E2 "
+             "0.0175820446943624 vs 0.01758204469436242). After the rerun `pipeline_value` equals the `MAIN_contrast.csv` strings; "
+             "district_weights.csv, lodo.csv and equal_weights.csv are byte-identical to the first R2b run, and in lodo_summary.csv "
+             "only the 4 `pipeline_value` cells changed (`runs/R2b_20261027/RUN_REPORT.md`, Addendum (post hoc)).\n"
+             "- Gate lines (`run_log.txt`, second run block): recomputed full estimates equal the planned pipeline values, max |diff| "
+             "1.353e-16 (AEF E2; first run 1.145e-16 against the truncated value).\n"
              "- Independent check (`tools/verify/lodo_check.py`, written from the definitions; the 15 output files had been read, "
              "src/15_district_influence.py and src/common/district_influence.py had not; log `docs/audit/11_evidence/lodo_check.log`): E1 full, largest share, equal-weight "
              "estimate and all 19 LODO values per model equal `lodo.csv`, max |diff| 0.0 (AEF and TESSERA). AEF most influential "

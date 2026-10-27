@@ -57,6 +57,7 @@ reads `results/10_s2/s2_parcel_scores.csv` and `S2_auc.csv`.
 t02 `tessera_parcel_scores.csv`, `common_population.csv`, `common_eligible_districts.csv`, `lpis_dates.csv`,
 gpkg and the 13/t05 `MAIN_auc_two_stage.csv`, `MAIN_contrast.csv`, `A1_positive_control.csv`; writes
 `results/15_district_influence/` (district weights, LODO, equal weights); runtime S.
+**3c addendum (2026-10-27):** new **post-hoc** step 16 `src/16_posthoc_calibration.py` (not in the analysis plan), after t05 (independent of 15): reads 04 `parcel_scores.csv`, t02 `tessera_parcel_scores.csv`, `common_population.csv`, `common_eligible_districts.csv`, `lpis_dates.csv`, gpkg and the 13/t05 `MAIN_auc_two_stage.csv`, `A1_event_time_profile.csv`, `A1_positive_control.csv`; writes `results/16_posthoc_calibration/` (P1 event-time increment, P2 per-year trend); runtime S (~1 min).
 Steps 03 and 08 do not exist; no trace of them was found anywhere (see 01_inventory.md, B.5).
 
 ## DAG
