@@ -553,7 +553,8 @@ def stability_split_one_set(
     for y in baseline_years:
         arrY = df[loo_col_fmt.format(y=y)].to_numpy()
         resY = agg_eval.stratified_auc_two_stage(arrY, label, district, min_per_class, n_boot, seed)
-        rows.append(dict(parcel_set=set_name, model=model, score=score_primary, metric=metric,
+        # D18 (V3): the pseudo row is labelled with the score it holds (p_Y column)
+        rows.append(dict(parcel_set=set_name, model=model, score=loo_col_fmt.format(y=y), metric=metric,
                           year=y, kind="pseudo", n=n, n_damaged=nd,
                           n_eligible_districts=resY["n_eligible"], auc=resY["auc"],
                           ci_low_fixed=resY["ci_low_fixed"], ci_high_fixed=resY["ci_high_fixed"],

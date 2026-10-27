@@ -160,18 +160,19 @@ DECISION_RULE_VERBATIM = (
     "reported; none is dropped."
 )
 
-# Copied VERBATIM from the task spec, Part 3 (A1).
+# Task-spec text of Part 3 (A1), D18 (2026-10-27): change years as in D6 (v2-F7) and
+# no pass criterion (plan sections 3 and 4.8: A1 is secondary, no binary verdict).
 A1_RULE_VERBATIM = (
     "Positive control. Positives = parcels with culture_change and change_year "
-    "in 2019\u20132024. Negatives = stable_full parcels. Each positive is scored "
+    "in 2020\u20132024 (primary, D6); 2019\u20132024 as sensitivity. Negatives = "
+    "stable_full parcels. Each positive is scored "
     "in its change year Y (loo_d_Y for Y \u2264 2023, d_raw for 2024) and compared "
     "with negatives scored in the same year Y. Strata = (Y, OKRES_KOD, "
     "KULTURANAZ), min 10 positives and 10 negatives per stratum. If fewer "
     "than 5 strata are eligible, fall back to (Y, OKRES_KOD), then to (Y); "
-    "the level used is logged. The pipeline is considered sensitive to "
-    "known parcel-level change for a model if the stratified AUC two-stage "
-    "CI lower bound is > 0.5 for the primary score (parcel-mean cosine "
-    "distance)."
+    "the level used is logged. The stratified AUC and its two-stage CI are "
+    "reported for the primary score (parcel-mean cosine distance); no "
+    "pass/fail verdict is drawn."
 )
 
 # =============================================================================
