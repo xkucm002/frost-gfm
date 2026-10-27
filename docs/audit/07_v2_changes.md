@@ -166,6 +166,15 @@ for (a). The two-stage design is conservative in A for both versions.
 Expected effect: (a) main two-stage CIs (E1, E2, all MAIN rows) somewhat narrower; lower bounds move up
 by a fraction of the width (A: mean width −15 %). (b) A1 positive-control CIs wider (B: +31 %), lower
 bounds move down. Point estimates unchanged by F2.
+Observed in R2 (D17, 2026-10-27; the prediction above is not edited): (b) A1 overall parcel-mean cosine,
+two-stage CIs wider but the lower bounds moved **up**, not down. Sensitivity set 2019-2024 (same positives
+as R1; R1 vs R2 also differ by F3): AEF lower bound 0.6483403795334087 -> 0.6689430408989578, upper
+0.7422924658122473 -> 0.8374619304767185; TESSERA lower 0.6250198255810723 -> 0.6466992784602174, upper
+0.7230310607837718 -> 0.8460944536103567. Primary set 2020-2024 (also F7): AEF [0.654545036966226,
+0.8332075931720487], TESSERA [0.6327726733670103, 0.8441714518535601]. The widening is in the upper bound;
+one district (3704) holds 0.827027 of the A1 n1*n0 weight (09 sections 1.2, 10.3). Sources:
+runs/R1_20261023/results/{13_controls_ci,tessera/t05_controls_ci}/A1_positive_control.csv and the R2
+counterparts, rows overall / parcel_mean_cosine; 08_r1_vs_r2.csv C45a.
 
 ## F4 — decision rule (44e20f3)
 
@@ -228,6 +237,11 @@ config.py; stale texts gone.
 Expected effect: (a) interp_cv.csv RMSE equal or larger (honest CV; v1 1.3869–2.0796 and 1.2664);
 frost_dose_parcels.csv unchanged. (b) gdd_by_year.csv values increase by one day of GDD (diagnostic only).
 (c) C05 and C14 become COMPUTED_BY_CODE.
+Observed in R2 (D17, 2026-10-27; the prediction above is not edited): (a) every one of the 20 RMSE rows of
+interp_cv.csv is **smaller** in R2 than in R1 (R2 - R1 from -0.276882043172062 to -0.007066272476465629);
+tmi 1.3869325745986623-2.079562270282659 -> 1.3793157996559984-2.0679585696835825, event window
+1.2664434015340607 -> 1.2593771290575952. Sources: runs/R1_20261023/results/06_chmi/interp_cv.csv and
+runs/R2_20261023/results/06_chmi/interp_cv.csv col rmse; 08_r1_vs_r2.csv C10b.
 
 ## F5 — AEF grid sensitivity (ab5f02c)
 
