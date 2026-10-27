@@ -52,6 +52,11 @@ writes `results/14_descriptives/`). 00c writes `results/00c/aef_versions.csv`. 1
 13/t05 write `MAIN_decision_rule.csv` (was `MAIN_verdict.csv`), `MAIN_s2_paired.csv` and (v2-F10)
 `MAIN_label_noise_bound.csv`; 04/t02 write the F10 score columns (`fd_*`, `plc_*`, `x21_*`); t05
 reads `results/10_s2/s2_parcel_scores.csv` and `S2_auc.csv`.
+**3c (2026-10-27):** 12 runs on the common orchards (D16). New **post-hoc** step 15
+`src/15_district_influence.py` (D22; not in the analysis plan), after t05: reads 04 `parcel_scores.csv`,
+t02 `tessera_parcel_scores.csv`, `common_population.csv`, `common_eligible_districts.csv`, `lpis_dates.csv`,
+gpkg and the 13/t05 `MAIN_auc_two_stage.csv`, `MAIN_contrast.csv`, `A1_positive_control.csv`; writes
+`results/15_district_influence/` (district weights, LODO, equal weights); runtime S.
 Steps 03 and 08 do not exist; no trace of them was found anywhere (see 01_inventory.md, B.5).
 
 ## DAG
