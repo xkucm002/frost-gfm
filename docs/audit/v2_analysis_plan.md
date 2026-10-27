@@ -119,6 +119,14 @@ of `common_eligible_districts.csv`, the same two-stage draws as E1/E2, B = 2,000
 
 AEF in `results/13_controls_ci/`, TESSERA (cosine only) in `results/tessera/t05_controls_ci/`.
 
+**Correction note to item 15 (dated 2026-10-27; definitions only, formula and numbers unchanged).** In item 15,
+a = P(undamaged | claimed), the share of claimed orchards that were undamaged, and b = P(damaged | unclaimed),
+the share of unclaimed orchards that were damaged. With these mixing shares the observed claimed and unclaimed
+groups are mixtures of damaged and undamaged orchards, and AUC_obs − 0.5 = (1 − a − b)(AUC_true − 0.5), which
+gives U / (1 − a − b). The earlier wording in `src/common/controls.py` (`F10_NOISE_NOTE`, a = P(claimed | undamaged),
+b = P(unclaimed | damaged)) used the reversed conditionals. Only the `assumption` text column of
+`MAIN_label_noise_bound.csv` changes.
+
 ### 7.2 Interpretation rule (fixed now)
 
 - E2 is read as evidence of an event-specific signal **only if E2, Contrast_fd and D_placebo all point in

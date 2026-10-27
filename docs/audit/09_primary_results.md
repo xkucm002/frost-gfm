@@ -290,7 +290,7 @@ AEF, Contrast_fd (`contrast_type` fd (F10a)): estimate 0.00022621875353467935, U
 | 0.3 | 0.07772860535894245 | 0.0906833729187662 | 0.10882004750251945 | 0.1360250593781493 |
 
 
-Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = P(unclaimed | damaged); assumes non-differential label misclassification".
+Assumption column (all rows): "U / (1 - a - b); a = P(undamaged | claimed) = share of claimed orchards that were undamaged, b = P(damaged | unclaimed) = share of unclaimed orchards that were damaged; assumes non-differential label misclassification".
 
 
 
@@ -316,7 +316,7 @@ TESSERA, Contrast_fd (`contrast_type` fd (F10a)): estimate -0.019796160744582902
 | 0.3 | 0.05482345334774098 | 0.06396069557236447 | 0.07675283468683738 | 0.09594104335854672 |
 
 
-Assumption column (all rows): "U / (1 - a - b); a = P(claimed | undamaged), b = P(unclaimed | damaged); assumes non-differential label misclassification".
+Assumption column (all rows): "U / (1 - a - b); a = P(undamaged | claimed) = share of claimed orchards that were undamaged, b = P(damaged | unclaimed) = share of unclaimed orchards that were damaged; assumes non-differential label misclassification".
 
 
 

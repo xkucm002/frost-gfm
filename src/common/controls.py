@@ -755,7 +755,8 @@ def a1_event_time_profile(
 # the same label/district arrays with the same seed, so its draws equal E1/E2's.
 # =============================================================================
 F10_NOISE_RATES = [0.0, 0.1, 0.2, 0.3]
-F10_NOISE_NOTE = ("U / (1 - a - b); a = P(claimed | undamaged), b = P(unclaimed | damaged); "
+F10_NOISE_NOTE = ("U / (1 - a - b); a = P(undamaged | claimed) = share of claimed orchards that were undamaged, "
+                  "b = P(damaged | unclaimed) = share of unclaimed orchards that were damaged; "
                   "assumes non-differential label misclassification")
 
 
