@@ -21,6 +21,7 @@ One prompt per phase. Stop at the end of each phase and report.
 - 3a Verification of R1 vs _frozen → docs/audit/03_comparison.md, 04_claims_ledger.csv, 05_sanity_checks.md
 - 2b v2 fixes, one approved commit each, then run R2 — the manuscript numbers come from R2
 - 3b Verification of R2 and final claims ledger
+- 3c cleanup + post-hoc diagnostics + R2b → manuscript numbers come from R2b
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
