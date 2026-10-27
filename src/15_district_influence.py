@@ -140,9 +140,9 @@ def reference_values(model: str) -> dict:
     """Planned point estimates written by 13 / t05 (for the reproduction gate)."""
     d = REF_DIRS[model]
     c = COLS[model]
-    auc = pd.read_csv(d / "MAIN_auc_two_stage.csv")
-    con = pd.read_csv(d / "MAIN_contrast.csv")
-    a1 = pd.read_csv(d / "A1_positive_control.csv")
+    auc = pd.read_csv(d / "MAIN_auc_two_stage.csv", float_precision="round_trip")
+    con = pd.read_csv(d / "MAIN_contrast.csv", float_precision="round_trip")
+    a1 = pd.read_csv(d / "A1_positive_control.csv", float_precision="round_trip")
     e1 = auc[(auc["model"] == model) & (auc["score"] == c["ref_e1"]) & (auc["metric"] == "cosine")
              & (auc["kind"] == "event") & (auc["year"] == EVENT_YEAR)]
     e2 = con[(con["model"] == model) & (con["score"] == "d_event_m") & (con["metric"] == "cosine")
