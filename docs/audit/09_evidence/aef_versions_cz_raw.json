@@ -1,0 +1,1772 @@
+{
+ "type": "FeatureCollection",
+ "columns": {},
+ "version": 1771960803680511,
+ "id": "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x0430y5hd31oo5ozh",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "x0430y5hd31oo5ozh",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x0q2pr18l5xds3cle",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x0q2pr18l5xds3cle",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x0zx5mk55uf8mn438",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x0zx5mk55uf8mn438",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x1drw4wkx8mdk535n",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x1drw4wkx8mdk535n",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x1mspmw7gj3k231fr",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x1mspmw7gj3k231fr",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x1n0rrvwbzcbfu82i",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x1n0rrvwbzcbfu82i",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x1rvbfbfla7fy41lv",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x1rvbfbfla7fy41lv",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x2mnljzyr3zs2sxka",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x2mnljzyr3zs2sxka",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x2uz4k7ep49i16vf5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x2uz4k7ep49i16vf5",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x2xjfup1j2q6mdgbj",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x2xjfup1j2q6mdgbj",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x3fkfuc21a2b328ne",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x3fkfuc21a2b328ne",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x3vvqlaaem3sw0gis",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x3vvqlaaem3sw0gis",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x4050kmh6xrvv9d0s",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x4050kmh6xrvv9d0s",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x4jepkntet27vmgl3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x4jepkntet27vmgl3",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x6092xs08oknx48cy",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x6092xs08oknx48cy",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x6aekvb3t3habced8",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x6aekvb3t3habced8",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x6n21ztvlqs2xcfg3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x6n21ztvlqs2xcfg3",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x6rto7929zq09dedh",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x6rto7929zq09dedh",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x84da3hom11kl21np",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x84da3hom11kl21np",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x86qsy29pvfvd3xgu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x86qsy29pvfvd3xgu",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x87hkde2u9wmmwhyo",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "x87hkde2u9wmmwhyo",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x89w0xnt3uaz9tkjq",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x89w0xnt3uaz9tkjq",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x8akf3lqjpatj2c4y",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x8akf3lqjpatj2c4y",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x8b2l0q0s4v496ep0",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "x8b2l0q0s4v496ep0",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x8wxss47872l2dpiq",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x8wxss47872l2dpiq",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x9grhmxi5ogzgct21",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "x9grhmxi5ogzgct21",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x9iolljwyvwxbt922",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x9iolljwyvwxbt922",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x9iwbgwy1p6uo0mh3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x9iwbgwy1p6uo0mh3",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "x9toyyn0mzikrj0vu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "x9toyyn0mzikrj0vu",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xa20h6ajaxnto7uv8",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xa20h6ajaxnto7uv8",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xb308j65xf8av64cx",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xb308j65xf8av64cx",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xbbw9qk5l5u8lg35n",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xbbw9qk5l5u8lg35n",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xblj1x0qxyv5hwcc5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xblj1x0qxyv5hwcc5",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xbo2eddvfdo7uz4o6",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xbo2eddvfdo7uz4o6",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xc86cmbgnmnuubfb9",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xc86cmbgnmnuubfb9",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xcaxg6us7mxw1m639",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xcaxg6us7mxw1m639",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xcn7gmqzbgbqmz3vr",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xcn7gmqzbgbqmz3vr",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xcneq89ccro1khyc8",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xcneq89ccro1khyc8",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xctrqwjaem2j08mv5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xctrqwjaem2j08mv5",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xdazg911s0k62z5jn",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xdazg911s0k62z5jn",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xdcmutfdyww0gp5in",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xdcmutfdyww0gp5in",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xdff1wjqh6uyrgzkg",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xdff1wjqh6uyrgzkg",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xdr1n6vgp8b33o995",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xdr1n6vgp8b33o995",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xe7wuetwuiebh5aax",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xe7wuetwuiebh5aax",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xehdty7delhfbl4kz",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xehdty7delhfbl4kz",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xeofu12aqm7jlo053",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xeofu12aqm7jlo053",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xetmbyjnyh1z9ot7r",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xetmbyjnyh1z9ot7r",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xeu8zrhjhadc7zyxj",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xeu8zrhjhadc7zyxj",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xexklh1lrhlp7y5f3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xexklh1lrhlp7y5f3",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xez8k9j2v6la71c5x",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xez8k9j2v6la71c5x",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xfrtn196rblwi0eqs",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xfrtn196rblwi0eqs",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xfv2igen7fvolrh38",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xfv2igen7fvolrh38",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xg9oudzpvcafp8cq5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xg9oudzpvcafp8cq5",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xgkf9hx2mpepn8wm7",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xgkf9hx2mpepn8wm7",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xh9q5k0asehq21osm",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xh9q5k0asehq21osm",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xhayzq68zkxi17giw",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xhayzq68zkxi17giw",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xhja0quuf79vf38th",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xhja0quuf79vf38th",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xhw5vufc3mxiyo30h",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xhw5vufc3mxiyo30h",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xigmo5slzpc5mya4b",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xigmo5slzpc5mya4b",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xiihrjt0yzc3c6vh7",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xiihrjt0yzc3c6vh7",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xitpczyeeuajkv060",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xitpczyeeuajkv060",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xiu6qkfzxxvi2dwfq",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xiu6qkfzxxvi2dwfq",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xiztymzzrjexqalrw",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xiztymzzrjexqalrw",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xj1khdcu92kkcrqff",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xj1khdcu92kkcrqff",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xjjj62q66qkl4l6yt",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xjjj62q66qkl4l6yt",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xjwnej8glbuxj4m6r",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xjwnej8glbuxj4m6r",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xjy5ra7hje04jaig9",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xjy5ra7hje04jaig9",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xk18g1rlw4kbdvad1",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xk18g1rlw4kbdvad1",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xkbr7yr3w05jlu3to",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xkbr7yr3w05jlu3to",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xko47bf2ogysyti1x",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xko47bf2ogysyti1x",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xkq99ix9ucffodx4c",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xkq99ix9ucffodx4c",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xkrhjerrjtpeuweas",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xkrhjerrjtpeuweas",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xl6iqnc9wxhtkz261",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xl6iqnc9wxhtkz261",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xl7tyev20gmqyhoiv",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xl7tyev20gmqyhoiv",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xlb35t4gh7v8jp2ah",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xlb35t4gh7v8jp2ah",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xldh6nq4lyi5v83su",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xldh6nq4lyi5v83su",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xljaxmfkw9ca9y2r6",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xljaxmfkw9ca9y2r6",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xlpttd582hw6sjuhp",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xlpttd582hw6sjuhp",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xlqe7mr9vanoqdhup",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xlqe7mr9vanoqdhup",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xmo330s6o8tt3cs9l",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xmo330s6o8tt3cs9l",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xn2ima1c4ancz03uu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xn2ima1c4ancz03uu",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xolp1b87q0reykqav",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xolp1b87q0reykqav",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xpbbatc38ymquiwfr",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xpbbatc38ymquiwfr",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xpo6fwddekv4ayfqy",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xpo6fwddekv4ayfqy",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xpstv4xd0ag0u3g99",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xpstv4xd0ag0u3g99",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xpx4pbpmfimqo4dtu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xpx4pbpmfimqo4dtu",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xpxog816ww8u1rhs5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xpxog816ww8u1rhs5",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xq8aose4jd9b1btm3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xq8aose4jd9b1btm3",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xqliiueufp3lrg8tb",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xqliiueufp3lrg8tb",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xqvf1pxumzeuhk223",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xqvf1pxumzeuhk223",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xqzmqzh8yptmamw6i",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xqzmqzh8yptmamw6i",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xreofreaimw0ggwgu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xreofreaimw0ggwgu",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xrk28boj9mzecb5cg",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xrk28boj9mzecb5cg",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xrxmuvf7d3ipxcnkd",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xrxmuvf7d3ipxcnkd",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xs5hl3skbowqlmssu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xs5hl3skbowqlmssu",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xskad2ls3ay6nr1vg",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xskad2ls3ay6nr1vg",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xssl80pmbhrynt3xy",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xssl80pmbhrynt3xy",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xt4bhq60mp9dbrcwd",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xt4bhq60mp9dbrcwd",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xt65l5am582f51a0x",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xt65l5am582f51a0x",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xtahieprgx5o9hcyi",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xtahieprgx5o9hcyi",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xtf1c4fezctz9pnk1",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xtf1c4fezctz9pnk1",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xtxa9d11wyei1vbja",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xtxa9d11wyei1vbja",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xu683pixavq3g0rec",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xu683pixavq3g0rec",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xugkc5owqj7mishvp",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xugkc5owqj7mishvp",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xupg3b95lwi8ja06v",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xupg3b95lwi8ja06v",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xv22nnagpkkfb2nyy",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xv22nnagpkkfb2nyy",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvamlqz3fupd92qgo",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xvamlqz3fupd92qgo",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvl8i46ycdu2cs6h1",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xvl8i46ycdu2cs6h1",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvn9hret49lm84ugh",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xvn9hret49lm84ugh",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvp3trpf4w1co30ev",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xvp3trpf4w1co30ev",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvs848yp1a0i1mjus",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xvs848yp1a0i1mjus",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xvznd5he7rdqnsr1u",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xvznd5he7rdqnsr1u",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xw1f38ll142fnkek3",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xw1f38ll142fnkek3",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xw9bqbj6eqa01how4",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xw9bqbj6eqa01how4",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xwaub9pqh38h8uoa5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xwaub9pqh38h8uoa5",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xwgdaaayapudbe7km",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xwgdaaayapudbe7km",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xwytlqyopwqi8uz3b",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xwytlqyopwqi8uz3b",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xxwzj2s9qmp4lvtmu",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xxwzj2s9qmp4lvtmu",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xy17dx1etamwuk2um",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xy17dx1etamwuk2um",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xy43lm6f8ztuy4s31",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xy43lm6f8ztuy4s31",
+    "time_end": 1609459200000,
+    "time_start": 1577836800000,
+    "year": 2020
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xytmjn12gxji3yor5",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xytmjn12gxji3yor5",
+    "time_end": 1640995200000,
+    "time_start": 1609459200000,
+    "year": 2021
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xytrr6fiq3g6lrvcj",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32632",
+    "system_index": "xytrr6fiq3g6lrvcj",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xyzk0kgy3z5fugk94",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xyzk0kgy3z5fugk94",
+    "time_end": 1704067200000,
+    "time_start": 1672531200000,
+    "year": 2023
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xz9w5xf2se4r05y4t",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xz9w5xf2se4r05y4t",
+    "time_end": 1735689600000,
+    "time_start": 1704067200000,
+    "year": 2024
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xzki14tszntt5cg0x",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32633",
+    "system_index": "xzki14tszntt5cg0x",
+    "time_end": 1672531200000,
+    "time_start": 1640995200000,
+    "year": 2022
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "id": "xzq57037sym507843",
+   "properties": {
+    "DATASET_VERSION": "1.0",
+    "MODEL_VERSION": "2.1",
+    "crs_A00": "EPSG:32634",
+    "system_index": "xzq57037sym507843",
+    "time_end": 1577836800000,
+    "time_start": 1546300800000,
+    "year": 2019
+   }
+  }
+ ]
+}
