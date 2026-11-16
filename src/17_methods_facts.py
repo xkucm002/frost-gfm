@@ -354,7 +354,9 @@ def station_network(com: pd.DataFrame, gpkg, fd: pd.DataFrame) -> None:
     cols = ["kind", "field", "element", "window", "year", "window_start", "window_end", "station_set",
             "n_stations", "n_stations_with_position", "n_zero_nn", "population", "KULTURANAZ", "n",
             "n_nan_dropped", "median_km", "p10_km", "p90_km", "min_km", "max_km"]
-    save(df[cols], "station_network.csv")
+    df = df[cols].astype({c: "Int64" for c in ("year", "n_stations", "n_stations_with_position", "n_zero_nn",
+                                               "n", "n_nan_dropped")})       # integers with empty cells
+    save(df, "station_network.csv")
 
 
 # =============================================================================
