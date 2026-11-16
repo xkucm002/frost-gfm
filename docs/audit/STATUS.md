@@ -12,6 +12,7 @@
 | 3b Verification of R2 | done | 2026-10-23 | 08_r1_vs_r2.csv (79 rows; expected effect yes 34 / no 2 / n.a. 43), 09_primary_results.md, 09_blind_v2_*.csv, 09_evidence/, tools/verify/blind_v2*.py, blind_a1.py, r1_vs_r2.py, build_09.py |
 | 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 ad466d3 (12 on common orchards); D18 2f4fd8d (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md e07a392; step 15 post hoc 744dc41 (test_15 PASS); 07 D17 notes 80a8eb7; run_plan_R2b.md 65461fe; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
 | 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix 0f6011b, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 049a40e (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
+| 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) 1fb83b7 + 11cd75c (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 7f4e3a6 (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
@@ -80,14 +81,27 @@
   TESSERA b_fd -0.02123305379158792, Dev_fd 0.03328647373438298 [-0.027800259554581777, 0.07944544936682776],
   b_p -0.012811252767140114, Dev_p 0.06233376961235815 [-0.009742689381859005, 0.11924547877241794] (P2_trend.csv).
 
+## Phase 4a results (evidence: docs/audit/11_methods_facts_addendum.md, runs/R2b_20261027/results/17_methods_facts/)
+- Descriptive only (D23-D25): no AUC, contrast, bootstrap, model fit or p-value; runs/R2b_20261027 unchanged except the 7
+  new 17 files and ee_calls_17.log (sha256 of all 184 earlier files equal before / after).
+- LPIS 2024-12-31, all → ≥ 1,000 m²: vinice 12,431 → 11,470, ovocný sad 5,191 → 4,800, chmelnice 2,453 → 2,448 (20,075 → 18,718;
+  32554.193982437682 → 32462.155526737344 ha geometric). Gate: frame and geom_area_m2 of the gpkg reproduced (max |diff| 0.0).
+- CHMI: qualifying-station counts equal interp_cv.csv (20/20); inter-station NN median TMI 2024 and event window
+  11.655535405593692 km; parcel → nearest station (common) 7.878364951032653 km (recomputed = 06, max |diff| 0.0).
+- Event window, common orchards, TMI minimum median: claimed −3.2 °C, unclaimed −2.4 °C (rounded in the release audit: disclosure control).
+- EE: all 126 AEF tiles in the Czechia bbox (21 per year) are 1.0 / 2.1; the S2 parcel values were reduced on an EPSG:4326
+  grid at 10 m scale (8.983152841195215e-05°, ≈ 6.4-6.6 × 9.99 m), 20 m bands by nearest neighbour; probe reproduces the
+  2024 export of 3 orchards (max |diff| 1.7763568394002505e-15).
+- No district boundary layer in data/raw (district names unavailable); no CHMI document defines the TMI 20:00 period;
+  meta4.csv defines QUALITY codes 2 (Poor, do not use) and 4 (Missing); SVAZITOST unit UNVERIFIED.
+
 ## Open questions after 3c (user decision)
 1. RESOLVED 2026-10-27: 15 reads its reference CSVs with `float_precision='round_trip'` (0f6011b); rerun into R2b changed
    only the 4 `pipeline_value` cells of lodo_summary.csv; all other 15 outputs byte-identical (RUN_REPORT addendum).
 2. RESOLVED 2026-10-27 (code check, no re-render; 11_r2_vs_r2b.md §4): the east-of-18 scatter plots d_raw 2024 vs pmean_V0
    2024 of the east-filtered orchards; R2 vs R2b differ by 7 plotted non-common orchards west of 18 deg E, so identity is not
    implied by the code, only by overplotting (as for the main figure); observed sha256 identical in both runs.
-3. UNVERIFIED items listed at the end of 10_methods_facts_v2.md (S2 reduction grid, SZIF eligibility rules, TMI time
-   convention, steps never re-executed: 01, 09, 11 export, CHMU_export, t01/t03 loops).
+3. UNVERIFIED items listed at the end of 10_methods_facts_v2.md: updated in 11_methods_facts_addendum.md section 4 (phase 4a).
 
 ## Phase 3b results (evidence: docs/audit/09_primary_results.md, 09_blind_v2_comparison.csv)
 - Blind recomputation (tools/verify/blind_v2.py, written before reading 13/t05 outputs; 09 §1.1): points max |Δ|

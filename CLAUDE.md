@@ -22,6 +22,7 @@ One prompt per phase. Stop at the end of each phase and report.
 - 2b v2 fixes, one approved commit each, then run R2 — the manuscript numbers come from R2
 - 3b Verification of R2 and final claims ledger
 - 3c cleanup + post-hoc diagnostics + R2b → manuscript numbers come from R2b
+- 4a Methods facts → docs/audit/11_methods_facts_addendum.md
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
