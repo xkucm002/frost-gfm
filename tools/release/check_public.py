@@ -147,6 +147,7 @@ PATH_RES = [
     re.compile(r"[A-Za-z]:\\\\?Users\\\\?"),
     re.compile(r"/tmp/claude-\d+"),
     re.compile(r"-home-[a-z][a-z0-9_]*-"),
+    re.compile(r"projects/home-(?!<)[a-z][a-z0-9_]*-"),   # Cursor project folder named after the home directory
     re.compile(r"OneDrive\x20-\x20"),                 # cloud-drive folder (written so this file does not match)
 ]
 SECRET_RES = [
