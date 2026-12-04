@@ -56,7 +56,9 @@ Value-interval rule
                    (chance matches in some of the ~265 columns would make the test noise).
     Integers, values followed by '%' (shares), values after <, >, <=, >= (thresholds) and
     section numbers ('Section 4.1', the 'section' column of a ledger) are not tested. In
-    CSV files a row (not a physical line) is the unit of the text rule.
+    CSV files a row (not a physical line) is the unit of the text rule. Columns named iqr
+    (or *_iqr) are not tested: an interquartile range is the difference of two order
+    statistics, not the value of one parcel (user decision of 2026-12-04).
 
 Usage
     .venv/bin/python -B tools/release/check_public.py
@@ -170,6 +172,7 @@ ID_COL = re.compile(r"(?i)^(id_dpb|id|zkod_dpb|ctverec|nkod_dpb|geometry|geom)$"
 DEC_RE = re.compile(r"(?<![\w.])(?<![<>≤≥]\s)(?<![<>≤≥=]=\s)(?<![<>≤≥])(?<!ection )(?<!§)(?<!§ )([-−+]?)(\d+)\.(\d+)(?:[eE]([-+]?\d+))?"
                     r"(?![\w.])(?!\s?%)")
 SKIP_VALUE_COL = re.compile(r"(?i)^(section|claim_id|sec|ms_section)$")
+NOT_PARCEL_VALUE_COL = re.compile(r"(?i)^(.*_)?iqr$")   # difference of two order statistics
 CLASS_WORDS = {"ovocný sad": re.compile(r"(?i)orchard|ovocn"), "vinice": re.compile(r"(?i)vineyard|vinice"),
                "chmelnice": re.compile(r"(?i)hop garden|chmel")}
 YEAR_RE = re.compile(r"\b(2019|2020|2021|2022|2023|2024)\b")
@@ -381,7 +384,7 @@ class Scanner:
             header = next(rd)
         except (StopIteration, csv.Error):
             return
-        keep = [not SKIP_VALUE_COL.match(h.strip()) for h in header]
+        keep = [not (SKIP_VALUE_COL.match(h.strip()) or NOT_PARCEL_VALUE_COL.match(h.strip())) for h in header]
         start = rd.line_num + 1
         try:
             for row in rd:
@@ -460,6 +463,8 @@ class Scanner:
                 year = int(str(row["year"]).strip()[:4])
             for c in cols:
                 if not (claim_row or CLAIM_NAMED_COL.search(c)) or CLAIM_COUNT_COL.match(c) or CLAIM_N_COL.match(c):
+                    continue
+                if NOT_PARCEL_VALUE_COL.match(c):
                     continue
                 m = DEC_RE.fullmatch(str(row[c]).strip())
                 if m is None:
