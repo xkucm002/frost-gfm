@@ -115,7 +115,7 @@ PROBE_ID_ALLOW = {
 }
 # (path glob, column): an aggregated table whose claim column is a group key.
 GROUP_KEY_ALLOW = {
-    ("data/derived/*/10_s2/S2_ndvi_timecourse.csv", "label"):
+    ("data/derived/R2b_20261027/results/10_s2/S2_ndvi_timecourse.csv", "label"):
         "group key damaged / undamaged of 16 window x period medians",
 }
 # (path, token): published decimals that are not statistics of parcels (reviewed by hand).
