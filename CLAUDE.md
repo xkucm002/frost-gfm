@@ -4,7 +4,7 @@
 Research code for the article "Do annual geospatial foundation-model embeddings detect
 false-spring frost damage? A national parcel-level benchmark" (M. Kučera).
 It benchmarks annual AlphaEarth Foundations embeddings (AEF, GEE
-`GOOGLE/SATELLITE_EMBEDDING_V1_ANNUAL`) and TESSERA v1.1 embeddings (geotessera),
+`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`) and TESSERA v1.1 embeddings (geotessera),
 plus Sentinel-2 NDVI/CIre and CHMI station frost doses, against SZIF "Spring frosts 2024"
 (Jarní mrazy 2024) parcel claims on LPIS orchards. Vineyards and hop gardens are context.
 Years 2019–2024: 2024 = event year, 2019–2023 = baseline and pseudo-event years.
@@ -26,7 +26,7 @@ One prompt per phase. Stop at the end of each phase and report.
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
-## Repository map (WSL: <repo>)
+## Repository map (repository root; developed in WSL)
 - config.py — configuration (paths, parameters); verify its role in Phase 1
 - src/NN_*.py — numbered pipeline scripts. Numbering is NOT guaranteed to be the execution
   order; 03 and 08 are missing; 00* and 02a are diagnostics
