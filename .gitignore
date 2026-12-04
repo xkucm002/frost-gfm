@@ -24,6 +24,6 @@ docs/prompts/prompt_final_v5.md
 *:Zone.Identifier
 # Figures: per-parcel map data and the superseded Fig. 5 layout are not published.
 figures/fig01_study_area_data.csv
-figures/fig05_sentinel2_vs_embeddings.*
+figures/fig05_sentinel2_vs_embeddings*
 # Outputs of tools/manuscript/ reruns
 tools/manuscript/out/
