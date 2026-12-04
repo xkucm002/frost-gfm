@@ -1,11 +1,11 @@
 # Data and outputs (not versioned; see docs/audit/00_manifest_original.csv).
 # data/derived/ holds the anonymised published tables (docs/DATA_DICTIONARY.md) and is versioned.
-data/*
-!data/derived/
-results/
-outputs/
-runs/
-_frozen/
+/data/*
+!/data/derived/
+/results/
+/outputs/
+/runs/
+/_frozen/
 # Python
 __pycache__/
 .venv/
@@ -17,9 +17,9 @@ CLAUDE.local.md
 # EE credentials live outside the repo (~/.config/earthengine/credentials).
 # Not published (release audit, 2026-12-04): working material that contains parcel-level
 # values or manuscript drafts; Windows download markers.
-V5_materials/
-manuscript_review/
-reports/
+/V5_materials/
+/manuscript_review/
+/reports/
 docs/prompts/prompt_final_v5.md
 *:Zone.Identifier
 # Figures: per-parcel map data and the superseded Fig. 5 layout are not published.
