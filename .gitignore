@@ -1,5 +1,7 @@
-# Data and outputs (not versioned; see docs/audit/00_manifest_original.csv)
-data/
+# Data and outputs (not versioned; see docs/audit/00_manifest_original.csv).
+# data/derived/ holds the anonymised published tables (docs/DATA_DICTIONARY.md) and is versioned.
+data/*
+!data/derived/
 results/
 outputs/
 runs/
@@ -13,3 +15,15 @@ CLAUDE.local.md
 .claude/settings.local.json
 # Secrets: the Phase 0 scan (docs/audit/00_environment.md) found no credential files in the repo.
 # EE credentials live outside the repo (~/.config/earthengine/credentials).
+# Not published (release audit, 2026-12-04): working material that contains parcel-level
+# values or manuscript drafts; Windows download markers.
+V5_materials/
+manuscript_review/
+reports/
+docs/prompts/prompt_final_v5.md
+*:Zone.Identifier
+# Figures: per-parcel map data and the superseded Fig. 5 layout are not published.
+figures/fig01_study_area_data.csv
+figures/fig05_sentinel2_vs_embeddings.*
+# Outputs of tools/manuscript/ reruns
+tools/manuscript/out/
