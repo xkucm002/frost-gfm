@@ -5,23 +5,30 @@ Nic neukládá, jen reportuje shodu. Nepokračuj k joinu, dokud tohle
 nevrátí jasný výsledek.
 """
 
+import csv
 import sys
 from pathlib import Path
 
 import geopandas as gpd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for config.py
-from config import LPIS_SHP  # noqa: E402
+from config import LPIS_SHP, RAW_DIR  # noqa: E402
 
 SHP_PATH = str(LPIS_SHP)
 
-# Známé páry (čtverec, [DPB kódy]) přímo ze SZIF exportu - pro ruční ověření
-KNOWN = {
-    "[redacted: parcel ID]": ["2706/6", "2706/33", "3705/6", "2706/19", "2601/4", "2706/7"],
-    "[redacted: parcel ID]": ["0706/10", "1804/11", "1703/33", "1703/31", "0802/3",
-                 "0706/18", "0706/16", "1724/2", "1804/13", "0706/14",
-                 "1724/1", "1703/41"],
-}
+# Známé páry (čtverec, [DPB kódy]) přímo ze SZIF exportu - pro ruční ověření.
+# Release 2026-12-04: páry se čtou za běhu ze SZIF CSV (v kódu nejsou žádné kódy parcel):
+# první dva čtverce v pořadí souboru a kódy jejich prvních 6 a 12 záznamů
+# (totéž, co bylo dříve zapsáno ručně).
+def _known_pairs(n_codes=(6, 12)):
+    with open(RAW_DIR / "szif_jarni_mrazy_2024.csv", encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    squares = list(dict.fromkeys(r["ctverec"].strip() for r in rows))[:len(n_codes)]
+    return {sq: [r["zkod_dpb"].strip() for r in rows if r["ctverec"].strip() == sq][:k]
+            for sq, k in zip(squares, n_codes)}
+
+
+KNOWN = _known_pairs()
 
 print("Nacitam atributy shapefilu (bez geometrie)...")
 gdf = gpd.read_file(SHP_PATH, ignore_geometry=True,
