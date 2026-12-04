@@ -1,0 +1,75 @@
+figure,quantity,expected,found,tolerance,status
+counts,common population (parcels),18633,18633,exact,PASS
+counts,vineyards (parcels),11428,11428,exact,PASS
+counts,orchards (parcels),4792,4792,exact,PASS
+counts,hop gardens (parcels),2413,2413,exact,PASS
+counts,claimed orchards,2219,2219,exact,PASS
+counts,eligible districts,19,19,exact,PASS
+counts,orchards in eligible districts,3040,3040,exact,PASS
+Fig1,common-population ID_DPB found in LPIS gpkg; CRS EPSG:5514,consistent,18633 of 18633; EPSG:5514; 18718 features,gate,PASS
+Fig1,qualifying TMI stations 2024 = interp_cv.csv; all with position,consistent,"255 recomputed, 255 in interp_cv.csv, 255 with position",gate,PASS
+Fig1,input file: okres boundaries (OKRESY_P),"file in repository, EPSG:5514",data/external/ruian/1/OKRESY_P.shp; EPSG:5514,exists,PASS
+Fig1,input file: kraj boundaries (VUSC_P),"file in repository, EPSG:5514",data/external/ruian/1/VUSC_P.shp; EPSG:5514,exists,PASS
+Fig1,input file: Czechia outline (STATY_P),"file in repository, EPSG:5514",data/external/ruian/1/STATY_P.shp; EPSG:5514,exists,PASS
+Fig1,state layer has 1 feature; kraj layer has Prague (KOD 19),consistent,1 state feature (Česká republika); VUSC KOD 19 = ['Hlavní město Praha'],gate,PASS
+Fig1,distinct OKRES_KOD in common population,75,75,exact,PASS
+Fig1,OKRES_KOD matched to RÚIAN OKRESY_P.KOD (all districts),75 of 75,75 of 75; unmatched: none,exact,PASS
+Fig1,eligible districts matched to RÚIAN KOD,19,19,exact,PASS
+Fig1,districts with orchards matched to RÚIAN KOD,75,75,exact,PASS
+Fig1,districts with orchards (common population),75,75,exact,PASS
+Fig3,medians/quartiles from frost_dose_parcels.csv = step 17 season_by_year_class.csv,consistent,"18 rows, max |diff| 0",gate,PASS
+Fig3,"every common orchard has a value in every year (n = 4,792, 0 NaN)",consistent,"n per (year, variable) 4792-4792; NaN 0",gate,PASS
+Fig3,GDD 2024 (median),300,300.16029748285985,±0.5,PASS
+Fig3,GDD 2019-2023 (medians),67 to 135,67.12340084370005 to 135.22547170969227,±0.5,PASS
+Fig3,air-frost dose 2024,6.7,6.680305180230381,±0.5,PASS
+Fig3,air-frost dose 2019,4,4.002810140678495,±0.5,PASS
+Fig3,air-frost dose 2020-2023,15 to 23,14.913997272485194 to 22.74724838375704,±0.5,PASS
+Fig3,ground-level dose 2024,25,25.075218496542654,±0.5,PASS
+Fig3,ground-level dose 2019-2023,35 to 97,35.47551623759948 to 96.72027792660954,±0.5,PASS
+Fig4,AEF m̄ 2024,"0.519 [0.469, 0.577]","0.5194952090099698 [0.4690549345136519, 0.5767030264283335]",±0.0005,PASS
+Fig4,TESSERA m̄ 2024,"0.581 [0.525, 0.625]","0.5813418003781085 [0.5250053420532047, 0.6251973697818519]",±0.0005,PASS
+Fig4,TESSERA p_2019,"0.577 [0.526, 0.616]","0.5770194063373568 [0.5257842873554719, 0.6162381876936979]",±0.0005,PASS
+Fig4,TESSERA p_2023,"0.527 [0.486, 0.575]","0.5274128653836831 [0.48614541423661584, 0.5750078061686876]",±0.0005,PASS
+Fig4,AEF p_Y 2019-2023 (range),0.488 to 0.506,0.4876387609675699 to 0.5061886987574127,±0.0005,PASS
+Fig4,AEF V0 pixel mean 2024,"0.54 [0.491, 0.595]","0.5398629760692876 [0.4908677904135832, 0.5947135880365529]",±0.0005,PASS
+Fig4,TESSERA V0 pixel mean 2024,"0.595 [0.539, 0.637]","0.5951411443437232 [0.5391167543739768, 0.6369953044277182]",±0.0005,PASS
+Fig4,"V0 pixel-mean AUC and two-stage CI present for every year 2019-2024, both products",consistent,"12 rows, 12 complete",gate,PASS
+Fig5,"S2 side (AUC, CI, n, districts) identical in the AEF and TESSERA paired files",consistent,12 rows,gate,PASS
+Fig5,S2 AUC (12 scores),0.459 to 0.478,0.45890207035544156 to 0.47835436591024844,±0.0005,PASS
+Fig5,S2 CI lower bounds,0.407 to 0.437,0.40668764517071027 to 0.4370092587982471,±0.0005,PASS
+Fig5,S2 CI upper bounds,0.51 to 0.551,0.5096274142275905 to 0.5509318901702737,±0.0005,PASS
+Fig5,paired AEF m̄ AUC,0.52 to 0.528,0.5196003136696928 to 0.5282925529890787,±0.0005,PASS
+Fig5,paired TESSERA m̄ AUC,0.548 to 0.582,0.5484838768779773 to 0.5823820284682671,±0.0005,PASS
+FigS8,S2 − AEF,-0.069 to -0.041,-0.06856235016553142 to -0.0412459477594444,±0.0005,PASS
+FigS8,S2 − TESSERA,-0.112 to -0.074,-0.11187821855016694 to -0.07403123854891902,±0.0005,PASS
+FigS8,S2 − TESSERA intervals excluding 0 (of 12),9,9,exact,PASS
+Fig5,districts per score,17 to 19,17 to 19,exact,PASS
+Fig6,p_Y medians/quartiles = 04 descriptive_by_class.csv and t02 T_year_level.csv,consistent,"30 rows, max |diff| 0",gate,PASS
+Fig6,NaN scores in the common population (dropped and counted),consistent,0 NaN,gate,PASS
+Fig6,AEF vineyards m̄ 2024,0.035,0.03523234405815702,±0.0005,PASS
+Fig6,AEF vineyards p_2021,0.037,0.037344018609658025,±0.0005,PASS
+Fig6,AEF vineyards other baseline years,0.023 to 0.031,0.022593475224445714 to 0.030906748612374413,±0.0005,PASS
+Fig6,AEF hop gardens p_2021,0.067,0.06689196989922985,±0.0005,PASS
+Fig6,AEF hop gardens other baseline years,0.021 to 0.026,0.02092260772287624 to 0.02575485087609286,±0.0005,PASS
+Fig6,AEF hop gardens m̄ 2024,0.023,0.022776693339460797,±0.0005,PASS
+Fig6,TESSERA hop gardens p_2021,0.145,0.14471582042531428,±0.0005,PASS
+Fig6,TESSERA hop gardens other baseline years,0.07 to 0.093,0.07028158708756305 to 0.09272704785539809,±0.0005,PASS
+Fig6,TESSERA hop gardens m̄ 2024,0.079,0.07893728051730428,±0.0005,PASS
+Fig6,TESSERA vineyards p_2022,0.114,0.11440068290623179,±0.0005,PASS
+Fig6,TESSERA orchards p_2022,0.077,0.07677308412396044,±0.0005,PASS
+Fig6,AEF orchards m̄ 2024,0.025,0.025239526115425924,±0.0005,PASS
+Fig6,AEF orchards baseline years,0.02 to 0.04,0.02026834983165332 to 0.03955643398710218,±0.0005,PASS
+Fig6,TESSERA orchards m̄ 2024,0.066,0.06613907262135149,±0.0005,PASS
+Fig6,TESSERA orchards baseline years,0.057 to 0.077,0.05667560338907396 to 0.07677308412396044,±0.0005,PASS
+Fig7,profile k = 0 = A1_positive_control.csv primary overall AUC,consistent,AEF |diff| 0; TESSERA |diff| 0,gate,PASS
+counts,AEF positive control k = 0: strata,52,52,exact,PASS
+counts,AEF positive control k = 0: districts,12,12,exact,PASS
+counts,TESSERA positive control k = 0: strata,52,52,exact,PASS
+counts,TESSERA positive control k = 0: districts,12,12,exact,PASS
+Fig7,AEF k = 0,"0.691 [0.655, 0.833]","0.6906797098462075 [0.654545036966226, 0.8332075931720487]",±0.0005,PASS
+Fig7,TESSERA k = 0,"0.666 [0.633, 0.844]","0.6661851752549068 [0.6327726733670103, 0.8441714518535601]",±0.0005,PASS
+Fig7,AEF k = −1,"0.654 [0.634, 0.768]","0.6540110309177594 [0.6341849788052003, 0.7675018740361693]",±0.0005,PASS
+Fig7,TESSERA k = −1,"0.65 [0.61, 0.781]","0.6497500212387881 [0.6100167277259572, 0.7812370226514029]",±0.0005,PASS
+Fig7,AEF k = +1,"0.633 [0.601, 0.71]","0.6326349111545737 [0.6012060664396492, 0.7095449650759232]",±0.0005,PASS
+Fig7,TESSERA k = +1,"0.594 [0.557, 0.744]","0.5939382280831872 [0.5567480846815172, 0.7441767400979215]",±0.0005,PASS
+Fig7,k = ±2 points (both products),0.58 to 0.649,0.5795075200249319 to 0.6486979034316993,±0.0005,PASS

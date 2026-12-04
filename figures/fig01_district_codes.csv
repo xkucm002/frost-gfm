@@ -1,0 +1,76 @@
+OKRES_KOD,n_parcels,n_orchards,matched,eligible,NAZEV
+3201,14,14,True,False,Benešov
+3202,37,15,True,False,Beroun
+3203,129,97,True,False,Kladno
+3204,95,89,True,False,Kolín
+3205,113,75,True,True,Kutná Hora
+3206,226,49,True,False,Mělník
+3207,58,55,True,False,Mladá Boleslav
+3208,43,42,True,False,Nymburk
+3209,23,21,True,False,Praha-východ
+3210,31,31,True,False,Praha-západ
+3211,13,11,True,False,Příbram
+3212,675,13,True,False,Rakovník
+3301,23,23,True,False,České Budějovice
+3302,7,7,True,False,Český Krumlov
+3303,7,7,True,False,Jindřichův Hradec
+3304,10,10,True,False,Pelhřimov
+3305,18,18,True,False,Písek
+3306,226,226,True,True,Prachatice
+3307,102,102,True,False,Strakonice
+3308,27,27,True,False,Tábor
+3401,6,6,True,False,Domažlice
+3402,12,12,True,False,Cheb
+3403,3,3,True,False,Karlovy Vary
+3404,45,45,True,False,Klatovy
+3405,2,2,True,False,Plzeň-město
+3406,27,27,True,False,Plzeň-jih
+3407,3,3,True,False,Plzeň-sever
+3408,21,21,True,False,Rokycany
+3410,17,17,True,False,Tachov
+3501,27,19,True,False,Česká Lípa
+3502,23,23,True,False,Děčín
+3503,61,36,True,False,Chomutov
+3504,11,11,True,False,Jablonec nad Nisou
+3505,105,105,True,True,Liberec
+3506,518,183,True,True,Litoměřice
+3507,1299,101,True,False,Louny
+3508,25,12,True,False,Most
+3509,12,12,True,False,Teplice
+3601,6,6,True,False,Havlíčkův Brod
+3602,117,116,True,False,Hradec Králové
+3603,17,16,True,False,Chrudim
+3604,177,174,True,True,Jičín
+3605,58,56,True,True,Náchod
+3606,72,71,True,True,Pardubice
+3607,72,64,True,False,Rychnov nad Kněžnou
+3608,71,70,True,True,Semily
+3609,23,23,True,False,Svitavy
+3610,24,23,True,False,Trutnov
+3611,11,10,True,False,Ústí nad Orlicí
+3701,51,51,True,False,Blansko
+3702,31,26,True,False,Brno-město
+3703,680,129,True,True,Brno-venkov
+3704,7387,364,True,True,Břeclav
+3705,472,472,True,True,Zlín
+3706,2568,288,True,True,Hodonín
+3707,11,11,True,False,Jihlava
+3708,106,105,True,True,Kroměříž
+3709,49,49,True,False,Prostějov
+3710,15,11,True,False,Třebíč
+3711,460,172,True,True,Uherské Hradiště
+3712,33,23,True,False,Vyškov
+3713,1013,159,True,True,Znojmo
+3714,25,25,True,False,Žďár nad Sázavou
+3801,83,82,True,True,Bruntál
+3802,33,33,True,False,Frýdek-Místek
+3803,23,23,True,False,Karviná
+3804,46,46,True,False,Nový Jičín
+3805,252,160,True,True,Olomouc
+3806,26,25,True,False,Opava
+3807,6,6,True,False,Ostrava-město
+3808,265,100,True,True,Přerov
+3809,50,49,True,True,Šumperk
+3810,178,178,True,False,Vsetín
+3811,4,4,True,False,Jeseník
+9999,24,2,True,False,území Hlavního města Prahy

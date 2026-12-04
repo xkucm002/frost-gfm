@@ -1,0 +1,48 @@
+panel,element,column,row,text
+(a),box,Inputs,1,LPIS 2024 parcels (2.2)
+(a),box,Inputs,2,SZIF claims (2.3)
+(a),box,Inputs,3,AEF and TESSERA 2019–2024 (2.4)
+(a),box,Inputs,4,Sentinel-2 NDVI and CIre (2.5)
+(a),box,Inputs,5,CHMI stations → GDD and / frost doses (2.6)
+(a),box,Change scores,1,"Parcel embeddings and change scores / $p_Y$, $m_Y$, $\bar{m}$, $d_\mathrm{raw}$, $f_Y$, $d_\mathrm{mahal}$ (3.2)"
+(a),box,Change scores,2,Per-pixel distances (3.6)
+(a),box,Evaluation,1,"E1, within-district AUC (3.3)"
+(a),box,Evaluation,2,"E2 and temporal controls: / Contrast${}_\mathrm{fd}$, placebo, baseline / without 2021 (3.4)"
+(a),box,Evaluation,3,Sentinel-2 comparison and / dose–response models (3.5)
+(a),box,Evaluation,4,Per-pixel aggregation (3.6)
+(a),box,Evaluation,5,Positive control (3.7)
+(b),cell,2019,2019,p_Y
+(b),cell,2020,2019,"reference set, centroid c_-Y"
+(b),cell,2021,2019,"reference set, centroid c_-Y"
+(b),cell,2022,2019,"reference set, centroid c_-Y"
+(b),cell,2023,2019,"reference set, centroid c_-Y"
+(b),cell,2024,2019,m_Y
+(b),cell,2019,2020,"reference set, centroid c_-Y"
+(b),cell,2020,2020,p_Y
+(b),cell,2021,2020,"reference set, centroid c_-Y"
+(b),cell,2022,2020,"reference set, centroid c_-Y"
+(b),cell,2023,2020,"reference set, centroid c_-Y"
+(b),cell,2024,2020,m_Y
+(b),cell,2019,2021,"reference set, centroid c_-Y"
+(b),cell,2020,2021,"reference set, centroid c_-Y"
+(b),cell,2021,2021,p_Y
+(b),cell,2022,2021,"reference set, centroid c_-Y"
+(b),cell,2023,2021,"reference set, centroid c_-Y"
+(b),cell,2024,2021,m_Y
+(b),cell,2019,2022,"reference set, centroid c_-Y"
+(b),cell,2020,2022,"reference set, centroid c_-Y"
+(b),cell,2021,2022,"reference set, centroid c_-Y"
+(b),cell,2022,2022,p_Y
+(b),cell,2023,2022,"reference set, centroid c_-Y"
+(b),cell,2024,2022,m_Y
+(b),cell,2019,2023,"reference set, centroid c_-Y"
+(b),cell,2020,2023,"reference set, centroid c_-Y"
+(b),cell,2021,2023,"reference set, centroid c_-Y"
+(b),cell,2022,2023,"reference set, centroid c_-Y"
+(b),cell,2023,2023,p_Y
+(b),cell,2024,2023,m_Y
+(b),legend,,1,"reference set, centroid $c_{-Y}$"
+(b),legend,,2,$p_Y$: pseudo-event score of year Y
+(b),legend,,3,$m_Y$: matched 2024 event score
+(b),formula,,1,$\bar{m}$ = mean over Y of $m_Y$
+(b),formula,,2,E2 = district-weighted mean over Y of [AUC($m_Y$) − AUC($p_Y$)]
