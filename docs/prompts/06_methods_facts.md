@@ -1,6 +1,6 @@
 <context>
 Phases 0–3c are done. The manuscript numbers come from runs/R2b_20261027 (code at HEAD, last
-commit 3cd40c4 or later). Read CLAUDE.md, docs/audit/STATUS.md, docs/audit/10_methods_facts_v2.md
+commit c3f28a3 or later). Read CLAUDE.md, docs/audit/STATUS.md, docs/audit/10_methods_facts_v2.md
 (especially its list of UNVERIFIED items) and docs/audit/09_primary_results.md first.
 The Methods section is now being written from 10_methods_facts_v2.md. This session closes the
 factual gaps that file lists and produces the descriptive tables that Methods and Fig. 1–2 need.

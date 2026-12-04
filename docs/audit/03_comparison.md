@@ -1,7 +1,7 @@
 # 03 — Run comparison R1_20261023 vs original outputs (Phase 3a)
 
-Verifier: results-verifier, 2026-10-23. Rerun = `runs/R1_20261023/` (commit 7aba836, current code,
-path handling only changed in 7b49735 / f7a8aa1). Original = `_frozen/2026-10-23/` (same relative layout);
+Verifier: results-verifier, 2026-10-23. Rerun = `runs/R1_20261023/` (commit b20fedc, current code,
+path handling only changed in 671c326 / 3585216). Original = `_frozen/2026-10-23/` (same relative layout);
 for the six merged TESSERA parquets, which live in `data/raw/` and are not frozen, the original is the
 in-place file `data/raw/tessera/v1.1_dclimate/tessera_{year}.parquet` (sha256 equal to
 `docs/audit/00_manifest_original.csv`, checked with `sha256sum` against the manifest: all 6 equal).
@@ -166,7 +166,7 @@ comparison of lines. "rerun-only" = normalised rerun lines without a counterpart
 |---|---|---|---|---|---|---|
 | `results/05_robustness/run_log.txt` | 161 | 161 | 0 | 0 | path only (`diff` line 12) | expected |
 | `results/06_chmi/run_log.txt` | 538 | 538 | 0 | 0 | paths only | expected |
-| `results/07_dose_response/run_log.txt` | 547 | 547 | 0 | 0 | paths; warning locations `07_dose_response.py:367` → `:369` (2 lines added by the path refactor 7b49735) | expected |
+| `results/07_dose_response/run_log.txt` | 547 | 547 | 0 | 0 | paths; warning locations `07_dose_response.py:367` → `:369` (2 lines added by the path refactor 671c326) | expected |
 | `results/10_s2/run_log.txt` | 967 | 967 | 0 | 0 | paths; warning location `:218` → `:220` | expected |
 | `results/tessera/t01_extract/run_log.txt` | 4990 | 50 | 1 | 4941 | append-mode log; the original holds the whole 10-05 extraction history. The single rerun-only line is the `--merge-only` args line for all six years (`args: years=[2019, …, 2024]  max_tiles=None  merge_only=True`); the merge/validation/norm blocks equal the original's final block | expected |
 | `results/tessera/t02_validate/run_log.txt` | 420 | 420 | 0 | 0 | paths; warning location `t02_validate.py:733` → `:734` | expected |
@@ -203,7 +203,7 @@ original `2026-09-30T09:21:29.686Z`, rerun `2026-10-23T13:02:00.007Z` (read with
 
 | Discrepancy | Class | Evidence |
 |---|---|---|
-| Path prefixes, timestamps, runtimes, warning line numbers in 10 logs | expected (not a discrepancy) | section 3.1; line shifts = lines added by commit 7b49735 (`git diff 8188673 7aba836 -- src/07_dose_response.py`: +2 lines (sys.path insert and config import) at 07:61-62; 10 and t02 likewise) |
+| Path prefixes, timestamps, runtimes, warning line numbers in 10 logs | expected (not a discrepancy) | section 3.1; line shifts = lines added by commit 671c326 (`git diff 3e84cd5 b20fedc -- src/07_dose_response.py`: +2 lines (sys.path insert and config import) at 07:61-62; 10 and t02 likewise) |
 | Append-mode history in t01, t03, 11 logs | expected | section 3.1 |
 | gpkg `last_change` timestamp | expected | section 3.2 |
 | 11 A.2 block: 0/28 vs 26/28 tasks COMPLETED | **B** (external state of the EE task registry, not data). Cause (task history expiry) UNVERIFIED; no extra EE call was made | rerun log lines 32-61; frozen log 458-463; `runs/R1_20261023/ee_calls.log` |

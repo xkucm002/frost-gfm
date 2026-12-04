@@ -212,13 +212,13 @@ probes and `verify_fig5_s8.py` (Fig. 5 and Fig. S8 against their source tables).
 
 | Document | Commit | Date (commit) |
 |---|---|---|
-| Analysis plan, `docs/audit/v2_analysis_plan.md` | 4ddfbe1 | 2026-10-23 16:57:49 +0200 |
-| Amendment A (same file, §7) | a12c6d1 | 2026-10-23 20:46:35 +0200 |
-| Correction note to Amendment A item 15 | 3cd40c4 | 2026-10-27 16:01:27 +0100 |
+| Analysis plan, `docs/audit/v2_analysis_plan.md` | eedbcdd | 2026-10-23 16:57:49 +0200 |
+| Amendment A (same file, §7) | e58ac70 | 2026-10-23 20:46:35 +0200 |
+| Correction note to Amendment A item 15 | c3f28a3 | 2026-10-27 16:01:27 +0100 |
 
 The plan was written after preliminary within-district AUCs for 2024 had been computed (manuscript
 Section 3.8). The first run with the final code, R2, started at 2026-10-23T18:52:46Z
-([steps.csv](data/derived/R2_20261023/steps.csv)); the final run R2b ran at commit 65461fe on
+([steps.csv](data/derived/R2_20261023/steps.csv)); the final run R2b ran at commit e6bbd40 on
 2026-10-27 (first step 12:02:48Z). Additions to and deviations from the plan are listed in Supplementary
 Table S3.1 of the manuscript.
 

@@ -1,5 +1,5 @@
 <context>
-Phase 2b is done (run plan a3e2e64; analysis plan 4ddfbe1). Read CLAUDE.md, STATUS.md,
+Phase 2b is done (run plan b9b613c; analysis plan eedbcdd). Read CLAUDE.md, STATUS.md,
 v2_analysis_plan.md, 07_v2_changes.md and run_plan_R2.md first.
 The user's review of the plan found one uncontrolled confound and one missing sensitivity
 analysis. No 2024 AUC, contrast, z-score or decision-rule value has been computed with v2

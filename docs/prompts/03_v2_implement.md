@@ -1,5 +1,5 @@
 <context>
-Phases 0, 1, 2a and 3a are done (last commit 21d32d3). R1 reproduces every original data
+Phases 0, 1, 2a and 3a are done (last commit ad23ba4). R1 reproduces every original data
 output byte for byte; the claims ledger has 68 MATCH, 3 MISMATCH (draft wording),
 4 AMBIGUOUS, 3 NOT_COMPUTED_BY_CODE, 1 NOT_FOUND. Read CLAUDE.md, STATUS.md,
 01_inventory.md, 02_methods_facts.md, 03_comparison.md and 06_refactor_note.md first.

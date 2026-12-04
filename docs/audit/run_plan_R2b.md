@@ -1,9 +1,9 @@
 # Run plan — R2b (v2 code after the 3c cleanup; the manuscript numbers come from this run)
 
 **Not run yet.** Written 2026-10-27 for phase 3c (`docs/prompts/05_cleanup_R2b.md`) as a copy of
-`run_plan_R2.md` (R2 = `runs/R2_20261023/`, HEAD 0a97ec9). Differences to R2, and nothing else:
-- code: D16 ad466d3 (12 on the common orchards), D18 2f4fd8d (A1 rule text, A2 pseudo-row label; text
-  only), post-hoc step 15 744dc41 (D22), CLAUDE.md e07a392, 07_v2_changes.md 80a8eb7 (docs only);
+`run_plan_R2.md` (R2 = `runs/R2_20261023/`, HEAD 3183e06). Differences to R2, and nothing else:
+- code: D16 3960ca4 (12 on the common orchards), D18 422f471 (A1 rule text, A2 pseudo-row label; text
+  only), post-hoc step 15 f2b630c (D22), CLAUDE.md 95a3959, 07_v2_changes.md fd6cd00 (docs only);
 - RUN_ID `R2b_<YYYYMMDD>`; new step 18 (`src/15_district_influence.py`, after t05, post hoc);
 - P0.5 also runs `tools/verify/test_15_district_influence.py`;
 - F.8: list of files that differ from R2 (expected: `results/12_aggregation_test/**`, t04
@@ -11,9 +11,9 @@
 The external calls are the same as R2 (D13: t02 Step 0b network read, 00c EE read) and stay approved for R2b
 (05_cleanup_R2b.md constraints).
 
-- Code: git HEAD at run start, containing the v2 fixes (27c03e1 … ab5f02c), the change report 29c16fa
-  and the analysis plan 4ddfbe1 (`docs/audit/v2_analysis_plan.md`, fixed before R2), v2-F10 9b5a2bf and
-  amendment A a12c6d1. `git status --short src config.py` must be empty.
+- Code: git HEAD at run start, containing the v2 fixes (86717e3 … 7e5ef16), the change report 8af85df
+  and the analysis plan eedbcdd (`docs/audit/v2_analysis_plan.md`, fixed before R2), v2-F10 5cb4d67 and
+  amendment A e58ac70. `git status --short src config.py` must be empty.
 - What R2 computes and how it is read: `docs/audit/v2_analysis_plan.md`. Changes: `07_v2_changes.md`.
 - Every step whose code or input changed in v2 runs. Steps whose code is unchanged (apart from comments)
   and whose inputs are unchanged are staged from R1 (`runs/R1_20261023/`, byte-identical to the
@@ -39,7 +39,7 @@ geopandas, scikit-learn, statsmodels, exactextract) and the git hash go to `RUN_
 | ID | Action | Pass condition |
 |---|---|---|
 | P0.0 | D14: `test -f _frozen/2026-10-23_evidence/MANIFEST.sha256` → RUN_MANIFEST.md (report only; never write into that folder) | recorded (exists / missing); not a stop condition |
-| P0.1 | `git rev-parse HEAD`; `git status --short` → RUN_MANIFEST.md | HEAD contains 4ddfbe1, 9b5a2bf, a12c6d1, ad466d3, 2f4fd8d and 744dc41; `src/`, `config.py` clean; no `src/**/__pycache__` (D21) |
+| P0.1 | `git rev-parse HEAD`; `git status --short` → RUN_MANIFEST.md | HEAD contains eedbcdd, 5cb4d67, e58ac70, 3960ca4, 422f471 and f2b630c; `src/`, `config.py` clean; no `src/**/__pycache__` (D21) |
 | P0.2 | package versions → RUN_MANIFEST.md | recorded |
 | P0.3 | path check: `FROST_OUT=runs/R2b_<date> .venv/bin/python -B -c "import config; print(config.FROST_OUT, config.PROCESSED_DIR, config.RESULTS_DIR, config.RAW_DIR)"` | outputs under the run dir; RAW_DIR = repo `data/raw` |
 | P0.4 | sha256 of every input read in place (LPIS shapefile ×6, SZIF csv, `gee_exports` ×60, `s2_exports` ×60, `chmi/**`) vs `docs/audit/00_manifest_original.csv` | all equal; else stop |

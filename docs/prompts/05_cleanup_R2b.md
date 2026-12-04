@@ -1,5 +1,5 @@
 <context>
-R2 and Phase 3b are done (last commit 2a65ab0). Read CLAUDE.md, STATUS.md,
+R2 and Phase 3b are done (last commit febd9f5). Read CLAUDE.md, STATUS.md,
 v2_analysis_plan.md (with amendment A), 07_v2_changes.md, 09_primary_results.md and
 08_r1_vs_r2.csv first.
 This session: (1) align the code with the plan for the deviations found in 3b, (2) add

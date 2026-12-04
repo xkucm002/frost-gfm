@@ -20,7 +20,7 @@ session: (1) a second read-only EE call for M16 (done, 02_methods_facts.md M16 a
 
 Every command runs from the repo root as `.venv/bin/python -B ...` with `set -o pipefail` and
 `| tee runs/R1_20261023/logs/<step>.log`. Code: git HEAD at run start, which must contain commit
-e092ce9 or later and have a clean `src/` and `config.py` (`git status --short src config.py` empty).
+eb180e5 or later and have a clean `src/` and `config.py` (`git status --short src config.py` empty).
 
 ## 1. Pre-flight (P0) — no writes outside the run directory
 

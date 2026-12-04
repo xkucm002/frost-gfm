@@ -4,7 +4,7 @@
 Recompute, from the full-precision outputs of the final run, every value in the manuscript's Results draft that was rounded by hand or derived by arithmetic, and write the comparison to reports/results_digest/results_checks.md. Why: these values come from 3–4-significant-digit digest numbers, so rounding or arithmetic errors are possible; everything else in the draft already matches the digest.
 
 ## Context
-- Final run: runs/R2b_20261027 (commit 65461fe). Map to the source files: reports/results_digest/results_digest_final.md (sections A–M; source paths are given under each table).
+- Final run: runs/R2b_20261027 (commit e6bbd40). Map to the source files: reports/results_digest/results_digest_final.md (sections A–M; source paths are given under each table).
 - Rounding rule for every recomputed value: round half away from zero (Python `decimal.ROUND_HALF_UP`) from the full-precision value.
 - No new AUC, bootstrap, contrast or model fit is needed for any item below.
 

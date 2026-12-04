@@ -1,12 +1,12 @@
-# 10 — Method facts v2 (code at HEAD 65461fe, realised values from run R2b)
+# 10 — Method facts v2 (code at HEAD e6bbd40, realised values from run R2b)
 
 Phase 3c task 5, static audit, written 2026-10-27 by the pipeline-auditor. Read-only: no pipeline script
 was run or imported, no EE or network call was made, nothing outside this file was written.
 
 **Sources and conventions**
-- Code = git HEAD `65461fe` (`git status`: only `docs/prompts/05_cleanup_R2b.md` untracked; `src/`, `config.py`
+- Code = git HEAD `e6bbd40` (`git status`: only `docs/prompts/05_cleanup_R2b.md` untracked; `src/`, `config.py`
   clean). `path:line` refers to that code.
-- `R2b/` = `runs/R2b_20261027/` (RUN_REPORT.md: HEAD 65461fe, all 16 steps exit 0). Every realised number is
+- `R2b/` = `runs/R2b_20261027/` (RUN_REPORT.md: HEAD e6bbd40, all 16 steps exit 0). Every realised number is
   copied at the precision stored in the file. "log:N" = line N of the named log file.
 - v1 facts = `docs/audit/02_methods_facts.md` (M01–M20). Fix IDs = `docs/audit/07_v2_changes.md` (F0–F10);
   decisions D6–D8 (`docs/prompts/03_v2_implement.md`), D12–D15 (`docs/prompts/04_amendment_R2_3b.md`),
@@ -452,7 +452,7 @@ F3 (common population), D18 (rule text in the log only).
 pandas 3.0.5, geopandas 1.1.4, scikit-learn 1.9.1, statsmodels 0.15.0, exactextract 0.3.0; also imported by the
 pipeline: scipy 1.18.1, shapely 2.1.2, pyproj 3.8.0, geemap 0.38.5, matplotlib 3.11.2, zarr 3.4.0, xarray
 2026.7.0 (docs/audit/00_environment.md:66-199, captured 2026-10-23). Seeds: 42 everywhere (02_methods_facts.md
-M20; F2 stage-2 seeds above); `PYTHONHASHSEED` unset. Run: HEAD 65461fe, 2026-10-27T12:02:48Z–12:16:08Z,
+M20; F2 stage-2 seeds above); `PYTHONHASHSEED` unset. Run: HEAD e6bbd40, 2026-10-27T12:02:48Z–12:16:08Z,
 `FROST_OUT=runs/R2b_20261027` (RUN_MANIFEST.md). The environment of the original EE / download / extraction runs
 (2026-09-30 – 2026-10-09) is UNVERIFIED (00_environment.md was captured later).
 | Draft (quoted) | Status | Why / evidence |

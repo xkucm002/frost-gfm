@@ -57,7 +57,7 @@ locations.
 
 ## C. Acceptance checks
 
-(ii) `git diff 8188673 -- src config.py` contains only the changes listed in B. Each changed line is
+(ii) `git diff 3e84cd5 -- src config.py` contains only the changes listed in B. Each changed line is
 an import, a `sys.path` entry, a path expression or a path docstring line.
 
 (iii) `python -m py_compile` on config.py and all 34 tracked `src/**/*.py` files: no failure
@@ -71,8 +71,8 @@ sync copy `<windows-sync-copy>/src/**/__pycache__/` (16 files; e.g.
 01_inventory.md C). All later commands use `PYTHONDONTWRITEBYTECODE=1` / `python -B`.
 
 (iv) Before/after table, from
-`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B tools/verify/path_table.py --base-rev 8188673 --frost-out runs/R1_20261023`.
-`<ROOT>` = `<repo>`. "original" = code at 8188673, cwd-relative values resolved
+`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B tools/verify/path_table.py --base-rev 3e84cd5 --frost-out runs/R1_20261023`.
+`<ROOT>` = `<repo>`. "original" = code at 3e84cd5, cwd-relative values resolved
 against the repo root. The /mnt/c rows are the 2a.2 state; 2a.3 changes them (section D).
 Result line: **Total constants: 147; equal: 147; different: 0.**
 
@@ -268,13 +268,13 @@ Changes in commit 2a.3:
 After 2a.3:
 - (i) `grep -rnE "/home/<user>|/mnt/c" src config.py`: no output, exit code 1.
 - (iii) py_compile: all files pass.
-- (iv) `path_table.py --base-rev 8188673`: `Total constants: 147; equal: 143; different: 4`. The four
+- (iv) `path_table.py --base-rev 3e84cd5`: `Total constants: 147; equal: 143; different: 4`. The four
   differences are exactly the D2 rows: 00b/02a/02b `SHP_PATH` (/mnt/c → `<ROOT>/data/raw/...shp`,
   identical bytes) and 01 `SHP_PATH_SOURCE` (/mnt/c → env var, empty by default).
 
 ## E. Incident during the acceptance checks (reported, repaired)
 
-The first version of `tools/verify/path_table.py` (commit 7b49735) executed module-level
+The first version of `tools/verify/path_table.py` (commit 671c326) executed module-level
 assignments of the working-tree scripts in place. In six scripts one of those assignments is
 `_LOG = open(OUT / "run_log.txt", "w")` (04:64, 05:101, 07:88, 10:120, t02:147; t00 likewise).
 At 2026-10-23 14:50:57-14:50:58 CEST it therefore **truncated six original run logs** in `results/`:

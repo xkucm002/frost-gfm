@@ -1,6 +1,6 @@
 # v2 analysis plan (fixed before R2)
 
-Written 2026-10-23, after the v2 fixes (code at commit 29c16fa; changes in
+Written 2026-10-23, after the v2 fixes (code at commit 8af85df; changes in
 `docs/audit/07_v2_changes.md`) and **before any 2024 AUC, contrast, z-score or decision-rule value
 has been computed with v2 code**. The v1 results (R1 = original outputs) are known; this plan does
 not claim to be blind to them. The manuscript numbers come from run R2 (`docs/audit/run_plan_R2.md`).
@@ -103,7 +103,7 @@ V1 edge distance ≥ 10 m; CHMI completeness 0.90, IDW k = 8, power 2, strict LO
 
 ## 7. Amendment A (dated 2026-10-23, before R2)
 
-Written after the v2-F10 code (commit 9b5a2bf, `docs/audit/07_v2_changes.md` section F10) and **before
+Written after the v2-F10 code (commit 5cb4d67, `docs/audit/07_v2_changes.md` section F10) and **before
 any v2 2024 AUC, contrast, z-score or decision-rule value was computed on real data**. Sections 1–6 are
 unchanged; this section adds to them.
 

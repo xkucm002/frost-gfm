@@ -27,9 +27,9 @@ scripts cannot be run from the public repository; their aggregated, disclosure-c
 Vendored code (unchanged copies, as the scripts import them):
 
 - `appB_vendor/`: `test_v2_F1_65461fe.py` and `test_v2_F10_65461fe.py` equal `tools/verify/test_v2_F1.py`
-  and `test_v2_F10.py` at commit 65461fe (the code of the final run R2b); `common/{__init__,agg_eval,embed_eval}.py`
-  equal `src/common/` at 65461fe (and at the time of the release audit).
-- `calc_1a_vendor/`: `common/*.py` equal `src/common/` at 65461fe (`controls.py` differs from the later
+  and `test_v2_F10.py` at commit e6bbd40 (the code of the final run R2b); `common/{__init__,agg_eval,embed_eval}.py`
+  equal `src/common/` at e6bbd40 (and at the time of the release audit).
+- `calc_1a_vendor/`: `common/*.py` equal `src/common/` at e6bbd40 (`controls.py` differs from the later
   `src/common/controls.py`; the copy is the state used by R2b). `config.py` is the repository `config.py`
   (the review copy differed only in the hard-coded Earth Engine project, which is now read from
   `FROST_GEE_PROJECT`; the scripts do not use it).

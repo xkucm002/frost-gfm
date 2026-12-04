@@ -5,8 +5,8 @@ Methods and Fig. 1-2 need. Prompt: `docs/prompts/06_methods_facts.md`, decisions
 **Descriptive only:** no AUC, contrast, bootstrap, model fit or p-value was computed; no existing output was changed.
 
 **Sources and conventions**
-- Code: `src/17_methods_facts.py` + `src/common/methods_facts.py` (commits 1fb83b7, 11cd75c), EE probe
-  `tools/verify/ee_17_probe.py` (7f4e3a6); pipeline code at HEAD as in 10 (`path:line`).
+- Code: `src/17_methods_facts.py` + `src/common/methods_facts.py` (commits bb1712e, 53c1cec), EE probe
+  `tools/verify/ee_17_probe.py` (10e81ab); pipeline code at HEAD as in 10 (`path:line`).
 - `R2b/` = `runs/R2b_20261027/`; `17/` = `R2b/results/17_methods_facts/` (written by
   `FROST_OUT=runs/R2b_20261027 PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache .venv/bin/python -B src/17_methods_facts.py`,
   exit 0, about 10 s). Every 17 output row has `note = "descriptive (Methods), not part of the analysis plan"`.
@@ -98,7 +98,7 @@ Methods and Fig. 1-2 need. Prompt: `docs/prompts/06_methods_facts.md`, decisions
   result with `--summarise-only`, without EE.
 - `runs/R2b_20261027`: sha256 of all 184 files before the phase vs after: unchanged; added only
   `ee_calls_17.log` and the 7 files of `results/17_methods_facts/` (192 files). 17 was run twice; the second run
-  (11cd75c, integer columns) changed only the formatting of `station_network.csv` (numerically equal; other tables and
+  (53c1cec, integer columns) changed only the formatting of `station_network.csv` (numerically equal; other tables and
   the log byte-identical).
 - Unit check `tools/verify/test_17.py`: PASS (quantiles, shares, NN and nearest distances, window lengths,
   qualifying-station rule, station-position rule; hand-computed values).

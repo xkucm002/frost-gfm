@@ -1,5 +1,5 @@
 <context>
-Phases 0–1 are done (commits cd8912c, 15dc1fc). Read CLAUDE.md, docs/PIPELINE.md,
+Phases 0–1 are done (commits bb6103f, 76fe538). Read CLAUDE.md, docs/PIPELINE.md,
 docs/audit/STATUS.md, 01_inventory.md and 02_methods_facts.md before acting.
 This session covers Phase 2a (path refactor + reproduction run R1 of the CURRENT code) and
 Phase 3a (verification of R1 against _frozen/2026-10-23/).
@@ -29,7 +29,7 @@ D5 Manuscript wording (pre-declaration, 2019 in the positive control) is decided
 
 <task>
 2a.1 Replace the "Current mission" list in CLAUDE.md with:
-     0 Freeze — done (cd8912c) · 1 Static audit — done (15dc1fc) ·
+     0 Freeze — done (bb6103f) · 1 Static audit — done (76fe538) ·
      2a Path refactor + reproduction run R1 of current code → runs/R1_20261023/ ·
      3a Verification of R1 vs _frozen → docs/audit/03_comparison.md, 04_claims_ledger.csv, 05_sanity_checks.md ·
      2b v2 fixes, one approved commit each, then run R2 — the manuscript numbers come from R2 ·

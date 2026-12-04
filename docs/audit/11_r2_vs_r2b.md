@@ -1,8 +1,8 @@
 # 11 R2 vs R2b: file-by-file comparison (phase 3c, task 4a)
 
-Runs: R2 `runs/R2_20261023/` (HEAD 0a97ec9) and R2b `runs/R2b_20261027/` (HEAD 65461fe). Code changes between
-them: ad466d3 (D16, script 12 on the common orchards), 2f4fd8d (D18, A1 rule text in the 13/t05 logs and the A2
-pseudo-row score label in `src/common/controls.py`), 744dc41 (post-hoc step 15, D22). Written by the
+Runs: R2 `runs/R2_20261023/` (HEAD 3183e06) and R2b `runs/R2b_20261027/` (HEAD e6bbd40). Code changes between
+them: 3960ca4 (D16, script 12 on the common orchards), 422f471 (D18, A1 rule text in the 13/t05 logs and the A2
+pseudo-row score label in `src/common/controls.py`), f2b630c (post-hoc step 15, D22). Written by the
 results-verifier on 2026-10-27. Both run directories were only read.
 
 ## 1. Method (own comparison, not the runner's)

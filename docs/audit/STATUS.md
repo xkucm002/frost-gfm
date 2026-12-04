@@ -2,18 +2,18 @@
 
 | Phase | Status | Date | Key outputs |
 |---|---|---|---|
-| 0 Freeze | done | 2026-10-23 | 00_file_timestamps_original.tsv (6505 files), 00_environment.md, 00_manifest_original.csv (6464 files, sha256), snapshot commit cd8912c, _frozen/2026-10-23/ (448 MB, read-only) |
-| 1 Static audit | done | 2026-10-23 | docs/PIPELINE.md, 01_inventory.md, 02_methods_facts.md; commit 15dc1fc |
-| 2a Path refactor + R1 | done | 2026-10-23 | 8188673 mission list; 7b49735 path refactor (147/147 paths equal); f7a8aa1 shapefile /mnt/c → data/raw (sha256 identical); d24d9b4 path_table fix + incident; e092ce9 M16 EE probe; 7aba836 run_plan.md; runs/R1_20261023/RUN_REPORT.md (15/15 steps exit 0, F.1 no writes outside the run dir) |
+| 0 Freeze | done | 2026-10-23 | 00_file_timestamps_original.tsv (6505 files), 00_environment.md, 00_manifest_original.csv (6464 files, sha256), snapshot commit bb6103f, _frozen/2026-10-23/ (448 MB, read-only) |
+| 1 Static audit | done | 2026-10-23 | docs/PIPELINE.md, 01_inventory.md, 02_methods_facts.md; commit 76fe538 |
+| 2a Path refactor + R1 | done | 2026-10-23 | 3e84cd5 mission list; 671c326 path refactor (147/147 paths equal); 3585216 shapefile /mnt/c → data/raw (sha256 identical); 423eaf0 path_table fix + incident; eb180e5 M16 EE probe; b20fedc run_plan.md; runs/R1_20261023/RUN_REPORT.md (15/15 steps exit 0, F.1 no writes outside the run dir) |
 | 3a Verification of R1 | done | 2026-10-23 | 03_comparison.md, 04_claims_ledger.csv (79 rows: 68 MATCH, 3 MISMATCH, 4 AMBIGUOUS, 3 NOT_COMPUTED_BY_CODE, 1 NOT_FOUND), 05_sanity_checks.md, tools/verify/* |
-| 2b v2 fixes + R2 | fixes done, **R2 not run** | 2026-10-23 | housekeeping 6445b18; F0 27c03e1; F6 7d24797; F3 445924d; F1 298da49; F2 62be6c9; F4 44e20f3; F7 be9bdbe; F8 d96e6ff; F9 4cf973a; F5 ab5f02c; 07_v2_changes.md + PIPELINE 29c16fa; **v2_analysis_plan.md 4ddfbe1 (committed alone, before any v2 2024 value)**; run_plan_R2.md |
-| 2c F10 + amendment A | done | 2026-10-23 | v2-F10 9b5a2bf (test_v2_F10.py PASS); **amendment A a12c6d1 (v2_analysis_plan.md §7, committed alone, before any v2 2024 value)**; run_plan_R2.md updated (D13, D14, F10) |
-| R2 run | done | 2026-10-23 | runs/R2_20261023/RUN_REPORT.md: HEAD 0a97ec9, 15/15 run steps exit 0 (+2 REUSE), ~14 min, F.1–F.7 PASS; first attempt stopped at P0.5 (test_v2_F8 stub, fixed 0a97ec9) |
+| 2b v2 fixes + R2 | fixes done, **R2 not run** | 2026-10-23 | housekeeping 8e5aa2f; F0 86717e3; F6 dc0e7e6; F3 d86f331; F1 7f3782f; F2 5caa82f; F4 0552468; F7 4e14d52; F8 9f14d22; F9 6eb052c; F5 7e5ef16; 07_v2_changes.md + PIPELINE 8af85df; **v2_analysis_plan.md eedbcdd (committed alone, before any v2 2024 value)**; run_plan_R2.md |
+| 2c F10 + amendment A | done | 2026-10-23 | v2-F10 5cb4d67 (test_v2_F10.py PASS); **amendment A e58ac70 (v2_analysis_plan.md §7, committed alone, before any v2 2024 value)**; run_plan_R2.md updated (D13, D14, F10) |
+| R2 run | done | 2026-10-23 | runs/R2_20261023/RUN_REPORT.md: HEAD 3183e06, 15/15 run steps exit 0 (+2 REUSE), ~14 min, F.1–F.7 PASS; first attempt stopped at P0.5 (test_v2_F8 stub, fixed 3183e06) |
 | 3b Verification of R2 | done | 2026-10-23 | 08_r1_vs_r2.csv (79 rows; expected effect yes 34 / no 2 / n.a. 43), 09_primary_results.md, 09_blind_v2_*.csv, 09_evidence/, tools/verify/blind_v2*.py, blind_a1.py, r1_vs_r2.py, build_09.py |
-| 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 ad466d3 (12 on common orchards); D18 2f4fd8d (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md e07a392; step 15 post hoc 744dc41 (test_15 PASS); 07 D17 notes 80a8eb7; run_plan_R2b.md 65461fe; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
-| 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix 0f6011b, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 049a40e (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
-| 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) 1fb83b7 + 11cd75c (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 7f4e3a6 (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
-| Release R1 audit, R2 preparation | R2 done (history rewrite R3 not started) | 2026-12-04 | public-release edits e2df0ae…c9f0aff (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
+| 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 3960ca4 (12 on common orchards); D18 422f471 (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md 95a3959; step 15 post hoc f2b630c (test_15 PASS); 07 D17 notes fd6cd00; run_plan_R2b.md e6bbd40; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
+| 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix dbb3677, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 7ea06a8 (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
+| 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) bb1712e + 53c1cec (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 10e81ab (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
+| Release R1 audit, R2 preparation | R2 done (history rewrite R3 not started) | 2026-12-04 | public-release edits 978cf8b…46f8a0e (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
 
 ## Release preparation R2 (2026-12-04; evidence: README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md)
 - `tools/release/check_public.py` on the tracked files: no findings (parcel IDs, LPIS codes, claim columns,
@@ -32,9 +32,9 @@
   byte (SVG included); tools/verify/verify_fig5_s8.py: ALL CHECKS PASSED.
 - Public clone (no data): 10 unit tests PASS (test_15, test_16, test_17, test_v2_F0/F1/F2/F4/F8/F9/F10);
   F3, F5, F6, F7 and verify_fig5_s8 need the private data.
-- Notes: e52f936 also added five prompt files (05_cleanup_R2b.md, 05b_posthoc_calibration.md,
+- Notes: 58cee3b also added five prompt files (05_cleanup_R2b.md, 05b_posthoc_calibration.md,
   06_methods_facts.md, results_checks_prompt.md, results_digest_prompt.md; decision 6 publishes them), which were
-  scanned afterwards (one path fixed in c349878). The message of 99c44a5 says that manuscript v8 Table 1 gives the
+  scanned afterwards (one path fixed in a1a607e). The message of 75d6873 says that manuscript v8 Table 1 gives the
   AEF collection ID; v8 does not contain it; the source is config.py:7.
 - Observation for the manuscript (not changed here): Table S6.1, "Increase over the parcel mean, range over
   years", TESSERA 0.015-0.033; the per-year V0 minus parcel-mean AUC differences (figures/fig04_auc_by_year_data.csv)
@@ -45,14 +45,14 @@
   4,792 orchards) and V0 the five-year centroid (4,791); the like-for-like paired value (pmean_V0 vs d_raw, same
   4,791 orchards; tessera/t04_aggregation_test/AGG_diff_vs_parcel_mean.csv `diff`) is 0.0151, which gives the
   printed 0.015-0.033.
-- Items A1, A2, A4 (2026-12-04, before the history rewrite): 5b13d76 (IQR not tested), 10619dc (data/derived
+- Items A1, A2, A4 (2026-12-04, before the history rewrite): f7e4589 (IQR not tested), c092b82 (data/derived
   rebuilt: 7 IQR cells back to quantile precision, 6 cells remain coarsened, none printed in v8),
-  3511a78 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 50e5a8c (CHMI reading times, steps.csv writer,
+  97bea79 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 10078db (CHMI reading times, steps.csv writer,
   Copernicus attribution).
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
-  no 2024 AUC/contrast/z/verdict computed with v2 code. Analysis plan committed alone: 4ddfbe1.
+  no 2024 AUC/contrast/z/verdict computed with v2 code. Analysis plan committed alone: eedbcdd.
 - F6: 3,008 matched / 36 unmatched SZIF records, 2,222 claimed study orchards ([redacted: parcel ID] now claimed).
 - F3: common population 18,633 parcels / 4,792 orchards (label-free check).
 - F1 (200 exchangeable sims): mean contrast old −0.00213 (SE 0.00125), new Contrast_m +0.00156 (SE 0.00118).
@@ -132,7 +132,7 @@
   meta4.csv defines QUALITY codes 2 (Poor, do not use) and 4 (Missing); SVAZITOST unit UNVERIFIED.
 
 ## Open questions after 3c (user decision)
-1. RESOLVED 2026-10-27: 15 reads its reference CSVs with `float_precision='round_trip'` (0f6011b); rerun into R2b changed
+1. RESOLVED 2026-10-27: 15 reads its reference CSVs with `float_precision='round_trip'` (dbb3677); rerun into R2b changed
    only the 4 `pipeline_value` cells of lodo_summary.csv; all other 15 outputs byte-identical (RUN_REPORT addendum).
 2. RESOLVED 2026-10-27 (code check, no re-render; 11_r2_vs_r2b.md §4): the east-of-18 scatter plots d_raw 2024 vs pmean_V0
    2024 of the east-filtered orchards; R2 vs R2b differ by 7 plotted non-common orchards west of 18 deg E, so identity is not

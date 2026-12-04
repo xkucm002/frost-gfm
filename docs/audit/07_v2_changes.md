@@ -7,25 +7,25 @@ assertions or label-free counts only, and was run with
 from the repo root before the commit (and again on the final code, all PASS).
 **No pipeline script was run on real data, and no 2024 AUC, contrast, z-score or decision-rule
 value was computed with v2 code.** The only EE use was F5 (getInfo, read-only).
-Line numbers refer to the code at commit ab5f02c. "Expected effect" is reasoned from the code
+Line numbers refer to the code at commit 7e5ef16. "Expected effect" is reasoned from the code
 and the synthetic checks, not computed on 2024 data; it is a prediction to test in Phase 3b.
 
 | Fix | Commit | Unit check | Result |
 |---|---|---|---|
-| Housekeeping (D11, new hard rules, pycache) | 6445b18 | — | done; D10 **not done** (see "Open items") |
-| F0 run logs opened in main() | 27c03e1 | test_v2_F0.py | PASS: 30 src files, 0 import-time `open()` |
-| F6 SZIF key `lstrip("0")` | 7d24797 | test_v2_F6.py | PASS: 3,008 matched / 36 unmatched (all `zkod_dpb_absent_in_ctverec`), [redacted: parcel ID] claimed, 2,222 claimed study orchards, 0 non-orchards |
-| F3 common population | 445924d | test_v2_F3.py | PASS: shared rule = old rule (200 synthetic matrices, 0 mismatches); 85 invalid = original `excluded_parcels.csv`; common 18,633 parcels / 4,792 orchards |
-| F1 matched references | 298da49 | test_v2_F1.py | PASS: see F1 |
-| F2 two-stage bootstrap | 62be6c9 | test_v2_F2.py | PASS: see F2 |
-| F4 decision rule | 44e20f3 | test_v2_F4.py | PASS |
-| F7 positive-control years | be9bdbe | test_v2_F7.py | PASS |
-| F8 L2 normalisation | d96e6ff | test_v2_F8.py | PASS: cosine max \|Δ\| = 0.000e+00 |
-| F9 hygiene | 4cf973a | test_v2_F9.py | PASS |
-| F5 AEF grid sensitivity | ab5f02c | ee_f5_grid_sensitivity.py, test_v2_F5.py | PASS: ρ ≥ 0.99, no re-export |
+| Housekeeping (D11, new hard rules, pycache) | 8e5aa2f | — | done; D10 **not done** (see "Open items") |
+| F0 run logs opened in main() | 86717e3 | test_v2_F0.py | PASS: 30 src files, 0 import-time `open()` |
+| F6 SZIF key `lstrip("0")` | dc0e7e6 | test_v2_F6.py | PASS: 3,008 matched / 36 unmatched (all `zkod_dpb_absent_in_ctverec`), [redacted: parcel ID] claimed, 2,222 claimed study orchards, 0 non-orchards |
+| F3 common population | d86f331 | test_v2_F3.py | PASS: shared rule = old rule (200 synthetic matrices, 0 mismatches); 85 invalid = original `excluded_parcels.csv`; common 18,633 parcels / 4,792 orchards |
+| F1 matched references | 7f3782f | test_v2_F1.py | PASS: see F1 |
+| F2 two-stage bootstrap | 5caa82f | test_v2_F2.py | PASS: see F2 |
+| F4 decision rule | 0552468 | test_v2_F4.py | PASS |
+| F7 positive-control years | 4e14d52 | test_v2_F7.py | PASS |
+| F8 L2 normalisation | 9f14d22 | test_v2_F8.py | PASS: cosine max \|Δ\| = 0.000e+00 |
+| F9 hygiene | 6eb052c | test_v2_F9.py | PASS |
+| F5 AEF grid sensitivity | 7e5ef16 | ee_f5_grid_sensitivity.py, test_v2_F5.py | PASS: ρ ≥ 0.99, no re-export |
 | F10 gap-matched, placebo, excl-2021, label noise (D15) | see STATUS.md | test_v2_F10.py | PASS: see F10 |
 
-## Housekeeping (6445b18)
+## Housekeeping (8e5aa2f)
 
 - D11: `docs/audit/04_claims_ledger.csv` gets status `DRAFT` and column `resolution`; C21b, C21c →
   DRAFT / FIX_DRAFT; C25a → FIX_CODE (note extended with D6); other non-MATCH rows → PENDING; MATCH
@@ -41,7 +41,7 @@ and the synthetic checks, not computed on 2024 data; it is a prediction to test 
   `~/.cursor/projects/home-<user>-frost-gfm/agent-transcripts/`, 9 History entries whose
   `entries.json` resource is under `<repo>/`.
 
-## F0 — run logs opened inside main() (27c03e1)
+## F0 — run logs opened inside main() (86717e3)
 
 Files: 04:76, 05:106, 07:88, 10:126, t00:91, t01:103, t02:153 (`_LOG = None`), each `main()` opens the
 log with the original mode ("w"; t01 "a"); `log()`/`fail()` accept `_LOG is None`. 09, 11, 12, 13,
@@ -53,7 +53,7 @@ Check: AST walk of every `src/**/*.py` module body (outside functions and `__mai
 Expected effect: none on any number. Importing a pipeline module no longer truncates a run log
 (incident 06_refactor_note.md E).
 
-## F6 — SZIF key (7d24797)
+## F6 — SZIF key (dc0e7e6)
 
 Files: `src/02b_join_szif_ground_truth.py:45-48` (`norm_zkod`: `strip().rstrip("/").lstrip("0")` on both
 sides), :70-73 (abort if the national key is not unique), :96-104 (unmatched records with reason);
@@ -66,7 +66,7 @@ Expected effect: one orchard (ID_DPB [redacted: parcel ID]) moves from unclaimed
 claimed through another SZIF row (05_sanity_checks.md B). Effect on any AUC ≤ 1/2,222 of the claimed
 set; direction not predictable.
 
-## F3 — common AEF/TESSERA population (445924d)
+## F3 — common AEF/TESSERA population (d86f331)
 
 New `src/common/population.py`: `tessera_validity` (:37, the t02 step0c rule moved unchanged),
 `load_tessera_validity` (:57), `eligible_districts` (:84), `assert_same_districts` (:92).
@@ -93,7 +93,7 @@ Expected effect: AEF parcel-level analyses lose 8 orchards (4,800 → 4,792; 01_
 to be small (8 of 4,800 orchards); direction not predictable. The eligible-district set may stay at
 19 (UNVERIFIED until R2).
 
-## F1 — matched references (298da49)
+## F1 — matched references (7f3782f)
 
 Notation as in the prompt: p_Y = cos(e_Y, c_-Y) (= loo_d_Y), m_Y = cos(e_2024, c_-Y).
 - 04:384-413 adds `m_d_{Y}`, `d_event_m`, `z_m`, `d_excess_m` (saved in `parcel_scores.csv`); A_auc and C
@@ -140,7 +140,7 @@ contrast is expected to be equal to or larger than Contrast_m; size UNVERIFIED. 
 predictable. z_m removes the systematic negative shift of z_parcel (d_raw is closer to its 5-year centroid
 than p_Y to its 4-year one).
 
-## F2 — two-stage bootstrap (62be6c9)
+## F2 — two-stage bootstrap (5caa82f)
 
 (a) `agg_eval.make_two_stage_draws` (:325) draws, for replicate r and a district k drawn n_rk times,
 n_rk independent class-stratified stage-2 resamples, seed `default_rng([42, r, k_code, j, class])`
@@ -176,7 +176,7 @@ one district (3704) holds 0.827027 of the A1 n1*n0 weight (09 sections 1.2, 10.3
 runs/R1_20261023/results/{13_controls_ci,tessera/t05_controls_ci}/A1_positive_control.csv and the R2
 counterparts, rows overall / parcel_mean_cosine; 08_r1_vs_r2.csv C45a.
 
-## F4 — decision rule (44e20f3)
+## F4 — decision rule (0552468)
 
 `agg_eval.DECISION_RULE_LABEL` (:95) = "DECISION RULE (formulated 2026-10-07/12, after preliminary results)";
 `agg_eval.decision_rule_conditions` (:825) gives (i)–(iii) under the point-estimate and the
@@ -193,7 +193,7 @@ synthetic pool with 6 eligible (Y, OKRES_KOD) strata but too few at level 0 sele
 Expected effect: no number changes; reporting only. The A1 fallback was never triggered in v1 (63 strata at
 level 0, 13 run_log.txt:226).
 
-## F7 — positive-control years (be9bdbe)
+## F7 — positive-control years (4e14d52)
 
 13:119 and t05:88 `A1_CHANGE_YEARS`: primary "2020-2024 (primary, D6)", sensitivity "2019-2024".
 Item 1 (parcel-mean cosine, overall and by class) runs for both; items 2 (event-time profile) and 3
@@ -208,19 +208,19 @@ negatives (stable_full) 6,190.
 Expected effect: the primary A1 analysis loses the 713 change-year-2019 positives (16 %); CI wider. AUC
 direction not predictable (2019 positives were scored with loo_d_2019).
 
-## F8 — L2 normalisation (d96e6ff)
+## F8 — L2 normalisation (9f14d22)
 
 `embed_eval.l2_normalise` (new). 04:395-402 forms the d_mahal change vectors from normalised vectors;
 05:371-375 the same for d_mahal_B4; t02:583-590 computes the Euclidean scores and d_mahal from normalised
 vectors, the cosine scores from the raw vectors.
-Check: t02 `compute_tessera_scores` at be9bdbe vs working tree on synthetic vectors with norms 4–28:
+Check: t02 `compute_tessera_scores` at 4e14d52 vs working tree on synthetic vectors with norms 4–28:
 cosine max |Δ| = 0.000e+00; Euclidean equal to a normalised reference (0.000e+00) and different from v1
 (6.367e+01); d_mahal finite. 04/05: the `cosine_distance(` lines are unchanged (4 and 3 lines).
 Expected effect: every cosine score is bit-identical. TESSERA Euclidean scores no longer scale with the
 vector norm (4.45–28.61), so they should behave more like the cosine scores; AEF d_mahal changes slightly
 (norms 0.898–0.999). Directions not predictable.
 
-## F9 — hygiene (4cf973a)
+## F9 — hygiene (6eb052c)
 
 (a) 06:745-773 `strict_loso_predict`: the regression is refitted without the left-out station
 (closed-form 2-parameter OLS), residuals of the other stations come from that refit, IDW of the k nearest
@@ -243,7 +243,7 @@ tmi 1.3869325745986623-2.079562270282659 -> 1.3793157996559984-2.067958569683582
 1.2664434015340607 -> 1.2593771290575952. Sources: runs/R1_20261023/results/06_chmi/interp_cv.csv and
 runs/R2_20261023/results/06_chmi/interp_cv.csv col rmse; 08_r1_vs_r2.csv C10b.
 
-## F5 — AEF grid sensitivity (ab5f02c)
+## F5 — AEF grid sensitivity (7e5ef16)
 
 `tools/verify/ee_f5_grid_sensitivity.py`; outputs `runs/F5_20261023/` (`ee_calls.log` sha256 398ef6e7…a764d,
 `f5_summary.csv` b215ed0b…ebe, `f5_raw.json` c9d8ebb0…99b0, `f5_sample.csv` 9e1efdb4…f5e9,

@@ -15,7 +15,7 @@ Integrity: `cd data/derived && sha256sum -c SHA256SUMS`.
 
 ## Evidence shorthand and code version
 
-**Code version.** Run R2b (`runs/R2b_20261027`) used code at commit 65461fe. The src changes after
+**Code version.** Run R2b (`runs/R2b_20261027`) used code at commit e6bbd40. The src changes after
 that commit do not move the cited write lines:
 - comment redactions (04:63, 12:13);
 - 15:143-145 `float_precision="round_trip"`;
