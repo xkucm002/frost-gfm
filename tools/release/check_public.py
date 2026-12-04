@@ -113,10 +113,13 @@ PROBE_ID_ALLOW = {
     "tools/verify/ee_17_probe.py": "PROBE_IDS of the read-only EE probe (M16 / step 17)",
     "docs/audit/09_evidence/s2_grid_probe.json": "input / output of the S2 grid probe",
 }
-# (path glob, column): an aggregated table whose claim column is a group key.
+# (path glob, column): a column of an aggregated table whose name matches LABEL_COL but which is a
+# group key (reviewed by hand).
 GROUP_KEY_ALLOW = {
     ("data/derived/R2b_20261027/results/10_s2/S2_ndvi_timecourse.csv", "label"):
         "group key damaged / undamaged of 16 window x period medians",
+    ("figures/fig06_change_by_class_data.csv", "class_label"):
+        "display name of the land-use class (Vineyards / Orchards / Hop gardens), not a claim attribute",
 }
 # (path, token): published decimals that are not statistics of parcels (reviewed by hand).
 VALUE_ALLOW = {
