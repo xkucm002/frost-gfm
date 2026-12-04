@@ -7,10 +7,13 @@
 - No figure titles: captions live in the manuscript.
 
 Arial is not installed in WSL; if the Windows copy exists it is registered for
-this process only (no installation, nothing copied).
+this process only (no installation, nothing copied). The font folder is taken from
+the environment variable FROST_FONT_DIR (default: the Windows font folder as seen
+from WSL).
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import matplotlib
@@ -35,7 +38,7 @@ C = {
 REF_LW = 0.6
 FONT_SIZE = 7.0
 LABEL_SIZE = 8.0
-WINDOWS_FONT_DIR = Path("/mnt/c/Windows/Fonts")
+WINDOWS_FONT_DIR = Path(os.environ.get("FROST_FONT_DIR", "/mnt/c/Windows/Fonts"))
 
 
 def _register_arial() -> bool:

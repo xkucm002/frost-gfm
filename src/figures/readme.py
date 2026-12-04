@@ -117,7 +117,7 @@ def main() -> None:
         "Rebuild from a fresh shell:",
         "",
         "```bash",
-        "cd <repo>",
+        "cd frost-gfm                        # repository root",
         "source .venv/bin/activate",
         "python src/figures/make_all.py      # Phase 0 checks first; any FAIL stops the build",
         "```",
@@ -253,7 +253,8 @@ def main() -> None:
         "- Figs. 5 and S8: secondary marker shapes (Sentinel-2 square, embeddings circle; differences diamond "
         "in Fig. S8).",
         "- Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).",
-        "- Fonts: Arial is not installed in WSL; `style.py` registers `/mnt/c/Windows/Fonts/arial*.ttf` for the "
+        "- Fonts: Arial is not installed in WSL; `style.py` registers `arial*.ttf` from `FROST_FONT_DIR` (default "
+        "`/mnt/c/Windows/Fonts`, the Windows font folder seen from WSL) for the "
         "process only (no installation). Fallback: Helvetica, then DejaVu Sans. PDFs embed ArialMT subsets. "
         "The SVG keeps text as text (`svg.fonttype = none`), so it needs Arial where it is opened.",
         "- CSV inputs are read with `float_precision='round_trip'`, so the `figNN_data.csv` values equal the "

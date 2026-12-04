@@ -140,8 +140,9 @@ def compare_tables(o: pd.DataFrame, r: pd.DataFrame) -> dict:
     return res
 
 
+_REPO = Path(__file__).resolve().parents[2].as_posix()  # repository root (absolute paths in run logs)
 _MASKS = [
-    (re.compile(r"<repo>/runs/R1_20261023/"), "<repo>/"),
+    (re.compile(re.escape(f"{_REPO}/runs/R1_20261023/")), f"{_REPO}/"),
     (re.compile(r"runs/R1_20261023/"), ""),
     (re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?"), "<TS>"),
     (re.compile(r"\.py:\d+"), ".py:<L>"),
