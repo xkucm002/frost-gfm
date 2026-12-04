@@ -252,7 +252,7 @@ def main() -> None:
         "- Fig. 5 and Fig. S8 are the two panels of the former two-panel Fig. 5, split without recomputation "
         "(plotted from the same `MAIN_s2_paired.csv` rows). Both are 140 mm wide and share the frame (axes "
         "64 × 66 mm, row order and height, row labels, district / orchard columns). The former files "
-        "`figures/fig05_sentinel2_vs_embeddings.*` are no longer built and are kept on disk unchanged.",
+        "`figures/fig05_sentinel2_vs_embeddings*` are no longer built and are not published.",
         "- Fig. 2: text is set in runs on a shared baseline. Mathtext runs are 9.5 pt, so their subscripts "
         "(matplotlib: 70 %) are 6.65 pt; plain text is 7 pt, panel labels 8 pt. Single italic letters (Y) are "
         "plain italic 7 pt text, not mathtext; in \"Contrast_fd\" only the subscript is mathtext. Font sizes "
