@@ -1,0 +1,51 @@
+Data, figures and documentation licence
+=======================================
+
+Copyright (c) 2026 Martin Kučera
+
+The following parts of this repository are licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0):
+
+  - data/derived/   (aggregated result tables)
+  - figures/        (figures, their data tables and check files)
+  - docs/           (pipeline map, data dictionary, audit reports, prompts)
+  - README.md and the other Markdown and text files outside src/ and tools/
+
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:      https://creativecommons.org/licenses/by/4.0/
+
+The source code (src/, tools/, config.py and other *.py files) is licensed under
+the MIT licence (see LICENSE).
+
+Third-party data
+----------------
+The derived tables and figures are computed from third-party data. Their terms
+apply in addition to CC BY 4.0, and their attribution must be kept:
+
+  - AlphaEarth Foundations Satellite Embedding (Google Earth Engine
+    GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL), CC BY 4.0:
+    "The AlphaEarth Foundations Satellite Embedding dataset is produced by
+    Google and Google DeepMind."
+    https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL
+  - Sentinel-2 (Google Earth Engine COPERNICUS/S2_SR_HARMONIZED), Copernicus
+    Sentinel Data Terms and Conditions: contains modified Copernicus Sentinel
+    data 2019-2024.
+    https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED
+  - Cloud Score+ (Google Earth Engine GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED),
+    CC BY 4.0.
+    https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_CLOUD_SCORE_PLUS_V1_S2_HARMONIZED
+  - TESSERA v1.1 embeddings (University of Cambridge, ucam-eo), accessed with
+    geotessera 0.11.0; terms as stated by the provider:
+    https://github.com/ucam-eo/tessera
+  - Czech Hydrometeorological Institute (ČHMÚ) open station data, CC BY 4.0,
+    source: Český hydrometeorologický ústav.
+    https://www.chmi.cz/
+  - LPIS public export "DPB celá ČR" as of 2024-12-31, Ministry of Agriculture
+    of the Czech Republic (MZe), public data under Act No. 252/1997 Coll., § 3a.
+    https://mze.gov.cz/public/portal/mze/farmar/LPIS/uzivatelske-prirucky/prirucky-pro-verejny-lpis/export-dat-lpis
+  - District and state boundaries in Fig. 1: RÚIAN, © ČÚZK, CC BY 4.0,
+    simplified for display.
+    https://www.cuzk.gov.cz/
+
+The parcel-level SZIF "Spring frosts 2024" claim records are not part of this
+repository and are not covered by this licence.
