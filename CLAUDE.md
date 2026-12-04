@@ -25,7 +25,7 @@ One prompt per phase. Stop at the end of each phase and report.
 - 4a Methods facts → docs/audit/11_methods_facts_addendum.md
 - Release (GitHub / Zenodo): R1 read-only audit — done; R2 release edits (one commit each) — done
   (README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md, data/derived/); R3 history rewrite
-  (git filter-repo, after a git bundle backup) — only on explicit instruction
+  (git filter-repo, after a git bundle backup) — done 2026-12-04 (docs/audit/COMMIT_MAP.md; not pushed)
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
