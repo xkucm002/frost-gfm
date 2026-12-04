@@ -88,9 +88,9 @@ every LPIS parcel from public data, so a published statistic must not let a read
 a claim group. `build_derived.py` applies three rules; `CHANGES.csv` lists the result per file and column.
 
 1. **Rounding of order statistics of claim-status groups** (`bd` `ROUND`). An order statistic (median,
-   quantile, IQR) of an odd-sized group equals the value of one parcel. In rows defined by claim status
-   (claimed / unclaimed, damaged / undamaged), these cells are rounded half-up (on the stored decimal digits)
-   to the precision printed in the manuscript:
+   quantile) of an odd-sized group equals the value of one parcel. In rows defined by claim status
+   (claimed / unclaimed, damaged / undamaged), these cells and the IQR (at the precision of the quantiles of
+   its table) are rounded half-up (on the stored decimal digits) to the precision printed in the manuscript:
 
    | File | Columns | Decimals |
    |---|---|---|
@@ -106,8 +106,14 @@ a claim group. `build_derived.py` applies three rules; `CHANGES.csv` lists the r
 2. **Coarsening** (`bd` `coarsen()`). For each rounded cell, the release check
    `tools/release/check_public.py` counts the parcels of the class whose private value lies inside the
    rounding interval of the published digits. If it holds 1–4 parcels, the cell is rounded again from the
-   stored value with one decimal fewer, until it holds none or at least five. This applied to 13 cells
-   (p10, p90 and IQR cells; none of them is quoted in the manuscript).
+   stored value with one decimal fewer, until it holds none or at least five. This applied to 6 cells: p90 of
+   the TESSERA distances `d_event_m_cosine` and `d_raw_cosine` in 2024 for both claim groups in
+   `c_orchard_score_distributions.csv` (1–2 parcels in the interval at 3 decimals) and p10 of
+   `did_NDVI_POST1` and `did_NDVI_POST2` of unclaimed orchards in `e_s2_anomalies_2024.csv` (4 parcels each).
+   None of them is printed in manuscript v8 or its Supplementary (text search, 2026-12-04); a printed value
+   would be published at the manuscript precision. IQR cells are not coarsened (decision of 2026-12-04): an IQR
+   is the difference of two order statistics, not the value of one parcel, and the release check does not
+   test IQR columns. (A first build on 2026-12-04 had also coarsened 7 IQR cells.)
 3. **Suppression of small districts** (`bd` `SUPPRESS`). In `17_methods_facts/district_table.csv`, both
    `n_claimed_orchards` and `n_unclaimed_orchards` are empty for the 14 districts with 1–4 claimed orchards.
 

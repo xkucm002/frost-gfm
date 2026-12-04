@@ -31,7 +31,6 @@ manuscript/descriptives/e_s2_anomalies_2024.csv,p10,24,0,rounded: NDVI 3 / CIre 
 manuscript/descriptives/e_s2_anomalies_2024.csv,p10,2,0,rounded with fewer decimals: the rounding interval held 1-4 parcels (check_public value-interval rule)
 manuscript/descriptives/e_s2_anomalies_2024.csv,p90,24,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
 manuscript/descriptives/e_s2_anomalies_2024.csv,iqr,24,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
-manuscript/descriptives/e_s2_anomalies_2024.csv,iqr,7,0,rounded with fewer decimals: the rounding interval held 1-4 parcels (check_public value-interval rule)
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,median,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,q25,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,q75,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)

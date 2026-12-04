@@ -18,7 +18,11 @@ Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md
     ROUND_HALF_UP on the stored digits, to the precision of the manuscript (ROUND);
   * a rounded cell whose rounding interval still holds 1-4 parcels of its class (the value-interval
     rule of tools/release/check_public.py) is rounded again from the stored value with one decimal
-    fewer, until the interval holds 0 or >= 5 parcels (COARSEN_MAX steps at most);
+    fewer, until the interval holds 0 or >= 5 parcels (COARSEN_MAX steps at most). IQR cells are
+    exempt (user decision of 2026-12-04): an IQR is the difference of two order statistics, not the
+    value of one parcel, so it keeps the precision of the quantiles of its table. A value printed in
+    manuscript v8 or its Supplementary would be published at the manuscript precision (same decision);
+    none of the coarsened cells is printed there (text search of v8, 2026-12-04);
   * district_table.csv: n_claimed_orchards and n_unclaimed_orchards are left empty in districts
     with 1-4 claimed orchards (SUPPRESS).
 Every other file is a byte copy of the archived run folder. Three of them differ from the run's
