@@ -21,7 +21,11 @@ Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md
     fewer, until the interval holds 0 or >= 5 parcels (COARSEN_MAX steps at most);
   * district_table.csv: n_claimed_orchards and n_unclaimed_orchards are left empty in districts
     with 1-4 claimed orchards (SUPPRESS).
-Every other file is copied byte for byte (its sha256 equals the run manifest where listed).
+Every other file is a byte copy of the archived run folder. Three of them differ from the run's
+manifest.csv because the run folder was updated after the manifest was written: both
+MAIN_label_noise_bound.csv (text of the `assumption` column only; RUN_REPORT.md, addendum of
+2026-10-27) and 15_district_influence/lodo_summary.csv (step 15 rerun; docs/audit/09_primary_results.md,
+section 11.5). The step-16 and step-17 files were added later and have no manifest row.
 Modified files keep all other cells as stored (text-level edit of the named cells only).
 
 Usage:
