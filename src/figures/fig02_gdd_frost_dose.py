@@ -1,4 +1,5 @@
-"""Fig. 2: spring warmth (GDD) against spring frost dose, common-population orchards, 2019-2024.
+"""Fig. 3 (manuscript v8; file name kept): spring warmth (GDD) against spring frost dose,
+common-population orchards, 2019-2024.
 
 One point per year at (median GDD 1 Jan-16 Apr, median dose 1 Apr-15 May);
 bars = parcel IQR (P25-P75). (a) air-frost dose (TMI), (b) ground-level frost

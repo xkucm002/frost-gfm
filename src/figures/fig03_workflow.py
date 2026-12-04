@@ -1,4 +1,4 @@
-"""Fig. 3: workflow schematic (no data). (a) inputs -> change scores -> evaluation;
+"""Fig. 2 (manuscript v8; file name kept): workflow schematic (no data). (a) inputs -> change scores -> evaluation;
 (b) matched design: per baseline year Y, the reference set (four other baseline
 years, centroid c_-Y), the pseudo-event score p_Y and the matched event score m_Y.
 
@@ -8,7 +8,7 @@ are 6.65 pt >= 6.5 pt. Single italic letters (Y) are plain italic text, not
 mathtext. After drawing, every text box is checked for overlap, containment in
 its box and the figure bounds; after saving, the font sizes used in the PDF are
 read back. Neutral greys only (blue / orange are reserved for AEF / TESSERA).
-Exports PDF, PNG and SVG; the drawn elements are written to figures/fig03_data.csv.
+Exports PDF, PNG and SVG; the drawn elements are written to figures/fig03_workflow_data.csv.
 """
 from __future__ import annotations
 
@@ -310,11 +310,11 @@ def main() -> None:
     fig.canvas.draw()
     probs = layout_check(fig, ax, lay)
     if probs:
-        raise RuntimeError("Fig. 3 layout check failed:\n  " + "\n  ".join(probs))
+        raise RuntimeError("Fig. 2 layout check failed:\n  " + "\n  ".join(probs))
     files = S.save(fig, NAME, svg=True) + [S.write_data(pd.DataFrame(lay.rows), NAME)]
     sizes = pdf_font_sizes(FIG_DIR / f"{NAME}.pdf")
     if min(sizes) < 6.5 - 1e-9:
-        raise RuntimeError(f"Fig. 3: font size below 6.5 pt in the PDF: {sizes}")
+        raise RuntimeError(f"Fig. 2: font size below 6.5 pt in the PDF: {sizes}")
     S.report(NAME.split("_")[0], files, 0)
     print(f"   (schematic: {sum(len(c[3]) for c in COLUMNS)} workflow boxes, {len(YEARS_BASE) * len(YEARS)} grid "
           f"cells; layout check: {len(lay.texts)} text runs, 0 overlaps / 0 outside; "

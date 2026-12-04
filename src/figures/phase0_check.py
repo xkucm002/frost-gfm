@@ -170,32 +170,32 @@ def phase_counts_fig1() -> None:
         check_value("Fig1", "districts with orchards (common population)", 75, len(orch_d), 0)
 
 
-# --------------------------------------------------------------------------- Fig. 2
+# --------------------------------------------------------------------------- Fig. 3 (file fig02_gdd_frost_dose)
 def phase_fig2() -> None:
-    s = D.season_orchards()   # computed from frost_dose_parcels.csv (the Fig. 2 source)
-    add_input("Fig2", "median and IQR of GDD, TMI and TPM dose per year (common orchards)", P["frost_dose"],
+    s = D.season_orchards()   # computed from frost_dose_parcels.csv (the Fig. 3 source)
+    add_input("Fig3", "median and IQR of GDD, TMI and TPM dose per year (common orchards)", P["frost_dose"],
               "ID_DPB, year, gdd, tmi_fdd, tpm_fdd (rows of the 4,792 common orchards)", int(s["n"].sum()))
     r = D.season_orchards_step17()
-    add_input("Fig2", "gate: same medians written by step 17", P["season"],
+    add_input("Fig3", "gate: same medians written by step 17", P["season"],
               "median, p25, p75 (population=common, KULTURANAZ=ovocný sad, variable=gdd|tmi_fdd|tpm_fdd)", len(r))
     m = s.merge(r, on=["year", "variable"], suffixes=("", "_17"))
     diff = max(D.max_abs_diff(m[c], m[f"{c}_17"]) for c in ("median", "p25", "p75"))
-    check_gate("Fig2", "medians/quartiles from frost_dose_parcels.csv = step 17 season_by_year_class.csv",
+    check_gate("Fig3", "medians/quartiles from frost_dose_parcels.csv = step 17 season_by_year_class.csv",
                len(m) == 18 and diff <= 1e-9 and (m["n"] == m["n_17"]).all(), f"18 rows, max |diff| {diff:.3g}")
-    check_gate("Fig2", "every common orchard has a value in every year (n = 4,792, 0 NaN)",
+    check_gate("Fig3", "every common orchard has a value in every year (n = 4,792, 0 NaN)",
                bool((s["n"] == 4792).all() and (s["n_nan_dropped"] == 0).all()),
                f"n per (year, variable) {int(s['n'].min())}-{int(s['n'].max())}; NaN {int(s['n_nan_dropped'].sum())}")
 
     def med(var: str, years) -> pd.Series:
         return s[(s["variable"] == var) & s["year"].isin(years)].set_index("year")["median"]
 
-    check_value("Fig2", "GDD 2024 (median)", 300, med("gdd", [2024]).iloc[0], TOL_DOSE)
-    check_range("Fig2", "GDD 2019-2023 (medians)", (67, 135), med("gdd", YEARS_BASE), TOL_DOSE)
-    check_value("Fig2", "air-frost dose 2024", 6.7, med("tmi_fdd", [2024]).iloc[0], TOL_DOSE)
-    check_value("Fig2", "air-frost dose 2019", 4.0, med("tmi_fdd", [2019]).iloc[0], TOL_DOSE)
-    check_range("Fig2", "air-frost dose 2020-2023", (15, 23), med("tmi_fdd", [2020, 2021, 2022, 2023]), TOL_DOSE)
-    check_value("Fig2", "ground-level dose 2024", 25, med("tpm_fdd", [2024]).iloc[0], TOL_DOSE)
-    check_range("Fig2", "ground-level dose 2019-2023", (35, 97), med("tpm_fdd", YEARS_BASE), TOL_DOSE)
+    check_value("Fig3", "GDD 2024 (median)", 300, med("gdd", [2024]).iloc[0], TOL_DOSE)
+    check_range("Fig3", "GDD 2019-2023 (medians)", (67, 135), med("gdd", YEARS_BASE), TOL_DOSE)
+    check_value("Fig3", "air-frost dose 2024", 6.7, med("tmi_fdd", [2024]).iloc[0], TOL_DOSE)
+    check_value("Fig3", "air-frost dose 2019", 4.0, med("tmi_fdd", [2019]).iloc[0], TOL_DOSE)
+    check_range("Fig3", "air-frost dose 2020-2023", (15, 23), med("tmi_fdd", [2020, 2021, 2022, 2023]), TOL_DOSE)
+    check_value("Fig3", "ground-level dose 2024", 25, med("tpm_fdd", [2024]).iloc[0], TOL_DOSE)
+    check_range("Fig3", "ground-level dose 2019-2023", (35, 97), med("tpm_fdd", YEARS_BASE), TOL_DOSE)
 
 
 # --------------------------------------------------------------------------- Fig. 4
@@ -351,7 +351,7 @@ def main() -> int:
     FIG_DIR.mkdir(exist_ok=True)
     phase_counts_fig1()
     phase_fig2()
-    INPUTS.append({"figure": "Fig3", "quantity": "schematic (no data)", "file": "-", "columns": "-", "n_rows": 0})
+    INPUTS.append({"figure": "Fig2", "quantity": "schematic (no data)", "file": "-", "columns": "-", "n_rows": 0})
     phase_fig4()
     phase_fig5()
     phase_fig6()

@@ -27,7 +27,7 @@ Outputs (results/17_methods_facts/):
   event_by_class_claim.csv  2024 event window (17-27 Apr): TMI / TPM minima and
                             doses by class and, for orchards, by claim status
   season_by_year_class.csv  2019-2024: GDD, air-frost and ground-frost dose
-                            (median, P25, P75) by class and all classes (Fig. 2)
+                            (median, P25, P75) by class and all classes (Fig. 3)
   embedding_norms.csv       per year: AEF and TESSERA parcel-mean L2 norms
   run_log.txt
 Numerics: src/common/methods_facts.py (quantiles: linear interpolation).
@@ -397,7 +397,7 @@ def event_by_class_claim(com: pd.DataFrame, fd: pd.DataFrame) -> None:
 
 
 # =============================================================================
-# e) Season by year and class (Fig. 2)
+# e) Season by year and class (Fig. 3)
 # =============================================================================
 def season_by_year_class(com: pd.DataFrame, fd: pd.DataFrame) -> None:
     log("\n== e) season_by_year_class.csv (common population)")

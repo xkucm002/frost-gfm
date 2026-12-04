@@ -4,14 +4,14 @@ Usage (repo root, project venv):  python src/figures/make_all.py
 
 1. Phase 0 (phase0_check.py): inputs, checksums and expected manuscript values.
    Any FAIL stops the build before a figure is drawn.
-2. Figures 1-7 -> figures/figNN_*.pdf/.png (Fig. 3 also .svg) + figures/figNN_*_data.csv.
+2. Figures 1-7 -> figures/figNN_*.pdf/.png (Fig. 2 = fig03_workflow also .svg) + figures/figNN_*_data.csv.
    fig05_sentinel2_vs_embeddings.py writes Fig. 5 (fig5_s2_auc_2024.*, single panel) and
    Supplementary Fig. S8 (figS8_s2_paired_differences.*); the former two-panel
    fig05_sentinel2_vs_embeddings.* files are no longer written.
 3. figures/README_figures.md regenerated from the check and data tables.
 
 Nothing here re-runs or changes an analysis: AUCs, intervals and scores are read
-from runs/R2b_20261027; only descriptive medians / IQRs are computed (Fig. 2 gate, Fig. 6).
+from runs/R2b_20261027; only descriptive medians / IQRs are computed (Fig. 3 gate, Fig. 6).
 """
 from __future__ import annotations
 

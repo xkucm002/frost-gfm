@@ -18,8 +18,8 @@ from inputs import FIG_DIR, RUN_ID, read_csv  # noqa: E402
 
 FIGS = [
     ("fig01_study_area", "Study area: parcels by class, CHMI stations; orchards and eligible districts", False),
-    ("fig02_gdd_frost_dose", "GDD vs spring frost dose per year, orchards", False),
     ("fig03_workflow", "Workflow and matched design (schematic)", True),
+    ("fig02_gdd_frost_dose", "GDD vs spring frost dose per year, orchards", False),
     ("fig04_auc_by_year", "Within-district AUC by year, AEF and TESSERA", False),
     ("fig5_s2_auc_2024", "Within-district AUC 2024: 12 Sentinel-2 scores and AEF / TESSERA m̄ (single panel)", False),
     ("fig06_change_by_class", "Median cosine distance by class and year", False),
@@ -38,8 +38,15 @@ def md_table(df: pd.DataFrame) -> str:
     return "\n".join(out)
 
 
+# File names keep the build numbering; the manuscript (v8) swaps Figs. 2 and 3.
+MANUSCRIPT_LABEL = {"fig02_gdd_frost_dose": "Fig. 3", "fig03_workflow": "Fig. 2"}
+
+
 def fig_label(name: str) -> str:
-    """'fig01_study_area' -> 'Fig. 1', 'fig5_s2_auc_2024' -> 'Fig. 5', 'figS8_...' -> 'Fig. S8'."""
+    """Manuscript label of a figure file: 'fig01_study_area' -> 'Fig. 1', 'fig5_s2_auc_2024' -> 'Fig. 5',
+    'figS8_...' -> 'Fig. S8'; 'fig02_gdd_frost_dose' -> 'Fig. 3' and 'fig03_workflow' -> 'Fig. 2'."""
+    if name in MANUSCRIPT_LABEL:
+        return MANUSCRIPT_LABEL[name]
     m = re.match(r"fig(S?)0*(\d+)_", name)
     if m is None:
         raise ValueError(f"unexpected figure name: {name}")
@@ -111,7 +118,7 @@ def main() -> None:
         f"Built by `python src/figures/make_all.py` from the archived final run `runs/{RUN_ID}` "
         "(docs/audit/STATUS.md: \"Manuscript numbers come from R2b\"). The figures only plot existing results: "
         "no AUC, bootstrap interval, score, mixed model or Earth Engine / TESSERA / CHMI extraction is recomputed. "
-        "The only computations are descriptive medians / IQRs of archived parcel tables (Fig. 6; Fig. 2 as a gate), "
+        "The only computations are descriptive medians / IQRs of archived parcel tables (Fig. 6; Fig. 3 as a gate), "
         "parcel centroids and station positions for the map (Fig. 1). This README is regenerated on every build.",
         "",
         "Rebuild from a fresh shell:",
@@ -141,7 +148,7 @@ def main() -> None:
                                      "columns": "Column(s)", "n_rows": "n rows", "sha256": "sha256 vs archive"})),
         "",
         "`no archived checksum`: `season_by_year_class.csv` was added to the run directory in phase 4a (step 17), "
-        "after `manifest.csv` was written. It is not a figure source: Fig. 2 is computed from "
+        "after `manifest.csv` was written. It is not a figure source: Fig. 3 is computed from "
         "`frost_dose_parcels.csv` (checksum OK), and the step-17 table is only compared with it (gate below).",
         "",
         f"## Phase 0 checks ({n_pass}/{len(chk)} PASS)",
@@ -165,7 +172,7 @@ def main() -> None:
         "- LPIS and RÚIAN both use `9999` for Prague (24 common parcels: 22 vineyards, 2 orchards). The Prague unit "
         "is drawn from the kraj layer (`VUSC_P`, KOD 19); the state outline from `STATY_P` (not a dissolve of districts).",
         "- Provenance (URL, date, size, SHA-256, licence, layers): `data/external/ruian/PROVENANCE.md` "
-        "(not version-controlled: `.gitignore:2` ignores `data/`).",
+        "(not version-controlled: `.gitignore` ignores `data/*` except `data/derived/`).",
         "",
         "Eligible districts (names from RÚIAN):",
         "",
@@ -193,13 +200,13 @@ def main() -> None:
         f"the north arrow points to true north at the map centre ({true_north_deg(*map_extent()):+.2f}° from grid "
         "north in EPSG:5514).",
         "",
-        "**Fig. 2** — common-population orchards, n = "
+        "**Fig. 2** — schematic; section numbers as in the task (2.2–2.6, 3.2–3.7).",
+        "",
+        "**Fig. 3** — common-population orchards, n = "
         f"{int(f2['n_orchards'].iloc[0]):,} per year; GDD base 5 °C 1 Jan–16 Apr; frost doses 1 Apr–15 May "
         "(air: TMI; ground level: TPM); points = medians, bars = P25–P75 over parcels, computed directly from "
         "`runs/R2b_20261027/data/processed/frost_dose_parcels.csv` (descriptive; 0 NaN; equal to step 17 "
         "`season_by_year_class.csv`, max |diff| in the Phase 0 gate).",
-        "",
-        "**Fig. 3** — schematic; section numbers as in the task (2.2–2.6, 3.2–3.7).",
         "",
         "**Fig. 4** — claimed vs unclaimed common orchards, n = 4,792 (2,219 claimed); within-district AUC over "
         "19 eligible districts (3,040 orchards); TESSERA V0 pixel mean n = "
@@ -239,11 +246,14 @@ def main() -> None:
         "## Not built, deviations and notes",
         "",
         "- All seven figures and Supplementary Fig. S8 were built; nothing was left out.",
+        "- File names keep the build numbering: `fig03_workflow.*` is Fig. 2 and `fig02_gdd_frost_dose.*` is "
+        "Fig. 3 of the manuscript. Labels in this README and in `phase0_inputs.csv` / `phase0_checks.csv` "
+        "follow the manuscript.",
         "- Fig. 5 and Fig. S8 are the two panels of the former two-panel Fig. 5, split without recomputation "
         "(plotted from the same `MAIN_s2_paired.csv` rows). Both are 140 mm wide and share the frame (axes "
         "64 × 66 mm, row order and height, row labels, district / orchard columns). The former files "
         "`figures/fig05_sentinel2_vs_embeddings.*` are no longer built and are kept on disk unchanged.",
-        "- Fig. 3: text is set in runs on a shared baseline. Mathtext runs are 9.5 pt, so their subscripts "
+        "- Fig. 2: text is set in runs on a shared baseline. Mathtext runs are 9.5 pt, so their subscripts "
         "(matplotlib: 70 %) are 6.65 pt; plain text is 7 pt, panel labels 8 pt. Single italic letters (Y) are "
         "plain italic 7 pt text, not mathtext; in \"Contrast_fd\" only the subscript is mathtext. Font sizes "
         "read back from the PDF: 6.65, 7, 8, 9.5 pt. The build checks every text run for overlap, containment "

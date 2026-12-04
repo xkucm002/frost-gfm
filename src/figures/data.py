@@ -6,7 +6,7 @@ Phase 0 are exactly the values written to figures/figNN_data.csv.
 Nothing here recomputes an AUC, a bootstrap interval, a score or a model.
 The only computations are descriptive medians / quartiles of existing
 parcel-level scores (Fig. 6) and a re-derivation of existing descriptive
-medians that is used as a gate (Fig. 2).
+medians that is used as a gate (Fig. 3).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from inputs import CLASSES, ORCHARD, P, YEAR_EVENT, YEARS_BASE, load_common, rea
 PRODUCTS = ("AEF", "TESSERA")
 
 
-# --------------------------------------------------------------------------- Fig. 2
+# --------------------------------------------------------------------------- Fig. 3 (file fig02_gdd_frost_dose)
 SEASON_VARS = {"gdd": "GDD 1 Jan-16 Apr", "tmi_fdd": "air-frost dose (TMI) 1 Apr-15 May",
                "tpm_fdd": "ground-frost dose (TPM) 1 Apr-15 May"}
 
