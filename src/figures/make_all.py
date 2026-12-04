@@ -1,10 +1,13 @@
-"""Build Figures 1-7 of the manuscript from the archived final-run outputs.
+"""Build Figures 1-7 and Supplementary Fig. S8 of the manuscript from the archived final-run outputs.
 
 Usage (repo root, project venv):  python src/figures/make_all.py
 
 1. Phase 0 (phase0_check.py): inputs, checksums and expected manuscript values.
    Any FAIL stops the build before a figure is drawn.
 2. Figures 1-7 -> figures/figNN_*.pdf/.png (Fig. 3 also .svg) + figures/figNN_*_data.csv.
+   fig05_sentinel2_vs_embeddings.py writes Fig. 5 (fig5_s2_auc_2024.*, single panel) and
+   Supplementary Fig. S8 (figS8_s2_paired_differences.*); the former two-panel
+   fig05_sentinel2_vs_embeddings.* files are no longer written.
 3. figures/README_figures.md regenerated from the check and data tables.
 
 Nothing here re-runs or changes an analysis: AUCs, intervals and scores are read
@@ -20,7 +23,8 @@ sys.dont_write_bytecode = True                     # keep src/ free of __pycache
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 FIGURES = ["fig01_study_area", "fig02_gdd_frost_dose", "fig03_workflow", "fig04_auc_by_year",
-           "fig05_sentinel2_vs_embeddings", "fig06_change_by_class", "fig07_positive_control"]
+           "fig05_sentinel2_vs_embeddings",  # -> fig5_s2_auc_2024 + figS8_s2_paired_differences
+           "fig06_change_by_class", "fig07_positive_control"]
 
 
 def main() -> int:

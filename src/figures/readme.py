@@ -5,6 +5,7 @@ files next to it. Reads only files in figures/ (plus image sizes).
 """
 from __future__ import annotations
 
+import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -20,9 +21,11 @@ FIGS = [
     ("fig02_gdd_frost_dose", "GDD vs spring frost dose per year, orchards", False),
     ("fig03_workflow", "Workflow and matched design (schematic)", True),
     ("fig04_auc_by_year", "Within-district AUC by year, AEF and TESSERA", False),
-    ("fig05_sentinel2_vs_embeddings", "Sentinel-2 scores vs AEF / TESSERA m̄, 2024", False),
+    ("fig5_s2_auc_2024", "Within-district AUC 2024: 12 Sentinel-2 scores and AEF / TESSERA m̄ (single panel)", False),
     ("fig06_change_by_class", "Median cosine distance by class and year", False),
     ("fig07_positive_control", "Positive control: event-time profile", False),
+    ("figS8_s2_paired_differences", "Supplementary: paired differences Sentinel-2 − AEF and Sentinel-2 − TESSERA, 2024",
+     False),
 ]
 ATTRIBUTION = "District and state boundaries: RÚIAN, © ČÚZK, CC BY 4.0, simplified for display."
 
@@ -33,6 +36,14 @@ def md_table(df: pd.DataFrame) -> str:
     for _, r in df.iterrows():
         out.append("| " + " | ".join(str(r[c]).replace("|", "\\|") for c in cols) + " |")
     return "\n".join(out)
+
+
+def fig_label(name: str) -> str:
+    """'fig01_study_area' -> 'Fig. 1', 'fig5_s2_auc_2024' -> 'Fig. 5', 'figS8_...' -> 'Fig. S8'."""
+    m = re.match(r"fig(S?)0*(\d+)_", name)
+    if m is None:
+        raise ValueError(f"unexpected figure name: {name}")
+    return f"Fig. {m.group(1)}{m.group(2)}"
 
 
 def size_mm(png: str) -> str:
@@ -49,8 +60,10 @@ def n_points(name: str) -> str:
                 f"{int((d['layer'] == 'chmi_station_tmi_2024').sum())} stations")
     if name == "fig03_workflow":
         return "schematic (12 boxes, 30 grid cells)"
-    if name == "fig05_sentinel2_vs_embeddings":
-        return f"{5 * len(d)} (12 rows × 3 AUCs + 2 differences)"
+    if name == "fig5_s2_auc_2024":
+        return f"{3 * len(d)} ({len(d)} rows × 3 AUCs)"
+    if name == "figS8_s2_paired_differences":
+        return f"{2 * len(d)} ({len(d)} rows × 2 differences)"
     return str(len(d))
 
 
@@ -61,14 +74,15 @@ def main() -> None:
     f1 = read_csv(FIG_DIR / "fig01_study_area_data.csv", low_memory=False)
     f2 = read_csv(FIG_DIR / "fig02_gdd_frost_dose_data.csv")
     f4 = read_csv(FIG_DIR / "fig04_auc_by_year_data.csv")
-    f5 = read_csv(FIG_DIR / "fig05_sentinel2_vs_embeddings_data.csv")
+    f5 = read_csv(FIG_DIR / "fig5_s2_auc_2024_data.csv")
+    s8 = read_csv(FIG_DIR / "figS8_s2_paired_differences_data.csv")
     f6 = read_csv(FIG_DIR / "fig06_change_by_class_data.csv")
     f7 = read_csv(FIG_DIR / "fig07_positive_control_data.csv")
 
     n_pass = int((chk["status"] == "PASS").sum())
     files = []
     for name, what, svg in FIGS:
-        row = {"Figure": name[:5].replace("fig0", "Fig. "), "Content": what,
+        row = {"Figure": fig_label(name), "Content": what,
                "Files": ", ".join(f"`figures/{name}.{e}`" for e in ("pdf", "png") + (("svg",) if svg else ())),
                "Plotted values": f"`figures/{name}_data.csv`", "Size (mm)": size_mm(f"{name}.png"),
                "Points plotted": n_points(name)}
@@ -84,15 +98,15 @@ def main() -> None:
     elig_tab["unclaimed"] = elig_tab["n_orchards"] - elig_tab["claimed"]
     unmatched = codes[codes["matched"].astype(str) != "True"]
 
-    s5_aef_excl = int(((f5["diff_s2_aef_high"] < 0) | (f5["diff_s2_aef_low"] > 0)).sum())
-    s5_tes_excl = int(((f5["diff_s2_tes_high"] < 0) | (f5["diff_s2_tes_low"] > 0)).sum())
-    r1 = f5[f5["s2_score"] == "lvl_NDVI_POST1_eventm"].iloc[0]
+    s8_aef_excl = int(((s8["diff_s2_aef_high"] < 0) | (s8["diff_s2_aef_low"] > 0)).sum())
+    s8_tes_excl = int(((s8["diff_s2_tes_high"] < 0) | (s8["diff_s2_tes_low"] > 0)).sum())
+    r1 = s8[s8["s2_score"] == "lvl_NDVI_POST1_eventm"].iloc[0]
 
     def cls_n(cls: str) -> str:
         return f"{int((par['KULTURANAZ'] == cls).sum()):,}"
 
     lines = [
-        "# Manuscript figures 1–7",
+        "# Manuscript figures 1–7 and Supplementary Fig. S8",
         "",
         f"Built by `python src/figures/make_all.py` from the archived final run `runs/{RUN_ID}` "
         "(docs/audit/STATUS.md: \"Manuscript numbers come from R2b\"). The figures only plot existing results: "
@@ -193,9 +207,18 @@ def main() -> None:
         "(one orchard has n_px < 5 and is set to NaN; `runs/R2b_20261027/results/tessera/t04_aggregation_test/run_log.txt:222`); 95 % two-stage bootstrap intervals, B = 2,000, seed 42. "
         "Parcel mean = p_Y (2019–2023) and m̄ (2024, matched); V0 pixel mean 2024 = five-year centroid (unmatched).",
         "",
-        f"**Fig. 5** — per row: {f5['n_districts'].min()}–{f5['n_districts'].max()} districts, "
-        f"{f5['n_orchards'].min():,}–{f5['n_orchards'].max():,} orchards (printed in the figure). "
-        f"Intervals excluding 0: S2 − TESSERA {s5_tes_excl} of 12, S2 − AEF {s5_aef_excl} of 12. "
+        f"**Fig. 5** — single panel: within-district AUC in 2024 of the {len(f5)} Sentinel-2 damage scores "
+        "(level and DiD anomalies of NDVI and CIre in POST1, POST2, SUMMER) and, on the same orchards, districts "
+        "and bootstrap replicates, of AEF and TESSERA m̄; dashed line at 0.5. Per row: "
+        f"{f5['n_districts'].min()}–{f5['n_districts'].max()} districts, "
+        f"{f5['n_orchards'].min():,}–{f5['n_orchards'].max():,} orchards (printed in the figure); "
+        "95 % two-stage bootstrap intervals, B = 2,000, seed 42.",
+        "",
+        "**Fig. S8** (Supplementary; former Fig. 5b) — paired differences Sentinel-2 − AEF m̄ and "
+        "Sentinel-2 − TESSERA m̄ for the same rows, orchards and districts as Fig. 5 "
+        f"({s8['n_districts'].min()}–{s8['n_districts'].max()} districts, "
+        f"{s8['n_orchards'].min():,}–{s8['n_orchards'].max():,} orchards, printed in the figure); dashed line at 0. "
+        f"Intervals excluding 0: S2 − TESSERA {s8_tes_excl} of 12, S2 − AEF {s8_aef_excl} of 12. "
         f"`lvl_NDVI_POST1` S2 − TESSERA = {r1['diff_s2_tes']:.3f} [{r1['diff_s2_tes_low']:.3f}, "
         f"+{r1['diff_s2_tes_high']:.5f}]: the upper bound is just above 0 and prints as 0.000 at 3 decimals.",
         "",
@@ -215,7 +238,11 @@ def main() -> None:
         "",
         "## Not built, deviations and notes",
         "",
-        "- All seven figures were built; nothing was left out.",
+        "- All seven figures and Supplementary Fig. S8 were built; nothing was left out.",
+        "- Fig. 5 and Fig. S8 are the two panels of the former two-panel Fig. 5, split without recomputation "
+        "(plotted from the same `MAIN_s2_paired.csv` rows). Both are 140 mm wide and share the frame (axes "
+        "64 × 66 mm, row order and height, row labels, district / orchard columns). The former files "
+        "`figures/fig05_sentinel2_vs_embeddings.*` are no longer built and are kept on disk unchanged.",
         "- Fig. 3: text is set in runs on a shared baseline. Mathtext runs are 9.5 pt, so their subscripts "
         "(matplotlib: 70 %) are 6.65 pt; plain text is 7 pt, panel labels 8 pt. Single italic letters (Y) are "
         "plain italic 7 pt text, not mathtext; in \"Contrast_fd\" only the subscript is mathtext. Font sizes "
@@ -223,7 +250,8 @@ def main() -> None:
         "in its box and the figure bounds (0 problems).",
         "- Fig. 6 carries the same light-grey 2024 band as Fig. 4 (not in the task text; added for consistency).",
         "- Figs. 4 and 6 print the product name (AEF / TESSERA) inside each panel next to the panel label.",
-        "- Fig. 5: secondary marker shapes (Sentinel-2 square, embeddings circle, differences diamond).",
+        "- Figs. 5 and S8: secondary marker shapes (Sentinel-2 square, embeddings circle; differences diamond "
+        "in Fig. S8).",
         "- Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).",
         "- Fonts: Arial is not installed in WSL; `style.py` registers `/mnt/c/Windows/Fonts/arial*.ttf` for the "
         "process only (no installation). Fallback: Helvetica, then DejaVu Sans. PDFs embed ArialMT subsets. "
