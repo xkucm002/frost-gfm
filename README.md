@@ -222,6 +222,12 @@ Section 3.8). The first run with the final code, R2, started at 2026-10-23T18:52
 2026-10-27 (first step 12:02:48Z). Additions to and deviations from the plan are listed in Supplementary
 Table S3.1 of the manuscript.
 
+The history of this repository was rewritten once before its publication (release audit, 2026-12-04) to
+remove parcel identifiers, SZIF record details and personal paths from earlier versions of files. Contents
+of the current files and all commit dates are unchanged, but every commit hash changed: the hashes quoted
+in manuscript v8 (e.g. 4ddfbe1 for the analysis plan) are those of the old history.
+[docs/audit/COMMIT_MAP.md](docs/audit/COMMIT_MAP.md) maps every old hash to the new one.
+
 ## Citation
 
 Please cite the article and, for the code and tables, this archive (see [CITATION.cff](CITATION.cff)):
