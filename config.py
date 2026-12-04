@@ -1,4 +1,8 @@
-GEE_PROJECT = "[redacted: GEE project]"   # nebo tvůj nový, podle toho, co sis zvolil
+import os
+
+# Google Cloud project for ee.Initialize(): set the environment variable FROST_GEE_PROJECT.
+# Unset -> None, i.e. the default project of the local Earth Engine credentials.
+GEE_PROJECT = os.environ.get("FROST_GEE_PROJECT") or None
 
 AEF_COLLECTION = "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL"
 EMB_BANDS = [f"A{i:02d}" for i in range(64)]   # A00, A01, ..., A63

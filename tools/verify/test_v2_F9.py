@@ -11,7 +11,8 @@
     directory holding synthetic parcel_scores.csv / frost_dose_parcels.csv; its C05 and
     C14 tables equal a hand computation.
 (d)/(e) 00c reads GEE_PROJECT/AEF_COLLECTION/ALL_YEARS from config.py and writes
-    results/00c/aef_versions.csv (static; no EE call); "[redacted: GEE project]" occurs only in config.py.
+    results/00c/aef_versions.csv (static; no EE call); no file hard-codes the GEE project
+    (config.py reads it from FROST_GEE_PROJECT since the 2026-12-04 release audit).
 (f) the stale 12 docstring ("has NOT been run") and the stale README CI values are gone.
 
 Usage:
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import ast
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -132,13 +134,16 @@ def part_c(scratch: Path) -> int:
 def part_def() -> int:
     fails = 0
     t00c = (ROOT / "src" / "00c_check_dataset_version.py").read_text(encoding="utf-8")
-    ok = ("GEE_PROJECT" in t00c and "aef_versions.csv" in t00c and "[redacted: GEE project]" not in t00c)
+    hard = re.compile(r"""project\s*=\s*["']""")
+    ok = ("GEE_PROJECT" in t00c and "aef_versions.csv" in t00c and not hard.search(t00c))
     print(f"(d/e) 00c uses config and writes aef_versions.csv -> {'ok' if ok else 'FAIL'}")
     fails += int(not ok)
     hits = [str(p.relative_to(ROOT)) for p in list((ROOT / "src").rglob("*.py")) + [ROOT / "config.py"]
-            if "[redacted: GEE project]" in p.read_text(encoding="utf-8")]
-    ok = hits == ["config.py"]
-    print(f"(e) files containing the GEE project id: {hits} -> {'ok' if ok else 'FAIL'}")
+            if hard.search(p.read_text(encoding="utf-8"))]
+    cfg = (ROOT / "config.py").read_text(encoding="utf-8")
+    ok = hits == [] and 'os.environ.get("FROST_GEE_PROJECT")' in cfg
+    print(f"(e) files hard-coding a GEE project: {hits}; config reads FROST_GEE_PROJECT -> "
+          f"{'ok' if ok else 'FAIL'}")
     fails += int(not ok)
     t12 = (ROOT / "src" / "12_aggregation_test.py").read_text(encoding="utf-8")
     readme = (ROOT / "src" / "tessera" / "README.md").read_text(encoding="utf-8")
