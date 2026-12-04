@@ -1,0 +1,2 @@
+tau = 0.09826000034809113
+Computed as the 95th percentile of all orchard pixel distances (variant V0, i.e. unfiltered by edge_dist_m), pooled over baseline years [2019, 2020, 2021, 2022, 2023] only (no label, no 2024 data).

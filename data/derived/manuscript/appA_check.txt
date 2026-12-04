@@ -1,0 +1,16 @@
+(1) discrete scores with ties, AUC_true=0.476990: max |AUC_obs - formula| over 5 (a,b) = 1.79e-16
+(2) normal scores, shift 0.3: AUC_true=0.583998 (Phi(mu/sqrt2)=0.583998); max |AUC_obs - formula| = 8.33e-17
+(2) normal scores, shift 1.0: AUC_true=0.760250 (Phi(mu/sqrt2)=0.760250); max |AUC_obs - formula| = 1.94e-16
+(3) weighted within-district AUC: obs-0.5=0.03634565, (1-a-b)(true-0.5)=0.03634565
+    contrast: obs=0.01234424, (1-a-b)*true=0.01234424
+    a unequal across districts (0.1/0.5, b=0.3): obs-0.5=0.039307 vs (1-mean(a)-b)(true-0.5)=0.041602 (equality not expected)
+(4) Monte Carlo (n = 40,000 per group): z of (AUC_obs - formula) = +0.18, +0.66, -0.30, -0.20, +0.69
+(5) AEF matched (v2-F1, E2) a=b=0.1: U=0.0530998286476646, U/(1-a-b)=0.06637478580958074, file U_adjusted=0.0663747858095808
+(5) AEF matched (v2-F1, E2) a=b=0.3: U=0.0530998286476646, U/(1-a-b)=0.1327495716191615, file U_adjusted=0.1327495716191616
+(5) AEF fd (F10a) a=b=0.1: U=0.0544100237512597, U/(1-a-b)=0.06801252968907462, file U_adjusted=0.0680125296890746
+(5) AEF fd (F10a) a=b=0.3: U=0.0544100237512597, U/(1-a-b)=0.13602505937814927, file U_adjusted=0.1360250593781493
+(5) TESSERA matched (v2-F1, E2) a=b=0.1: U=0.0762612138455547, U/(1-a-b)=0.09532651730694337, file U_adjusted=0.0953265173069433
+(5) TESSERA matched (v2-F1, E2) a=b=0.3: U=0.0762612138455547, U/(1-a-b)=0.19065303461388677, file U_adjusted=0.1906530346138868
+(5) TESSERA fd (F10a) a=b=0.1: U=0.0383764173434186, U/(1-a-b)=0.04797052167927325, file U_adjusted=0.0479705216792733
+(5) TESSERA fd (F10a) a=b=0.3: U=0.0383764173434186, U/(1-a-b)=0.09594104335854652, file U_adjusted=0.0959410433585467
+(5) text values: 0.053/(1-0.6)=0.1325; 0.076/0.4=0.1900 (unrounded bounds give 0.13275 -> 0.133 and 0.19065 -> 0.191)

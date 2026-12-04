@@ -1,0 +1,3 @@
+population,n,n_nan_dropped,median,q25,q75,share_gt_threshold,threshold
+all,2222,0,0.9998,0.9982,1.0007,0.0013501350135013501,1.05
+common,2219,0,0.9998,0.9982,1.0007,0.0013519603424966202,1.05

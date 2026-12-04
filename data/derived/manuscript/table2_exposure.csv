@@ -1,0 +1,6 @@
+group,KULTURANAZ,claim,n,tmi_min_ev_median_degC,tmi_min_ev_p10_degC,tmi_min_ev_p90_degC,tmi_min_ev_below_minus2_pct,tmi_min_ev_below_minus3_pct,tpm_min_ev_median_degC,tmi_fdd_ev_median_degCd,tpm_fdd_ev_median_degCd
+vineyards,vinice,all,11428,-1.8,-2.1,-1.5,17,3,-5.4,5.0,24.0
+orchards,ovocný sad,all,4792,-2.8,-4.5,-1.6,69,43,-5.8,6.7,24.4
+claimed orchards,ovocný sad,claimed,2219,-3.2,-4.6,-1.6,78,57,-6.3,7.4,27.1
+unclaimed orchards,ovocný sad,unclaimed,2573,-2.4,-4.3,-1.5,62,31,-5.5,5.7,20.5
+hop gardens,chmelnice,all,2413,-5.3,-5.9,-2.0,91,89,-8.5,9.4,24.6

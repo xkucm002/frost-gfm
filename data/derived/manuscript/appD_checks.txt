@@ -1,0 +1,22 @@
+combinations: 17; rows: 102; years per combination: [6]
+LR df: [np.float64(2.0)]; fits not converged (statsmodels flag): TESSERA TESSERA change score chmelnice 2019 M0=True M1=False; Sentinel-2 did_CIre_POST1 ovocný sad 2019 M0=True M1=False; Sentinel-2 lvl_CIre_POST1 ovocný sad 2021 M0=False M1=True; Sentinel-2 lvl_NDVI_POST1 ovocný sad 2021 M0=False M1=True
+('AEF', 'AEF change score', 'chmelnice', 'tmi_fdd'): LR2024=9.6291 base[10.1896,121.1225] below_max=True; b2024=0.045256±0.021932 base[-0.163218,0.071606] in=True; i2024=-0.038851±0.015282 base[-0.017356,0.089196] out=True BELOW
+('AEF', 'AEF change score', 'chmelnice', 'tpm_fdd'): LR2024=53.5358 base[8.3953,93.0320] below_max=True; b2024=0.093546±0.014541 base[-0.057565,0.083864] in=False ABOVE; i2024=-0.006471±0.013923 base[-0.057909,0.023331] out=False
+('AEF', 'AEF change score', 'ovocný sad', 'tmi_fdd'): LR2024=27.9502 base[4.1330,321.7256] below_max=True; b2024=-0.041062±0.017771 base[-0.228994,-0.026665] in=True; i2024=-0.038753±0.007349 base[-0.012871,0.030900] out=True BELOW
+('AEF', 'AEF change score', 'ovocný sad', 'tpm_fdd'): LR2024=17.6035 base[8.4900,156.5649] below_max=True; b2024=-0.025980±0.014740 base[-0.095662,0.023022] in=True; i2024=-0.038268±0.009081 base[-0.021124,0.051859] out=True BELOW
+('AEF', 'AEF change score', 'vinice', 'tmi_fdd'): LR2024=77.2645 base[85.0591,260.7496] below_max=True; b2024=0.015443±0.004525 base[-0.101697,0.070849] in=True; i2024=0.022576±0.002983 base[-0.039792,0.012677] out=True ABOVE
+('AEF', 'AEF change score', 'vinice', 'tpm_fdd'): LR2024=58.2293 base[13.2958,411.0038] below_max=True; b2024=0.007596±0.005130 base[-0.071348,0.027770] in=True; i2024=0.025584±0.003444 base[-0.016076,0.050962] out=False
+('Sentinel-2', 'did_CIre_POST1', 'ovocný sad', 'tmi_fdd'): LR2024=2.3668 base[1.6584,20.0395] below_max=True; b2024=-0.028518±0.020653 base[-0.055447,0.076528] in=True; i2024=-0.000910±0.008155 base[-0.016090,0.021614] out=False
+('Sentinel-2', 'did_CIre_POST1', 'vinice', 'tmi_fdd'): LR2024=17.3109 base[1.7491,184.4969] below_max=True; b2024=-0.010130±0.003361 base[-0.048268,0.030274] in=True; i2024=0.006221±0.002147 base[-0.014876,0.019787] out=False
+('Sentinel-2', 'did_NDVI_POST1', 'ovocný sad', 'tmi_fdd'): LR2024=7.6582 base[4.0244,15.4348] below_max=True; b2024=-0.007253±0.003751 base[0.000125,0.012166] in=False BELOW; i2024=0.001107±0.001461 base[-0.003387,0.005307] out=False
+('Sentinel-2', 'did_NDVI_POST1', 'vinice', 'tmi_fdd'): LR2024=48.6244 base[12.4657,212.1769] below_max=True; b2024=-0.003869±0.001036 base[-0.015580,0.004976] in=True; i2024=0.003796±0.000665 base[-0.005221,0.003984] out=False
+('Sentinel-2', 'lvl_CIre_POST1', 'ovocný sad', 'tmi_fdd'): LR2024=0.7171 base[2.4361,14.8403] below_max=True; b2024=0.015426±0.021646 base[-0.046954,0.045933] in=True; i2024=0.006562±0.008462 base[-0.017833,0.012997] out=False
+('Sentinel-2', 'lvl_CIre_POST1', 'vinice', 'tmi_fdd'): LR2024=3.7061 base[2.6916,61.8996] below_max=True; b2024=0.004072±0.003637 base[-0.028474,0.043694] in=True; i2024=0.003562±0.002314 base[-0.008392,0.015550] out=False
+('Sentinel-2', 'lvl_NDVI_POST1', 'ovocný sad', 'tmi_fdd'): LR2024=1.8987 base[2.9041,10.3016] below_max=True; b2024=0.003869±0.003728 base[-0.002026,0.008688] in=True; i2024=0.001928±0.001449 base[-0.003488,0.002589] out=False
+('Sentinel-2', 'lvl_NDVI_POST1', 'vinice', 'tmi_fdd'): LR2024=15.6096 base[1.0714,56.5098] below_max=True; b2024=0.000941±0.001036 base[-0.008081,0.006710] in=True; i2024=0.002549±0.000676 base[-0.003449,0.001331] out=True ABOVE
+('TESSERA', 'TESSERA change score', 'chmelnice', 'tmi_fdd'): LR2024=5.2566 base[5.3146,37.2079] below_max=True; b2024=0.044608±0.019557 base[-0.069854,0.051801] in=True; i2024=-0.004557±0.013753 base[-0.022828,0.039354] out=False
+('TESSERA', 'TESSERA change score', 'ovocný sad', 'tmi_fdd'): LR2024=4.6025 base[4.1543,37.6989] below_max=True; b2024=0.005700±0.018783 base[-0.100811,0.005840] in=True; i2024=0.014753±0.007562 base[-0.040360,-0.009084] out=True ABOVE
+('TESSERA', 'TESSERA change score', 'vinice', 'tmi_fdd'): LR2024=165.3181 base[36.3352,216.8383] below_max=True; b2024=-0.053330±0.004416 base[-0.103141,0.033138] in=True; i2024=-0.011456±0.002514 base[-0.052127,0.016649] out=False
+LR2024 below baseline max: 17 of 17
+b2024 within baseline range: 15 of 17
+interaction 2024 outside baseline range: 6 of 17

@@ -1,0 +1,47 @@
+response,KULTURANAZ,dose_var,term,coef_2024,se_2024,converged_2024,n_baseline_years,baseline_min,baseline_min_year,baseline_max,baseline_max_year,n_baseline_not_converged,position_2024
+AEF log(dist) (07),chmelnice,tmi_fdd,dose,0.0452564732879728,0.0219317727778611,True,5,-0.1632182181704286,2019.0,0.0716058361471903,2022.0,0.0,within baseline range
+AEF log(dist) (07),chmelnice,tmi_fdd,dose x GDD,-0.0388513264766707,0.0152819700398103,True,5,-0.0173556293945555,2023.0,0.0891958311048728,2019.0,0.0,below baseline min
+AEF log(dist) (07),chmelnice,tmi_fdd_ev,dose,0.0452564732879709,0.0219317727778611,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),chmelnice,tmi_fdd_ev,dose x GDD,-0.0388513264766687,0.0152819700398104,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),chmelnice,tpm_fdd,dose,0.0935462007466224,0.01454117455837,True,5,-0.0575652932016158,2021.0,0.0838635277993227,2022.0,0.0,above baseline max
+AEF log(dist) (07),chmelnice,tpm_fdd,dose x GDD,-0.0064714345579791,0.0139230652650234,True,5,-0.0579085480994083,2023.0,0.0233308163588965,2021.0,0.0,within baseline range
+AEF log(dist) (07),chmelnice,tpm_fdd_ev,dose,0.091130348698536,0.0155280980967536,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),chmelnice,tpm_fdd_ev,dose x GDD,-0.0058501379812504,0.0149177136473065,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),ovocný sad,tmi_fdd,dose,-0.041061853733121,0.0177712475799832,True,5,-0.228994407159307,2021.0,-0.0266650861580175,2019.0,0.0,within baseline range
+AEF log(dist) (07),ovocný sad,tmi_fdd,dose x GDD,-0.0387534460776647,0.0073492252545302,True,5,-0.0128710632901186,2020.0,0.0308995296081591,2022.0,0.0,below baseline min
+AEF log(dist) (07),ovocný sad,tmi_fdd_ev,dose,-0.0392293609513789,0.0177294774102354,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),ovocný sad,tmi_fdd_ev,dose x GDD,-0.0396865685620261,0.0073909646875984,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),ovocný sad,tpm_fdd,dose,-0.0259799911944873,0.0147404901824523,True,5,-0.0956622059367298,2021.0,0.0230221657762258,2022.0,0.0,within baseline range
+AEF log(dist) (07),ovocný sad,tpm_fdd,dose x GDD,-0.0382679688966985,0.0090806508345867,True,5,-0.0211236630605467,2019.0,0.0518587337406593,2021.0,0.0,below baseline min
+AEF log(dist) (07),ovocný sad,tpm_fdd_ev,dose,-0.0170744145538945,0.0148960421852769,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),ovocný sad,tpm_fdd_ev,dose x GDD,-0.0411079851946413,0.0092531116317913,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),vinice,tmi_fdd,dose,0.0154430524824332,0.0045251125148571,True,5,-0.1016970870280758,2019.0,0.0708493960357982,2023.0,0.0,within baseline range
+AEF log(dist) (07),vinice,tmi_fdd,dose x GDD,0.0225764775847369,0.002983201375075,True,5,-0.0397921210700267,2019.0,0.0126769477710431,2021.0,0.0,above baseline max
+AEF log(dist) (07),vinice,tmi_fdd_ev,dose,0.0154430524824332,0.0045251125148571,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),vinice,tmi_fdd_ev,dose x GDD,0.0225764775847369,0.002983201375075,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),vinice,tpm_fdd,dose,0.0075964206728822,0.0051304608963487,True,5,-0.0713481580976966,2019.0,0.027770106663727,2021.0,0.0,within baseline range
+AEF log(dist) (07),vinice,tpm_fdd,dose x GDD,0.0255843400354024,0.0034437494092753,True,5,-0.0160763599960822,2023.0,0.0509622470494731,2021.0,0.0,within baseline range
+AEF log(dist) (07),vinice,tpm_fdd_ev,dose,0.0150627835853556,0.0051699352823566,True,0,,,,,,no baseline years (dose defined for 2024 only)
+AEF log(dist) (07),vinice,tpm_fdd_ev,dose x GDD,0.0259665755557775,0.0034535331147187,True,0,,,,,,no baseline years (dose defined for 2024 only)
+TESSERA (t02 Analysis D),chmelnice,tmi_fdd,dose,0.044608255058453,0.0195572317198865,True,5,-0.0698537324602964,2019.0,0.0518008947011167,2022.0,1.0,within baseline range
+TESSERA (t02 Analysis D),chmelnice,tmi_fdd,dose x GDD,-0.0045571745178567,0.013752925142628,True,5,-0.0228284818857484,2020.0,0.0393543928832497,2022.0,1.0,within baseline range
+TESSERA (t02 Analysis D),ovocný sad,tmi_fdd,dose,0.0056999932007404,0.018783173830787,True,5,-0.1008114309909055,2021.0,0.0058399479949144,2019.0,0.0,within baseline range
+TESSERA (t02 Analysis D),ovocný sad,tmi_fdd,dose x GDD,0.0147528306047724,0.0075620653724983,True,5,-0.04036018902977,2020.0,-0.0090839926001591,2022.0,0.0,above baseline max
+TESSERA (t02 Analysis D),vinice,tmi_fdd,dose,-0.053330090841604,0.0044155874991395,True,5,-0.1031413233005792,2019.0,0.0331376810582806,2023.0,0.0,within baseline range
+TESSERA (t02 Analysis D),vinice,tmi_fdd,dose x GDD,-0.0114559231603125,0.0025138418635811,True,5,-0.0521269569552998,2019.0,0.0166485035321563,2022.0,0.0,within baseline range
+S2 did_CIre_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose,-0.0285178293649156,0.020652692551764,True,5,-0.0554469923753904,2023.0,0.0765275778213672,2021.0,1.0,within baseline range
+S2 did_CIre_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose x GDD,-0.0009098653370719,0.0081554365182664,True,5,-0.016090497129594,2020.0,0.0216140764705094,2021.0,1.0,within baseline range
+S2 did_CIre_POST1 (10 Step 4),vinice,tmi_fdd,dose,-0.0101301145407681,0.0033613813126782,True,5,-0.0482677034655551,2020.0,0.0302735904859311,2019.0,0.0,within baseline range
+S2 did_CIre_POST1 (10 Step 4),vinice,tmi_fdd,dose x GDD,0.0062210688259778,0.002146812533547,True,5,-0.0148755109261305,2020.0,0.0197872941816879,2019.0,0.0,within baseline range
+S2 did_NDVI_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose,-0.0072528884958465,0.0037508733178733,True,5,0.0001247392208814,2023.0,0.0121664855931947,2021.0,0.0,below baseline min
+S2 did_NDVI_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose x GDD,0.0011071328990045,0.0014613459837155,True,5,-0.0033866965514273,2020.0,0.0053066338265215,2021.0,0.0,within baseline range
+S2 did_NDVI_POST1 (10 Step 4),vinice,tmi_fdd,dose,-0.0038687912069345,0.0010364887497563,True,5,-0.0155797923050596,2020.0,0.0049759153467348,2021.0,0.0,within baseline range
+S2 did_NDVI_POST1 (10 Step 4),vinice,tmi_fdd,dose x GDD,0.0037964264166466,0.0006646590580016,True,5,-0.0052209981061503,2020.0,0.0039838945986237,2019.0,0.0,within baseline range
+S2 lvl_CIre_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose,0.0154263358613958,0.0216457378182416,True,5,-0.0469541076592388,2023.0,0.0459332560023905,2021.0,0.0,within baseline range
+S2 lvl_CIre_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose x GDD,0.0065619337727736,0.0084617171621735,True,5,-0.0178330932642295,2020.0,0.012996855787197,2022.0,0.0,within baseline range
+S2 lvl_CIre_POST1 (10 Step 4),vinice,tmi_fdd,dose,0.0040717467754993,0.0036366234390151,True,5,-0.0284736823536913,2021.0,0.0436942065870273,2019.0,0.0,within baseline range
+S2 lvl_CIre_POST1 (10 Step 4),vinice,tmi_fdd,dose x GDD,0.0035620571650541,0.0023138093216094,True,5,-0.0083919019738961,2020.0,0.015550268813312,2019.0,0.0,within baseline range
+S2 lvl_NDVI_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose,0.0038689570207356,0.0037281623889931,True,5,-0.0020258328021363,2020.0,0.0086879044024239,2021.0,0.0,within baseline range
+S2 lvl_NDVI_POST1 (10 Step 4),ovocný sad,tmi_fdd,dose x GDD,0.0019275713219154,0.0014494653133885,True,5,-0.0034879687386626,2020.0,0.0025893212787381,2023.0,0.0,within baseline range
+S2 lvl_NDVI_POST1 (10 Step 4),vinice,tmi_fdd,dose,0.0009410979315625,0.0010357285333256,True,5,-0.0080805507165129,2020.0,0.0067104286411966,2019.0,0.0,within baseline range
+S2 lvl_NDVI_POST1 (10 Step 4),vinice,tmi_fdd,dose x GDD,0.0025488943119275,0.0006763706084315,True,5,-0.0034490389203917,2020.0,0.00133130570992,2019.0,0.0,above baseline max

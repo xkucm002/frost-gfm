@@ -1,0 +1,13 @@
+note,model,year,population,vector,n,n_nan_dropped,min,p1,median,p99,max
+"descriptive (Methods), not part of the analysis plan",AEF,2019,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.9009694090043179,0.9512227766773527,0.9862636986674802,0.9968241231903813,0.999153967345416
+"descriptive (Methods), not part of the analysis plan",TESSERA,2019,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.453979811630222,5.0881420722459545,6.69054296206444,13.288242058175225,28.61485747040616
+"descriptive (Methods), not part of the analysis plan",AEF,2020,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.8980186596567067,0.9556332147234099,0.9869908535997962,0.9969375091844074,0.9990965641197326
+"descriptive (Methods), not part of the analysis plan",TESSERA,2020,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.71955077397006,5.322448010334646,7.025829214580578,13.287020696573958,25.567699829159135
+"descriptive (Methods), not part of the analysis plan",AEF,2021,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.909415926643077,0.9509503592152202,0.985365698555825,0.9963309155173413,0.9988356803206624
+"descriptive (Methods), not part of the analysis plan",TESSERA,2021,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.842727216502014,5.371843061919853,7.215883372751978,14.124218907748338,24.350983437912575
+"descriptive (Methods), not part of the analysis plan",AEF,2022,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.9181155198286801,0.9553265082934086,0.9868674511511917,0.9968276585124926,0.9993947585446987
+"descriptive (Methods), not part of the analysis plan",TESSERA,2022,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.825827059184312,5.571402285414725,7.2433644984483205,13.629176833430035,24.336223974464552
+"descriptive (Methods), not part of the analysis plan",AEF,2023,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.9205028264189316,0.9530725342087119,0.9865805080481009,0.9967944077984724,0.9989309684369216
+"descriptive (Methods), not part of the analysis plan",TESSERA,2023,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.6110203509274115,5.172856691916637,6.79473235759797,12.763321232922934,26.44829083921174
+"descriptive (Methods), not part of the analysis plan",AEF,2024,common,"parcel mean (raw, before any L2 normalisation)",18633,0,0.918017843435538,0.953105056298617,0.9866108019247141,0.9969046556917542,0.9991265662737441
+"descriptive (Methods), not part of the analysis plan",TESSERA,2024,common,"parcel mean (raw, before any L2 normalisation)",18633,0,4.725687649286553,5.2401953149401255,6.910567349683177,11.951828859878452,17.697573704295355

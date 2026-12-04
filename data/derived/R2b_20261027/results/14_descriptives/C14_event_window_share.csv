@@ -1,0 +1,17 @@
+element,population,KULTURANAZ,n,share_whole_dose_in_event_window,n_zero_window_dose
+tmi_fdd,all,all classes,18718,0.9985575381985254,0
+tmi_fdd,all,chmelnice,2448,1.0,0
+tmi_fdd,all,ovocný sad,4800,0.994375,0
+tmi_fdd,all,vinice,11470,1.0,0
+tmi_fdd,common,all classes,18633,0.9985509579777814,0
+tmi_fdd,common,chmelnice,2413,1.0,0
+tmi_fdd,common,ovocný sad,4792,0.9943656093489148,0
+tmi_fdd,common,vinice,11428,1.0,0
+tpm_fdd,all,all classes,18718,0.5045410834490864,0
+tpm_fdd,all,chmelnice,2448,0.1417483660130719,0
+tpm_fdd,all,ovocný sad,4800,0.3120833333333333,0
+tpm_fdd,all,vinice,11470,0.6625108979947689,0
+tpm_fdd,common,all classes,18633,0.5067353619921644,0
+tpm_fdd,common,chmelnice,2413,0.1433899709904683,0
+tpm_fdd,common,ovocný sad,4792,0.3123956594323873,0
+tpm_fdd,common,vinice,11428,0.6649457472873643,0

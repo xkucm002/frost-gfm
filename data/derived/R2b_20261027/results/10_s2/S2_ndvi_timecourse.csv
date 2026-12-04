@@ -1,0 +1,17 @@
+window,label,period,median_ndvi
+PRE,damaged,2024,0.563
+PRE,damaged,baseline mean (2019-2023),0.492
+PRE,undamaged,2024,0.558
+PRE,undamaged,baseline mean (2019-2023),0.456
+POST1,damaged,2024,0.739
+POST1,damaged,baseline mean (2019-2023),0.709
+POST1,undamaged,2024,0.764
+POST1,undamaged,baseline mean (2019-2023),0.730
+POST2,damaged,2024,0.749
+POST2,damaged,baseline mean (2019-2023),0.712
+POST2,undamaged,2024,0.759
+POST2,undamaged,baseline mean (2019-2023),0.729
+SUMMER,damaged,2024,0.711
+SUMMER,damaged,baseline mean (2019-2023),0.687
+SUMMER,undamaged,2024,0.703
+SUMMER,undamaged,baseline mean (2019-2023),0.673

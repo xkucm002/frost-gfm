@@ -1,0 +1,289 @@
+year,KULTURANAZ,var1,var2,spearman_rho
+2019,vinice,tmi_fdd,tmi_fdd,1.0
+2019,vinice,tmi_fdd,tpm_fdd,0.8555692984339898
+2019,vinice,tmi_fdd,gdd,-0.31121216932502804
+2019,vinice,tmi_fdd,VYSKA,-0.055453956097143736
+2019,vinice,tpm_fdd,tmi_fdd,0.8555692984339898
+2019,vinice,tpm_fdd,tpm_fdd,1.0
+2019,vinice,tpm_fdd,gdd,-0.17586855521547426
+2019,vinice,tpm_fdd,VYSKA,-0.10002383253139659
+2019,vinice,gdd,tmi_fdd,-0.31121216932502804
+2019,vinice,gdd,tpm_fdd,-0.17586855521547426
+2019,vinice,gdd,gdd,1.0
+2019,vinice,gdd,VYSKA,-0.6064839535503196
+2019,vinice,VYSKA,tmi_fdd,-0.055453956097143736
+2019,vinice,VYSKA,tpm_fdd,-0.10002383253139659
+2019,vinice,VYSKA,gdd,-0.6064839535503196
+2019,vinice,VYSKA,VYSKA,1.0
+2019,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2019,ovocný sad,tmi_fdd,tpm_fdd,0.7671056004416137
+2019,ovocný sad,tmi_fdd,gdd,-0.6246568723145486
+2019,ovocný sad,tmi_fdd,VYSKA,0.443573449511383
+2019,ovocný sad,tpm_fdd,tmi_fdd,0.7671056004416137
+2019,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2019,ovocný sad,tpm_fdd,gdd,-0.4151511744798885
+2019,ovocný sad,tpm_fdd,VYSKA,0.33088094384324446
+2019,ovocný sad,gdd,tmi_fdd,-0.6246568723145486
+2019,ovocný sad,gdd,tpm_fdd,-0.4151511744798885
+2019,ovocný sad,gdd,gdd,1.0
+2019,ovocný sad,gdd,VYSKA,-0.8897939511426821
+2019,ovocný sad,VYSKA,tmi_fdd,0.443573449511383
+2019,ovocný sad,VYSKA,tpm_fdd,0.33088094384324446
+2019,ovocný sad,VYSKA,gdd,-0.8897939511426821
+2019,ovocný sad,VYSKA,VYSKA,1.0
+2019,chmelnice,tmi_fdd,tmi_fdd,1.0
+2019,chmelnice,tmi_fdd,tpm_fdd,0.523273192599013
+2019,chmelnice,tmi_fdd,gdd,-0.5513242892015624
+2019,chmelnice,tmi_fdd,VYSKA,0.16556991853952047
+2019,chmelnice,tpm_fdd,tmi_fdd,0.523273192599013
+2019,chmelnice,tpm_fdd,tpm_fdd,1.0
+2019,chmelnice,tpm_fdd,gdd,0.03617983464534986
+2019,chmelnice,tpm_fdd,VYSKA,-0.29692852029079864
+2019,chmelnice,gdd,tmi_fdd,-0.5513242892015624
+2019,chmelnice,gdd,tpm_fdd,0.03617983464534986
+2019,chmelnice,gdd,gdd,1.0
+2019,chmelnice,gdd,VYSKA,-0.8640735040302022
+2019,chmelnice,VYSKA,tmi_fdd,0.16556991853952047
+2019,chmelnice,VYSKA,tpm_fdd,-0.29692852029079864
+2019,chmelnice,VYSKA,gdd,-0.8640735040302022
+2019,chmelnice,VYSKA,VYSKA,1.0
+2020,vinice,tmi_fdd,tmi_fdd,1.0
+2020,vinice,tmi_fdd,tpm_fdd,0.6869104551569966
+2020,vinice,tmi_fdd,gdd,-0.3581731747437478
+2020,vinice,tmi_fdd,VYSKA,-0.04820077522458395
+2020,vinice,tpm_fdd,tmi_fdd,0.6869104551569966
+2020,vinice,tpm_fdd,tpm_fdd,1.0
+2020,vinice,tpm_fdd,gdd,-0.6339517307654594
+2020,vinice,tpm_fdd,VYSKA,-0.04015345260670654
+2020,vinice,gdd,tmi_fdd,-0.3581731747437478
+2020,vinice,gdd,tpm_fdd,-0.6339517307654594
+2020,vinice,gdd,gdd,1.0
+2020,vinice,gdd,VYSKA,-0.5044985987606453
+2020,vinice,VYSKA,tmi_fdd,-0.04820077522458395
+2020,vinice,VYSKA,tpm_fdd,-0.04015345260670654
+2020,vinice,VYSKA,gdd,-0.5044985987606453
+2020,vinice,VYSKA,VYSKA,1.0
+2020,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2020,ovocný sad,tmi_fdd,tpm_fdd,0.7037524903016978
+2020,ovocný sad,tmi_fdd,gdd,-0.4926954977532173
+2020,ovocný sad,tmi_fdd,VYSKA,0.22019110209607365
+2020,ovocný sad,tpm_fdd,tmi_fdd,0.7037524903016978
+2020,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2020,ovocný sad,tpm_fdd,gdd,-0.2889067253215151
+2020,ovocný sad,tpm_fdd,VYSKA,0.20241288948496786
+2020,ovocný sad,gdd,tmi_fdd,-0.4926954977532173
+2020,ovocný sad,gdd,tpm_fdd,-0.2889067253215151
+2020,ovocný sad,gdd,gdd,1.0
+2020,ovocný sad,gdd,VYSKA,-0.7203090239814312
+2020,ovocný sad,VYSKA,tmi_fdd,0.22019110209607365
+2020,ovocný sad,VYSKA,tpm_fdd,0.20241288948496786
+2020,ovocný sad,VYSKA,gdd,-0.7203090239814312
+2020,ovocný sad,VYSKA,VYSKA,1.0
+2020,chmelnice,tmi_fdd,tmi_fdd,1.0
+2020,chmelnice,tmi_fdd,tpm_fdd,0.6073724488916107
+2020,chmelnice,tmi_fdd,gdd,-0.24803783520243228
+2020,chmelnice,tmi_fdd,VYSKA,-0.17017302827813763
+2020,chmelnice,tpm_fdd,tmi_fdd,0.6073724488916107
+2020,chmelnice,tpm_fdd,tpm_fdd,1.0
+2020,chmelnice,tpm_fdd,gdd,0.038344906994532496
+2020,chmelnice,tpm_fdd,VYSKA,-0.6177012491436231
+2020,chmelnice,gdd,tmi_fdd,-0.24803783520243228
+2020,chmelnice,gdd,tpm_fdd,0.038344906994532496
+2020,chmelnice,gdd,gdd,1.0
+2020,chmelnice,gdd,VYSKA,-0.5520361125409415
+2020,chmelnice,VYSKA,tmi_fdd,-0.17017302827813763
+2020,chmelnice,VYSKA,tpm_fdd,-0.6177012491436231
+2020,chmelnice,VYSKA,gdd,-0.5520361125409415
+2020,chmelnice,VYSKA,VYSKA,1.0
+2021,vinice,tmi_fdd,tmi_fdd,1.0
+2021,vinice,tmi_fdd,tpm_fdd,0.5695963291930518
+2021,vinice,tmi_fdd,gdd,-0.5212424606873347
+2021,vinice,tmi_fdd,VYSKA,0.3469528105521477
+2021,vinice,tpm_fdd,tmi_fdd,0.5695963291930518
+2021,vinice,tpm_fdd,tpm_fdd,1.0
+2021,vinice,tpm_fdd,gdd,-0.7033953807303103
+2021,vinice,tpm_fdd,VYSKA,0.04912359435460366
+2021,vinice,gdd,tmi_fdd,-0.5212424606873347
+2021,vinice,gdd,tpm_fdd,-0.7033953807303103
+2021,vinice,gdd,gdd,1.0
+2021,vinice,gdd,VYSKA,-0.4799769695052619
+2021,vinice,VYSKA,tmi_fdd,0.3469528105521477
+2021,vinice,VYSKA,tpm_fdd,0.04912359435460366
+2021,vinice,VYSKA,gdd,-0.4799769695052619
+2021,vinice,VYSKA,VYSKA,1.0
+2021,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2021,ovocný sad,tmi_fdd,tpm_fdd,0.5644304521980051
+2021,ovocný sad,tmi_fdd,gdd,-0.3692755408834809
+2021,ovocný sad,tmi_fdd,VYSKA,0.5676135680268571
+2021,ovocný sad,tpm_fdd,tmi_fdd,0.5644304521980051
+2021,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2021,ovocný sad,tpm_fdd,gdd,-0.22400120292392378
+2021,ovocný sad,tpm_fdd,VYSKA,0.3326154080147901
+2021,ovocný sad,gdd,tmi_fdd,-0.3692755408834809
+2021,ovocný sad,gdd,tpm_fdd,-0.22400120292392378
+2021,ovocný sad,gdd,gdd,1.0
+2021,ovocný sad,gdd,VYSKA,-0.5621183332455026
+2021,ovocný sad,VYSKA,tmi_fdd,0.5676135680268571
+2021,ovocný sad,VYSKA,tpm_fdd,0.3326154080147901
+2021,ovocný sad,VYSKA,gdd,-0.5621183332455026
+2021,ovocný sad,VYSKA,VYSKA,1.0
+2021,chmelnice,tmi_fdd,tmi_fdd,1.0
+2021,chmelnice,tmi_fdd,tpm_fdd,0.6955021803658861
+2021,chmelnice,tmi_fdd,gdd,-0.6672557795839775
+2021,chmelnice,tmi_fdd,VYSKA,0.5816915261940176
+2021,chmelnice,tpm_fdd,tmi_fdd,0.6955021803658861
+2021,chmelnice,tpm_fdd,tpm_fdd,1.0
+2021,chmelnice,tpm_fdd,gdd,-0.596510057586222
+2021,chmelnice,tpm_fdd,VYSKA,0.4271967031967823
+2021,chmelnice,gdd,tmi_fdd,-0.6672557795839775
+2021,chmelnice,gdd,tpm_fdd,-0.596510057586222
+2021,chmelnice,gdd,gdd,1.0
+2021,chmelnice,gdd,VYSKA,-0.17904507736100916
+2021,chmelnice,VYSKA,tmi_fdd,0.5816915261940176
+2021,chmelnice,VYSKA,tpm_fdd,0.4271967031967823
+2021,chmelnice,VYSKA,gdd,-0.17904507736100916
+2021,chmelnice,VYSKA,VYSKA,1.0
+2022,vinice,tmi_fdd,tmi_fdd,1.0
+2022,vinice,tmi_fdd,tpm_fdd,0.7226384891421129
+2022,vinice,tmi_fdd,gdd,-0.46228921741650725
+2022,vinice,tmi_fdd,VYSKA,0.325851365513587
+2022,vinice,tpm_fdd,tmi_fdd,0.7226384891421129
+2022,vinice,tpm_fdd,tpm_fdd,1.0
+2022,vinice,tpm_fdd,gdd,-0.5964820745209435
+2022,vinice,tpm_fdd,VYSKA,0.17741351866880287
+2022,vinice,gdd,tmi_fdd,-0.46228921741650725
+2022,vinice,gdd,tpm_fdd,-0.5964820745209435
+2022,vinice,gdd,gdd,1.0
+2022,vinice,gdd,VYSKA,-0.5338055733443184
+2022,vinice,VYSKA,tmi_fdd,0.325851365513587
+2022,vinice,VYSKA,tpm_fdd,0.17741351866880287
+2022,vinice,VYSKA,gdd,-0.5338055733443184
+2022,vinice,VYSKA,VYSKA,1.0
+2022,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2022,ovocný sad,tmi_fdd,tpm_fdd,0.8170055570920653
+2022,ovocný sad,tmi_fdd,gdd,-0.7200532755107992
+2022,ovocný sad,tmi_fdd,VYSKA,0.6086983444015475
+2022,ovocný sad,tpm_fdd,tmi_fdd,0.8170055570920653
+2022,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2022,ovocný sad,tpm_fdd,gdd,-0.5369700656101395
+2022,ovocný sad,tpm_fdd,VYSKA,0.4493170882970804
+2022,ovocný sad,gdd,tmi_fdd,-0.7200532755107992
+2022,ovocný sad,gdd,tpm_fdd,-0.5369700656101395
+2022,ovocný sad,gdd,gdd,1.0
+2022,ovocný sad,gdd,VYSKA,-0.849791421499344
+2022,ovocný sad,VYSKA,tmi_fdd,0.6086983444015475
+2022,ovocný sad,VYSKA,tpm_fdd,0.4493170882970804
+2022,ovocný sad,VYSKA,gdd,-0.849791421499344
+2022,ovocný sad,VYSKA,VYSKA,1.0
+2022,chmelnice,tmi_fdd,tmi_fdd,1.0
+2022,chmelnice,tmi_fdd,tpm_fdd,0.15349157588240903
+2022,chmelnice,tmi_fdd,gdd,-0.707210968923012
+2022,chmelnice,tmi_fdd,VYSKA,0.5105745710961751
+2022,chmelnice,tpm_fdd,tmi_fdd,0.15349157588240903
+2022,chmelnice,tpm_fdd,tpm_fdd,1.0
+2022,chmelnice,tpm_fdd,gdd,0.30010817738892304
+2022,chmelnice,tpm_fdd,VYSKA,-0.2765197969921632
+2022,chmelnice,gdd,tmi_fdd,-0.707210968923012
+2022,chmelnice,gdd,tpm_fdd,0.30010817738892304
+2022,chmelnice,gdd,gdd,1.0
+2022,chmelnice,gdd,VYSKA,-0.8631205841006737
+2022,chmelnice,VYSKA,tmi_fdd,0.5105745710961751
+2022,chmelnice,VYSKA,tpm_fdd,-0.2765197969921632
+2022,chmelnice,VYSKA,gdd,-0.8631205841006737
+2022,chmelnice,VYSKA,VYSKA,1.0
+2023,vinice,tmi_fdd,tmi_fdd,1.0
+2023,vinice,tmi_fdd,tpm_fdd,0.6501392521843615
+2023,vinice,tmi_fdd,gdd,-0.2752742016023294
+2023,vinice,tmi_fdd,VYSKA,0.3440277035022288
+2023,vinice,tpm_fdd,tmi_fdd,0.6501392521843615
+2023,vinice,tpm_fdd,tpm_fdd,1.0
+2023,vinice,tpm_fdd,gdd,-0.4443618496244794
+2023,vinice,tpm_fdd,VYSKA,0.23316860076070153
+2023,vinice,gdd,tmi_fdd,-0.2752742016023294
+2023,vinice,gdd,tpm_fdd,-0.4443618496244794
+2023,vinice,gdd,gdd,1.0
+2023,vinice,gdd,VYSKA,-0.6901562840433965
+2023,vinice,VYSKA,tmi_fdd,0.3440277035022288
+2023,vinice,VYSKA,tpm_fdd,0.23316860076070153
+2023,vinice,VYSKA,gdd,-0.6901562840433965
+2023,vinice,VYSKA,VYSKA,1.0
+2023,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2023,ovocný sad,tmi_fdd,tpm_fdd,0.4970571431060104
+2023,ovocný sad,tmi_fdd,gdd,-0.6563139159536839
+2023,ovocný sad,tmi_fdd,VYSKA,0.6185554775175195
+2023,ovocný sad,tpm_fdd,tmi_fdd,0.4970571431060104
+2023,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2023,ovocný sad,tpm_fdd,gdd,-0.4035360079256424
+2023,ovocný sad,tpm_fdd,VYSKA,0.47908989007131253
+2023,ovocný sad,gdd,tmi_fdd,-0.6563139159536839
+2023,ovocný sad,gdd,tpm_fdd,-0.4035360079256424
+2023,ovocný sad,gdd,gdd,1.0
+2023,ovocný sad,gdd,VYSKA,-0.8140791214047297
+2023,ovocný sad,VYSKA,tmi_fdd,0.6185554775175195
+2023,ovocný sad,VYSKA,tpm_fdd,0.47908989007131253
+2023,ovocný sad,VYSKA,gdd,-0.8140791214047297
+2023,ovocný sad,VYSKA,VYSKA,1.0
+2023,chmelnice,tmi_fdd,tmi_fdd,1.0
+2023,chmelnice,tmi_fdd,tpm_fdd,0.26043437512144785
+2023,chmelnice,tmi_fdd,gdd,-0.785453825953445
+2023,chmelnice,tmi_fdd,VYSKA,0.6989432228724303
+2023,chmelnice,tpm_fdd,tmi_fdd,0.26043437512144785
+2023,chmelnice,tpm_fdd,tpm_fdd,1.0
+2023,chmelnice,tpm_fdd,gdd,-0.02929052503415931
+2023,chmelnice,tpm_fdd,VYSKA,0.06509187408146362
+2023,chmelnice,gdd,tmi_fdd,-0.785453825953445
+2023,chmelnice,gdd,tpm_fdd,-0.02929052503415931
+2023,chmelnice,gdd,gdd,1.0
+2023,chmelnice,gdd,VYSKA,-0.9474513774812533
+2023,chmelnice,VYSKA,tmi_fdd,0.6989432228724303
+2023,chmelnice,VYSKA,tpm_fdd,0.06509187408146362
+2023,chmelnice,VYSKA,gdd,-0.9474513774812533
+2023,chmelnice,VYSKA,VYSKA,1.0
+2024,vinice,tmi_fdd,tmi_fdd,1.0
+2024,vinice,tmi_fdd,tpm_fdd,0.8615118669850228
+2024,vinice,tmi_fdd,gdd,-0.5055296030183192
+2024,vinice,tmi_fdd,VYSKA,0.30554375060005134
+2024,vinice,tpm_fdd,tmi_fdd,0.8615118669850228
+2024,vinice,tpm_fdd,tpm_fdd,1.0
+2024,vinice,tpm_fdd,gdd,-0.29478701389164635
+2024,vinice,tpm_fdd,VYSKA,0.05785436813051527
+2024,vinice,gdd,tmi_fdd,-0.5055296030183192
+2024,vinice,gdd,tpm_fdd,-0.29478701389164635
+2024,vinice,gdd,gdd,1.0
+2024,vinice,gdd,VYSKA,-0.8135838068592975
+2024,vinice,VYSKA,tmi_fdd,0.30554375060005134
+2024,vinice,VYSKA,tpm_fdd,0.05785436813051527
+2024,vinice,VYSKA,gdd,-0.8135838068592975
+2024,vinice,VYSKA,VYSKA,1.0
+2024,ovocný sad,tmi_fdd,tmi_fdd,1.0
+2024,ovocný sad,tmi_fdd,tpm_fdd,0.6283053097369616
+2024,ovocný sad,tmi_fdd,gdd,-0.7748966102697333
+2024,ovocný sad,tmi_fdd,VYSKA,0.5115424610898284
+2024,ovocný sad,tpm_fdd,tmi_fdd,0.6283053097369616
+2024,ovocný sad,tpm_fdd,tpm_fdd,1.0
+2024,ovocný sad,tpm_fdd,gdd,-0.4721059462824271
+2024,ovocný sad,tpm_fdd,VYSKA,0.1835386852078166
+2024,ovocný sad,gdd,tmi_fdd,-0.7748966102697333
+2024,ovocný sad,gdd,tpm_fdd,-0.4721059462824271
+2024,ovocný sad,gdd,gdd,1.0
+2024,ovocný sad,gdd,VYSKA,-0.8666426974748261
+2024,ovocný sad,VYSKA,tmi_fdd,0.5115424610898284
+2024,ovocný sad,VYSKA,tpm_fdd,0.1835386852078166
+2024,ovocný sad,VYSKA,gdd,-0.8666426974748261
+2024,ovocný sad,VYSKA,VYSKA,1.0
+2024,chmelnice,tmi_fdd,tmi_fdd,1.0
+2024,chmelnice,tmi_fdd,tpm_fdd,0.2955575020409048
+2024,chmelnice,tmi_fdd,gdd,-0.6498053227388019
+2024,chmelnice,tmi_fdd,VYSKA,0.3913552386238332
+2024,chmelnice,tpm_fdd,tmi_fdd,0.2955575020409048
+2024,chmelnice,tpm_fdd,tpm_fdd,1.0
+2024,chmelnice,tpm_fdd,gdd,0.11494809803533294
+2024,chmelnice,tpm_fdd,VYSKA,-0.26233863905958626
+2024,chmelnice,gdd,tmi_fdd,-0.6498053227388019
+2024,chmelnice,gdd,tpm_fdd,0.11494809803533294
+2024,chmelnice,gdd,gdd,1.0
+2024,chmelnice,gdd,VYSKA,-0.8841871870142041
+2024,chmelnice,VYSKA,tmi_fdd,0.3913552386238332
+2024,chmelnice,VYSKA,tpm_fdd,-0.26233863905958626
+2024,chmelnice,VYSKA,gdd,-0.8841871870142041
+2024,chmelnice,VYSKA,VYSKA,1.0

@@ -1,0 +1,73 @@
+note,year,population,KULTURANAZ,variable,definition,unit,n,n_nan_dropped,median,p25,p75
+"descriptive (Methods), not part of the analysis plan",2019,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,164.63380303436224,155.6040336700354,174.04375369111764
+"descriptive (Methods), not part of the analysis plan",2019,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,3.3968721690268096,2.8650854043327083,3.9313403851543933
+"descriptive (Methods), not part of the analysis plan",2019,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,30.81200211216064,28.05888767616605,33.85411752365323
+"descriptive (Methods), not part of the analysis plan",2019,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,132.08169965369024,105.86919890143207,150.14408355462632
+"descriptive (Methods), not part of the analysis plan",2019,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,4.002810140678495,2.463313390260148,7.480655399977786
+"descriptive (Methods), not part of the analysis plan",2019,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,35.47551623759948,26.718086877176976,49.66539687230493
+"descriptive (Methods), not part of the analysis plan",2019,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,126.08629036935507,113.03520973115626,142.9120383888263
+"descriptive (Methods), not part of the analysis plan",2019,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,13.373914984355931,6.979044504397844,16.74383935128781
+"descriptive (Methods), not part of the analysis plan",2019,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,49.83766423075969,40.67876303242973,67.4190837013316
+"descriptive (Methods), not part of the analysis plan",2019,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,156.6028562887608,137.01990294215554,169.41944225306153
+"descriptive (Methods), not part of the analysis plan",2019,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,3.6002947037670716,2.9035664740218117,5.149362099311862
+"descriptive (Methods), not part of the analysis plan",2019,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,32.034997759164696,28.235533645601215,39.73958781980262
+"descriptive (Methods), not part of the analysis plan",2020,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,160.57787944037779,153.10990658012327,169.5249532148782
+"descriptive (Methods), not part of the analysis plan",2020,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,29.58170945308307,24.933414048071278,32.164367961305615
+"descriptive (Methods), not part of the analysis plan",2020,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,98.18791310020552,91.86671114973515,107.78612762082365
+"descriptive (Methods), not part of the analysis plan",2020,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,135.22547170969227,113.2301709259132,152.7512668474112
+"descriptive (Methods), not part of the analysis plan",2020,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,22.541034881814184,17.27720450158037,30.23750517629969
+"descriptive (Methods), not part of the analysis plan",2020,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,96.72027792660954,80.64684543879511,112.14069455719786
+"descriptive (Methods), not part of the analysis plan",2020,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,138.5979546545374,133.30969264463437,145.64804669778508
+"descriptive (Methods), not part of the analysis plan",2020,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,24.930374636235786,20.651402431354086,30.17270353210176
+"descriptive (Methods), not part of the analysis plan",2020,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,96.09594929460248,80.53922753374746,116.66806129533127
+"descriptive (Methods), not part of the analysis plan",2020,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,154.80384212164526,140.03060956985001,165.6892886767916
+"descriptive (Methods), not part of the analysis plan",2020,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,27.919976682686293,21.487662987339494,31.886698187171994
+"descriptive (Methods), not part of the analysis plan",2020,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,97.58295293924789,88.289898272689,109.21397563355674
+"descriptive (Methods), not part of the analysis plan",2021,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,80.83774017793144,78.04095673581031,83.52880050393692
+"descriptive (Methods), not part of the analysis plan",2021,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,24.70547331739244,22.283509503750842,26.963185800272303
+"descriptive (Methods), not part of the analysis plan",2021,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,71.10681954652233,67.51927931957317,77.26264812667405
+"descriptive (Methods), not part of the analysis plan",2021,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,67.12340084370005,55.49041284411313,75.78061774417603
+"descriptive (Methods), not part of the analysis plan",2021,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,22.74724838375704,17.19218137236908,30.862860626997637
+"descriptive (Methods), not part of the analysis plan",2021,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,71.24149910292925,62.87239895262153,82.77080002908869
+"descriptive (Methods), not part of the analysis plan",2021,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,63.23848735737147,60.777327228757386,69.44563000761443
+"descriptive (Methods), not part of the analysis plan",2021,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,28.992930527800176,22.47628359285487,32.130476216039845
+"descriptive (Methods), not part of the analysis plan",2021,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,94.35667599833255,88.77206265126681,97.34342494526858
+"descriptive (Methods), not part of the analysis plan",2021,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,78.35071731491648,68.62324007615284,82.30526870099077
+"descriptive (Methods), not part of the analysis plan",2021,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,24.79289488872685,21.377755784254052,28.2719600697385
+"descriptive (Methods), not part of the analysis plan",2021,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,72.62647748223404,67.34971629147338,82.61487963229303
+"descriptive (Methods), not part of the analysis plan",2022,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,122.18773831901564,115.70006845247659,129.45779278763854
+"descriptive (Methods), not part of the analysis plan",2022,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,17.45947321163223,15.275541390554926,20.025150063786647
+"descriptive (Methods), not part of the analysis plan",2022,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,50.68547294811282,45.780395427283885,53.77489575137877
+"descriptive (Methods), not part of the analysis plan",2022,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,99.37154807734387,79.81053824568838,114.1523570861644
+"descriptive (Methods), not part of the analysis plan",2022,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,16.73822214596665,10.977417560159507,25.18648174577291
+"descriptive (Methods), not part of the analysis plan",2022,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,50.682618107620655,42.051235623017675,62.44709637168161
+"descriptive (Methods), not part of the analysis plan",2022,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,91.54972396649015,82.60502462642695,104.56867373159066
+"descriptive (Methods), not part of the analysis plan",2022,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,16.997733115063973,13.398498043492776,19.112262243221277
+"descriptive (Methods), not part of the analysis plan",2022,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,44.60866827475465,40.88431283271727,49.84342314132384
+"descriptive (Methods), not part of the analysis plan",2022,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,116.56571034005671,102.40618776747334,126.08065709382434
+"descriptive (Methods), not part of the analysis plan",2022,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,17.307101101703797,14.284907629608616,20.434008591112665
+"descriptive (Methods), not part of the analysis plan",2022,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,50.01985560128276,43.569209985825715,54.39501912866706
+"descriptive (Methods), not part of the analysis plan",2023,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,140.63919917894975,134.0608255717317,147.99402310377116
+"descriptive (Methods), not part of the analysis plan",2023,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,13.986085269384702,13.329801298456404,15.031730449985343
+"descriptive (Methods), not part of the analysis plan",2023,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,37.46948714401252,35.55598220525602,39.43073059371877
+"descriptive (Methods), not part of the analysis plan",2023,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,117.93776359778639,98.2658322182587,136.55064062810078
+"descriptive (Methods), not part of the analysis plan",2023,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,14.913997272485194,12.624795949124785,18.961588456552832
+"descriptive (Methods), not part of the analysis plan",2023,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,46.36325431995814,39.57763611680399,54.00958509563815
+"descriptive (Methods), not part of the analysis plan",2023,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,126.74301103787937,115.80282028313214,141.78189832121805
+"descriptive (Methods), not part of the analysis plan",2023,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,16.12007932149461,13.000591895318788,18.135682552915483
+"descriptive (Methods), not part of the analysis plan",2023,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,58.22871323627889,53.35242751316582,62.79064712420259
+"descriptive (Methods), not part of the analysis plan",2023,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,137.03532482956365,124.86415154057376,146.23830579666276
+"descriptive (Methods), not part of the analysis plan",2023,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,14.17318702908157,13.202513828977828,15.938668125796855
+"descriptive (Methods), not part of the analysis plan",2023,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,38.967248699733716,36.448793166450415,47.77597177768898
+"descriptive (Methods), not part of the analysis plan",2024,common,vinice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,11428,0,356.84897504271333,345.99745677323193,366.99157939128617
+"descriptive (Methods), not part of the analysis plan",2024,common,vinice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,11428,0,4.950398211802821,3.6428525796613953,5.860316210371915
+"descriptive (Methods), not part of the analysis plan",2024,common,vinice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,11428,0,24.095741919286226,20.94218286661374,25.260071610714242
+"descriptive (Methods), not part of the analysis plan",2024,common,ovocný sad,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,4792,0,300.16029748285985,263.1980509272359,337.1337278468385
+"descriptive (Methods), not part of the analysis plan",2024,common,ovocný sad,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,4792,0,6.680305180230381,4.245685399413133,8.657845111576266
+"descriptive (Methods), not part of the analysis plan",2024,common,ovocný sad,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,4792,0,25.075218496542654,17.55408614724782,31.22828464395318
+"descriptive (Methods), not part of the analysis plan",2024,common,chmelnice,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,2413,0,269.4596773612847,248.40583208338853,306.90223821808013
+"descriptive (Methods), not part of the analysis plan",2024,common,chmelnice,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,2413,0,9.384453066799788,8.2593767278263,10.352852396052272
+"descriptive (Methods), not part of the analysis plan",2024,common,chmelnice,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,2413,0,25.352701957279674,22.246557064478047,28.75423138647924
+"descriptive (Methods), not part of the analysis plan",2024,common,all classes,gdd,"GDD base 5 C, 1 Jan-16 Apr",degC*d,18633,0,347.0606361099135,307.8897464270232,361.6619974284233
+"descriptive (Methods), not part of the analysis plan",2024,common,all classes,tmi_fdd,"air-frost dose (TMI), 1 Apr-15 May",degC*d,18633,0,5.43709032097773,3.91119278819231,7.415008685422217
+"descriptive (Methods), not part of the analysis plan",2024,common,all classes,tpm_fdd,"ground-frost dose (TPM), 1 Apr-15 May",degC*d,18633,0,24.326284989309563,20.39372187340745,26.939085520529293
