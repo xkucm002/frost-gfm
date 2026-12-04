@@ -76,8 +76,8 @@ Every published file is a byte copy of its source except the 8 files changed by 
 |---|---|---|
 | Equal | all other files | byte copy |
 | Differ | `S2_ndvi_timecourse.csv`, `C05_declared_area_ratio.csv` | ROUND |
-| Differ | both `MAIN_label_noise_bound.csv` | `assumption` column rewritten from the new `F10_NOISE_NOTE`; numbers unchanged (`RUN_REPORT.md`:133-137) |
-| Differ | `lodo_summary.csv` | step 15 rerun after the round_trip fix; 4 `pipeline_value` cells changed (`docs/audit/09_primary_results.md:962`) |
+| Differ | both `MAIN_label_noise_bound.csv` | `assumption` column rewritten from the new `F10_NOISE_NOTE`; numbers unchanged (`RUN_REPORT.md`:133-137; old and new sha256, commit: [MANIFEST_ADDENDUM.md](../data/derived/MANIFEST_ADDENDUM.md)) |
+| Differ | `lodo_summary.csv` | step 15 rerun after the round_trip fix; 4 `pipeline_value` cells changed (`docs/audit/09_primary_results.md:962`; [MANIFEST_ADDENDUM.md](../data/derived/MANIFEST_ADDENDUM.md)) |
 | No manifest row | the 6 step-16 and 6 step-17 files | they were added after the manifest was written (`FIG`:63) |
 
 ## 2. Disclosure control

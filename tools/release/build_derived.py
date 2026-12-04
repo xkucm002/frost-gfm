@@ -27,9 +27,10 @@ Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md
     with 1-4 claimed orchards (SUPPRESS).
 Every other file is a byte copy of the archived run folder. Three of them differ from the run's
 manifest.csv because the run folder was updated after the manifest was written: both
-MAIN_label_noise_bound.csv (text of the `assumption` column only; RUN_REPORT.md, addendum of
-2026-10-27) and 15_district_influence/lodo_summary.csv (step 15 rerun; docs/audit/09_primary_results.md,
-section 11.5). The step-16 and step-17 files were added later and have no manifest row.
+MAIN_label_noise_bound.csv (text of the `assumption` column only) and
+15_district_influence/lodo_summary.csv (`pipeline_value` of four rows, step 15 rerun); old and new
+sha256, reason and commit are in data/derived/MANIFEST_ADDENDUM.md (written by hand, not part of
+SHA256SUMS). The step-16 and step-17 files were added later and have no manifest row.
 Modified files keep all other cells as stored (text-level edit of the named cells only).
 
 Usage:
@@ -280,7 +281,7 @@ def main() -> int:
     write_rows(out / "CHANGES.csv", changes[0], changes[1:], "\n")
 
     sums = []
-    for p in sorted(x for x in out.rglob("*") if x.is_file() and x.name != "SHA256SUMS"):
+    for p in sorted(x for x in out.rglob("*") if x.is_file() and x.name not in ("SHA256SUMS", "MANIFEST_ADDENDUM.md")):
         sums.append(f"{sha256(p)}  {p.relative_to(out).as_posix()}")
     (out / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
     print(f"wrote {len(plan)} files (+ CHANGES.csv, SHA256SUMS) to {out}", file=sys.stderr)

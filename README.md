@@ -136,7 +136,8 @@ steps 16 and 17 were run into the R2b folder afterwards. The LPIS selection (01)
 tables (t01), the TESSERA pixel distances (t03) and the parsed AEF pixel distances (11) were reused from
 the re-execution R1, because their code had not changed ([docs/audit/run_plan_R2.md](docs/audit/run_plan_R2.md)).
 Commands and timings of R2: [data/derived/R2_20261023/steps.csv](data/derived/R2_20261023/steps.csv);
-files and checksums of R2b: [data/derived/R2b_20261027/manifest.csv](data/derived/R2b_20261027/manifest.csv).
+files and checksums of R2b: [data/derived/R2b_20261027/manifest.csv](data/derived/R2b_20261027/manifest.csv)
+(three files changed after the manifest was written: [data/derived/MANIFEST_ADDENDUM.md](data/derived/MANIFEST_ADDENDUM.md)).
 
 **Figures and manuscript scripts** read the archived final run `runs/R2b_20261027/`, which contains the
 claim labels and is not published: `.venv/bin/python -B src/figures/make_all.py` (all figures, with 74
