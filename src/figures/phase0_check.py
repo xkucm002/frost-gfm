@@ -243,10 +243,10 @@ def phase_fig5() -> None:
     check_range("Fig5", "S2 CI upper bounds", (0.510, 0.551), s["s2_ci_high"], TOL_AUC)
     check_range("Fig5", "paired AEF m̄ AUC", (0.520, 0.528), s["aef_auc"], TOL_AUC)
     check_range("Fig5", "paired TESSERA m̄ AUC", (0.548, 0.582), s["tes_auc"], TOL_AUC)
-    check_range("Fig5", "S2 − AEF", (-0.069, -0.041), s["diff_s2_aef"], TOL_AUC)
-    check_range("Fig5", "S2 − TESSERA", (-0.112, -0.074), s["diff_s2_tes"], TOL_AUC)
+    check_range("FigS8", "S2 − AEF", (-0.069, -0.041), s["diff_s2_aef"], TOL_AUC)
+    check_range("FigS8", "S2 − TESSERA", (-0.112, -0.074), s["diff_s2_tes"], TOL_AUC)
     n_excl = int(((s["diff_s2_tes_high"] < 0) | (s["diff_s2_tes_low"] > 0)).sum())
-    check_value("Fig5", "S2 − TESSERA intervals excluding 0 (of 12)", 9, n_excl, 0)
+    check_value("FigS8", "S2 − TESSERA intervals excluding 0 (of 12)", 9, n_excl, 0)
     check_range("Fig5", "districts per score", (17, 19), s["n_districts"], 0)
 
 
