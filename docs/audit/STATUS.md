@@ -13,6 +13,30 @@
 | 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 ad466d3 (12 on common orchards); D18 2f4fd8d (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md e07a392; step 15 post hoc 744dc41 (test_15 PASS); 07 D17 notes 80a8eb7; run_plan_R2b.md 65461fe; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
 | 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix 0f6011b, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 049a40e (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
 | 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) 1fb83b7 + 11cd75c (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 7f4e3a6 (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
+| Release R1 audit, R2 preparation | R2 done (history rewrite R3 not started) | 2026-12-04 | public-release edits e2df0ae…c9f0aff (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
+
+## Release preparation R2 (2026-12-04; evidence: README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md)
+- `tools/release/check_public.py` on the tracked files: no findings (parcel IDs, LPIS codes, claim columns,
+  claimed counts 1-4, values in rounding intervals of 1-4 parcels, paths, secrets, project id). Earlier commits
+  still hold the removed content until the history rewrite (release R3, only on explicit instruction).
+- data/derived: 107 files from runs/R2b_20261027 and tools/manuscript/out; 99 byte copies; 8 files with
+  disclosure-control cells (data/derived/CHANGES.csv): claim-group order statistics rounded, 13 cells one
+  decimal coarser, 14 districts with 1-4 claimed orchards suppressed in district_table.csv. Three copies differ
+  from the R2b manifest because the run folder was updated after the manifest was written (both
+  MAIN_label_noise_bound.csv, lodo_summary.csv; see 3c addendum).
+- Figures: make_all 74/74 checks PASS; against the build before the release audit only README_figures.md,
+  phase0_inputs.csv / phase0_checks.csv (figure column: Fig2 <-> Fig3 swap only; 3 of 28 and 9 of 74 rows) and
+  fig03_workflow.svg (svg.hashsalt) differ. A rebuild at the end of R2 reproduced the committed figures/ byte for
+  byte (SVG included); tools/verify/verify_fig5_s8.py: ALL CHECKS PASSED.
+- Public clone (no data): 10 unit tests PASS (test_15, test_16, test_17, test_v2_F0/F1/F2/F4/F8/F9/F10);
+  F3, F5, F6, F7 and verify_fig5_s8 need the private data.
+- Notes: e52f936 also added five prompt files (05_cleanup_R2b.md, 05b_posthoc_calibration.md,
+  06_methods_facts.md, results_checks_prompt.md, results_digest_prompt.md; decision 6 publishes them), which were
+  scanned afterwards (one path fixed in c349878). The message of 99c44a5 says that manuscript v8 Table 1 gives the
+  AEF collection ID; v8 does not contain it; the source is config.py:7.
+- Observation for the manuscript (not changed here): Table S6.1, "Increase over the parcel mean, range over
+  years", TESSERA 0.015-0.033; the per-year V0 minus parcel-mean AUC differences (figures/fig04_auc_by_year_data.csv)
+  give 0.0138 for 2024 (range 0.014-0.033); the paired 2024 difference in AGG_diff_vs_parcel_mean.csv is 0.015.
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,

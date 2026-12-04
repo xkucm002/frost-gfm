@@ -23,6 +23,9 @@ One prompt per phase. Stop at the end of each phase and report.
 - 3b Verification of R2 and final claims ledger
 - 3c cleanup + post-hoc diagnostics + R2b → manuscript numbers come from R2b
 - 4a Methods facts → docs/audit/11_methods_facts_addendum.md
+- Release (GitHub / Zenodo): R1 read-only audit — done; R2 release edits (one commit each) — done
+  (README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md, data/derived/); R3 history rewrite
+  (git filter-repo, after a git bundle backup) — only on explicit instruction
 Phase status lives in docs/audit/STATUS.md; update it at the end of every phase.
 Phase prompts live in docs/prompts/.
 
