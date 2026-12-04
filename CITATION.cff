@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code or the derived tables, please cite the article (preferred citation)
+  and this archive.
+type: software
+title: >-
+  frost-gfm: code and derived data for "Do annual geospatial foundation-model embeddings
+  detect false-spring frost damage in orchards? A national parcel-level benchmark in Czechia"
+version: 1.0.0
+authors:
+  - family-names: Kučera
+    given-names: Martin
+    # orcid: "https://orcid.org/[ADD: ORCID]"
+# doi: "[ADD: Zenodo DOI]"
+# repository-code: "[ADD: repository URL]"
+# date-released: "[ADD: YYYY-MM-DD]"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - late spring frost
+  - fruit orchards
+  - AlphaEarth Foundations
+  - TESSERA
+  - satellite embeddings
+  - change detection
+  - administrative reference data
+preferred-citation:
+  type: article
+  title: >-
+    Do annual geospatial foundation-model embeddings detect false-spring frost damage in
+    orchards? A national parcel-level benchmark in Czechia
+  authors:
+    - family-names: Kučera
+      given-names: Martin
+      # orcid: "https://orcid.org/[ADD: ORCID]"
+    - family-names: Lhotka
+      given-names: Ondřej
+  journal: Science of Remote Sensing
+  # year: [ADD: year]
+  # volume: [ADD: volume]
+  # doi: "[ADD: article DOI]"
