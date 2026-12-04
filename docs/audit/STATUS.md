@@ -13,12 +13,13 @@
 | 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 3960ca4 (12 on common orchards); D18 422f471 (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md 95a3959; step 15 post hoc f2b630c (test_15 PASS); 07 D17 notes fd6cd00; run_plan_R2b.md e6bbd40; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
 | 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix dbb3677, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 7ea06a8 (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
 | 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) bb1712e + 53c1cec (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 10e81ab (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
-| Release R1 audit, R2 preparation | R2 done (history rewrite R3 not started) | 2026-12-04 | public-release edits 978cf8b…46f8a0e (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
+| Release R1 audit, R2 preparation | R2 done | 2026-12-04 | public-release edits 978cf8b…46f8a0e (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
+| Release R3 history rewrite | done (not pushed, no remote) | 2026-12-04 | git-filter-repo 2.47.0 outside .venv; backups (bundle + .git copy) outside the repo; 88/88 commits rewritten, HEAD tree identical; hashes in tracked .md remapped fe21f28; old → new map docs/audit/COMMIT_MAP.md 80a510f |
 
 ## Release preparation R2 (2026-12-04; evidence: README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md)
 - `tools/release/check_public.py` on the tracked files: no findings (parcel IDs, LPIS codes, claim columns,
   claimed counts 1-4, values in rounding intervals of 1-4 parcels, paths, secrets, project id). Earlier commits
-  still hold the removed content until the history rewrite (release R3, only on explicit instruction).
+  held the removed content until the history rewrite (release R3, below).
 - data/derived: 107 files from runs/R2b_20261027 and tools/manuscript/out; 99 byte copies; 8 files with
   disclosure-control cells (data/derived/CHANGES.csv): claim-group order statistics rounded, 6 cells one
   decimal coarser (13 in the first build; the 7 IQR cells were exempted on 2026-12-04, item A1), 14 districts
@@ -34,8 +35,8 @@
   F3, F5, F6, F7 and verify_fig5_s8 need the private data.
 - Notes: 58cee3b also added five prompt files (05_cleanup_R2b.md, 05b_posthoc_calibration.md,
   06_methods_facts.md, results_checks_prompt.md, results_digest_prompt.md; decision 6 publishes them), which were
-  scanned afterwards (one path fixed in a1a607e). The message of 75d6873 says that manuscript v8 Table 1 gives the
-  AEF collection ID; v8 does not contain it; the source is config.py:7.
+  scanned afterwards (one path fixed in a1a607e). The message of 75d6873 (old 99c44a5) said that manuscript v8 Table 1 gives the
+  AEF collection ID; v8 does not contain it; the source is config.py:7. Corrected in the history rewrite (R3).
 - Observation for the manuscript (not changed here): Table S6.1, "Increase over the parcel mean, range over
   years", TESSERA 0.015-0.033; the per-year V0 minus parcel-mean AUC differences (figures/fig04_auc_by_year_data.csv)
   give 0.0138 for 2024 (range 0.014-0.033); the paired 2024 difference in AGG_diff_vs_parcel_mean.csv is 0.015.
@@ -49,6 +50,24 @@
   rebuilt: 7 IQR cells back to quantile precision, 6 cells remain coarsened, none printed in v8),
   97bea79 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 10078db (CHMI reading times, steps.csv writer,
   Copernicus attribution).
+
+## Release R3: history rewrite (2026-12-04; evidence: docs/audit/COMMIT_MAP.md)
+- Backups before the rewrite, outside the repository and never pushed: two `git bundle --all` files and two
+  copies of `.git` (before and after the last pre-rewrite fixes); both bundles pass `git bundle verify` and their
+  sha256 list; both copies pass `git fsck`.
+- git-filter-repo 2.47.0, installed outside the project environment; `--file-info-callback` and
+  `--message-callback`, expressions in `--replace-text` format kept outside the repository (they contain the
+  identifiers). Replacement counts per rule class, protected files and the two changed messages: COMMIT_MAP.md.
+  The probe files `tools/verify/ee_17_probe.py` and `docs/audit/09_evidence/s2_grid_probe.json` were excluded
+  from the global expressions; data/derived/ and every checksum list are unchanged in all 88 commits.
+- Commit hashes in the tracked Markdown files remapped in one commit (fe21f28; 271 whole-token references in 24
+  files). Manuscript v8 and its Supplementary cite old hashes; the new ones are in COMMIT_MAP.md (plan eedbcdd,
+  amendment A e58ac70, correction note c3f28a3, eleven S3 hashes).
+- Checks after the rewrite: `tools/release/check_public.py --all-history` no findings (573 text items);
+  on HEAD no findings (296); `git fsck --full` clean; `src/figures/make_all.py` 74/74 checks PASS, figures/
+  byte-identical to the committed files; `tools/verify/verify_fig5_s8.py` ALL CHECKS PASSED; data/derived
+  `sha256sum -c SHA256SUMS` OK (108 files); `tools/verify/verify_ms_table3_s1_s10.py` 82 PASS / 0 FAIL;
+  relative Markdown links 32 / 0 broken; no remote.
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
