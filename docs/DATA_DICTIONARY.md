@@ -178,8 +178,9 @@ removed from the audit reports and logs is listed in [docs/audit/REDACTIONS.md](
   - Event-time profile: positives scored at Y + k, k = −2..2 (`ct`:723-748).
 - **CHMI exposure** (06:72-107, 586-615, 859-972).
   - Elements from `data/raw/chmi/metadata/meta2.csv` (EG_EL_ABBREVIATION, NAME, UN_DESCRIPTION, HEIGHT, SCHEDULE):
-    - TMI = "Teplota min", °C, mostly 2 m, read at 20:00 (meta2.csv:3).
-    - TPM = "Teplota příz", °C, 0.05 m, read at 06:00 (meta2.csv:31).
+    - TMI = "Teplota min", °C, mostly 2 m, read at 20:00 (meta2.csv:3); read at 20:00 UTC and covering the
+      preceding 24 h (manuscript v8, Section 2.6, citing CHMI, 2025).
+    - TPM = "Teplota příz", °C, 0.05 m, read at 06:00 (meta2.csv:31; manuscript v8, Section 2.6).
     - TMInoc = "Teplota min", 2 m, read at 06:00 (meta2.csv:57).
     - T = "Teplota" AVG.
     - Quality codes 2 and 4 are excluded (06:75).
@@ -205,7 +206,7 @@ Population is the common population unless stated otherwise.
 
 | Path (rel. to `data/derived/`) | Producer : write line | Row unit (n) | Content | Ms item |
 |---|---|---|---|---|
-| `R2_20261023/steps.csv` | no repo script; pipeline-runner procedure (`.claude/agents/pipeline-runner.md:18-27`); exact writer UNVERIFIED | pipeline step of run R2 (15) | exit code, UTC start/end, seconds, n outputs, command | — |
+| `R2_20261023/steps.csv` | written by the step wrapper of the `pipeline-runner` agent in the run session (`.claude/agents/pipeline-runner.md:17-23`); no repository script writes it | pipeline step of run R2 (15) | exit code, UTC start/end, seconds, n outputs, command | — |
 | `R2b_20261027/manifest.csv` | pipeline-runner procedure (same lines) | output file (123 + header) | step, path, size, sha256 of each R2b output | — |
 | `R2b_20261027/data/processed/common_eligible_districts.csv` | 04:348 | eligible district (19) | `OKRES_KOD` | Fig. 1 (`FIG`:35) |
 | `R2b_20261027/results/00c/aef_versions.csv` | 00c:34 | year (6) | AEF collection, first image id, dataset/model version | — |
@@ -407,7 +408,7 @@ Total: 107 documented files: 102 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `coef` | model coefficient of `term` | log-distance or score units per SD | float | 04:529-592; 07:424-436; 10:648-734; t02:905-922 |
 | `coef_2024`, `se_2024` | 2024 M1 coefficient and SE | as coef | float | `cd`:391-441 |
 | `collection` | GEE collection id | – | `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL` | 00c:24-33 |
-| `command` | command run for the step | – | string | steps.csv; writer UNVERIFIED |
+| `command` | command run for the step | – | string | steps.csv (pipeline-runner wrapper) |
 | `compared_to` | reference score of the difference | – | `parcel_mean`, `parcel_mean_z` | 12:432-451 |
 | `cond1_auc2024_ci_low_gt_0p5`, `cond1_auc2024_point_gt_0p5` | cond1 (2024 AUC > 0.5), CI-low / point reading | – | bool; E21 in A2 | `ag`:832-844 |
 | `cond2_contrast_ci_low_gt_0`, `cond2_contrast_point_gt_0` | cond2 (contrast > 0) | – | bool; E21 in A2 | same |
@@ -441,7 +442,7 @@ Total: 107 documented files: 102 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `element` (C14) | dose field | – | `tmi_fdd`, `tpm_fdd` | 14:91-99 |
 | `eligible` | district is eligible (§3) | – | bool | 17:228-266 |
 | `eligible_districts` | `;`-joined OKRES_KOD of the eligible districts of the S2 pair | – | string | 13:507-520 |
-| `end_utc`, `start_utc`, `seconds`, `exit`, `n_outputs` | step end / start time (UTC), duration, exit code, output count | ISO time; s | exit 0 | steps.csv; writer UNVERIFIED |
+| `end_utc`, `start_utc`, `seconds`, `exit`, `n_outputs` | step end / start time (UTC), duration, exit code, output count | ISO time; s | exit 0 | steps.csv (pipeline-runner wrapper) |
 | `equal_weight_estimate` | mean of district terms | estimand units | float | `di`:106-108 |
 | `estimand` (15) | estimand | – | `E1`, `E2`, `Contrast_fd`, `A1` | 15:153 |
 | `estimand` (c_, i_) | score family | – | `p_Y`, `m_Y`, `d_event_m`, `d_raw` | `cd`:189-209 |
@@ -542,7 +543,7 @@ Total: 107 documented files: 102 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `parcel_set` | A2 subset | – | `all`, `excl_culture_change`, `stable_full_only` | `ct`:498-597 |
 | `parcel_set_note` | population note for the COMPARE row | – | string | t02:932-998 |
 | `path`, `size`, `sha256`, `step` (manifest) | output path, bytes, hash, step id | – | string; int | `pipeline-runner.md:24-25` |
-| `step` (steps.csv) | step id `NN_<script>` | – | 15 ids | steps.csv; writer UNVERIFIED |
+| `step` (steps.csv) | step id `NN_<script>` | – | 15 ids | steps.csv (pipeline-runner wrapper) |
 | `period` | NDVI period | – | `2024`, `baseline mean (2019-2023)` | 10:806-822 |
 | `pipeline_auc`, `pipeline_source` | AUC from 13/t05 used as a gate, and its file | – | float (E24); `A1_event_time_profile.csv`, `A1_positive_control.csv`, `none (not computed by the pipeline)` | 16:263-266 |
 | `pipeline_value` | 13/t05 value of the estimand (gate) | estimand units | float | 15:143-145, 247-279 |
@@ -644,7 +645,11 @@ read 2026-12-04. The description gives no units for the SHP fields.
 ## 7. Open items (UNVERIFIED)
 
 1. Units of `SVAZITOST` (degrees or percent) and `VYSKA` (metres assumed): not stated in the MZe description.
-2. The writer of `R2_20261023/steps.csv`: no repository script writes it; it was written by the run procedure
-   of the `pipeline-runner` agent (`.claude/agents/pipeline-runner.md`), whose text names only `manifest.csv`.
-3. The calendar day to which a CHMI 20:00 TMI / 06:00 TPM reading refers: `meta2.csv` gives only the schedule.
+2. Resolved 2026-12-04: `R2_20261023/steps.csv` is not written by any script of the repository, now or in its
+   history (`git grep` and `git log --all -S'steps.csv'`: only readers and documentation). It was written by the
+   step wrapper of the `pipeline-runner` agent in the run session, which logs start time and command and, after
+   the step, exit code, duration and outputs (`.claude/agents/pipeline-runner.md:17-23`; columns `step`, `exit`,
+   `start_utc`, `end_utc`, `seconds`, `n_outputs`, `command`); the wrapper itself was not saved.
+3. Resolved 2026-12-04: TMI is read at 20:00 UTC and covers the preceding 24 h; TPM is read at 06:00
+   (manuscript v8, Section 2.6, citing CHMI, 2025).
 4. The manuscript item of every file marked "—" in Section 4: no mapping in the code or the documentation.

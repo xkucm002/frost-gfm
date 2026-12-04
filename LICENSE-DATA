@@ -27,9 +27,9 @@ apply in addition to CC BY 4.0, and their attribution must be kept:
     "The AlphaEarth Foundations Satellite Embedding dataset is produced by
     Google and Google DeepMind."
     https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL
-  - Sentinel-2 (Google Earth Engine COPERNICUS/S2_SR_HARMONIZED), Copernicus
-    Sentinel Data Terms and Conditions: contains modified Copernicus Sentinel
-    data 2019-2024.
+  - Sentinel-2 (Google Earth Engine COPERNICUS/S2_SR_HARMONIZED), under the
+    Legal notice on the use of Copernicus Sentinel Data and Service Information:
+    "Contains modified Copernicus Sentinel data [2019–2024]".
     https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED
   - Cloud Score+ (Google Earth Engine GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED),
     CC BY 4.0.
