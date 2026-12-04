@@ -20,10 +20,12 @@
   claimed counts 1-4, values in rounding intervals of 1-4 parcels, paths, secrets, project id). Earlier commits
   still hold the removed content until the history rewrite (release R3, only on explicit instruction).
 - data/derived: 107 files from runs/R2b_20261027 and tools/manuscript/out; 99 byte copies; 8 files with
-  disclosure-control cells (data/derived/CHANGES.csv): claim-group order statistics rounded, 13 cells one
-  decimal coarser, 14 districts with 1-4 claimed orchards suppressed in district_table.csv. Three copies differ
-  from the R2b manifest because the run folder was updated after the manifest was written (both
-  MAIN_label_noise_bound.csv, lodo_summary.csv; see 3c addendum).
+  disclosure-control cells (data/derived/CHANGES.csv): claim-group order statistics rounded, 6 cells one
+  decimal coarser (13 in the first build; the 7 IQR cells were exempted on 2026-12-04, item A1), 14 districts
+  with 1-4 claimed orchards suppressed in district_table.csv. Three copies differ from the R2b manifest because
+  the run folder was updated after the manifest was written (both MAIN_label_noise_bound.csv, lodo_summary.csv;
+  old/new sha256 and commits in data/derived/MANIFEST_ADDENDUM.md; reconstruction of the old files reproduces the
+  manifest sha256; tools/verify/verify_ms_table3_s1_s10.py 82 PASS / 0 FAIL).
 - Figures: make_all 74/74 checks PASS; against the build before the release audit only README_figures.md,
   phase0_inputs.csv / phase0_checks.csv (figure column: Fig2 <-> Fig3 swap only; 3 of 28 and 9 of 74 rows) and
   fig03_workflow.svg (svg.hashsalt) differ. A rebuild at the end of R2 reproduced the committed figures/ byte for
@@ -37,6 +39,16 @@
 - Observation for the manuscript (not changed here): Table S6.1, "Increase over the parcel mean, range over
   years", TESSERA 0.015-0.033; the per-year V0 minus parcel-mean AUC differences (figures/fig04_auc_by_year_data.csv)
   give 0.0138 for 2024 (range 0.014-0.033); the paired 2024 difference in AGG_diff_vs_parcel_mean.csv is 0.015.
+  Item A3 (2026-12-04): per year, V0 mean minus parcel mean (fig04 data, `auc` of series "V0 pixel mean" minus
+  "parcel mean"): AEF 2019-2024 0.0215, 0.0242, 0.0169, 0.0248, 0.0250, 0.0204 (range 0.017-0.025, as printed);
+  TESSERA 0.0284, 0.0187, 0.0262, 0.0184, 0.0333, 0.0138. In 2024 the parcel-mean series is m-bar (d_event_m,
+  4,792 orchards) and V0 the five-year centroid (4,791); the like-for-like paired value (pmean_V0 vs d_raw, same
+  4,791 orchards; tessera/t04_aggregation_test/AGG_diff_vs_parcel_mean.csv `diff`) is 0.0151, which gives the
+  printed 0.015-0.033.
+- Items A1, A2, A4 (2026-12-04, before the history rewrite): 5b13d76 (IQR not tested), 10619dc (data/derived
+  rebuilt: 7 IQR cells back to quantile precision, 6 cells remain coarsened, none printed in v8),
+  3511a78 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 50e5a8c (CHMI reading times, steps.csv writer,
+  Copernicus attribution).
 
 ## Phase 2b results (evidence: docs/audit/07_v2_changes.md, tools/verify/test_v2_F*.py)
 - All unit checks PASS (synthetic / invariance / label-free counts only); no pipeline run on real data,
