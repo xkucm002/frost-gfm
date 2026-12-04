@@ -73,6 +73,7 @@ def apply() -> str:
         "legend.frameon": False, "legend.handlelength": 1.2, "legend.handletextpad": 0.4,
         "legend.borderaxespad": 0.3, "legend.labelspacing": 0.35, "legend.columnspacing": 1.2,
         "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
+        "svg.hashsalt": "frost-gfm",   # fixed salt: SVG element ids are identical between builds
         "savefig.dpi": 600, "figure.dpi": 150, "savefig.transparent": False,
         "axes.unicode_minus": True,
     })
