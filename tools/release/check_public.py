@@ -170,7 +170,8 @@ SKIP_VALUE_COL = re.compile(r"(?i)^(section|claim_id|sec|ms_section)$")
 CLASS_WORDS = {"ovocný sad": re.compile(r"(?i)orchard|ovocn"), "vinice": re.compile(r"(?i)vineyard|vinice"),
                "chmelnice": re.compile(r"(?i)hop garden|chmel")}
 YEAR_RE = re.compile(r"\b(2019|2020|2021|2022|2023|2024)\b")
-ALIASES = {"p_Y": "loo_d_", "m_Y": "m_d_", "TMI": "tmi_", "TPM": "tpm_", "NDVI": "NDVI", "CIre": "CIre", "GDD": "gdd"}
+ALIASES = {"p_Y": "loo_d_", "m_Y": "m_d_", "TMI": "tmi_", "TPM": "tpm_", "NDVI": "NDVI", "CIre": "CIre", "GDD": "gdd",
+           "air": "tmi_", "ground": "tpm_"}
 # Derived private variables: trigger words -> (variable, constituent columns it replaces).
 DERIVED = {"declared_area_ratio": ({"szif_vymera_ha_total", "declared"}, {"szif_vymera_ha_total", "geom_area_m2"})}
 
