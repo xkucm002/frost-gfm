@@ -260,4 +260,4 @@ The instructions and prompts given to the assistants are part of the repository 
 
 ## Contact
 
-Martin Kučera, [ADD: e-mail]
+Martin Kučera, kuceramartin@fzp.czu.cz
