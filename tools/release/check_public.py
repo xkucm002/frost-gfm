@@ -25,6 +25,15 @@ Rules (any finding -> exit code 1)
                      aggregated table (group key, < 1000 rows, no identifier column)
     small-cell       a claimed-parcel count of 1-4 in an aggregated table (a count column
                      of claimed parcels, or the n of a row defined by claim status)
+    district-cell    a row of a district table (CSV or markdown; a district key column such
+                     as OKRES_KOD plus a claimed count, an unclaimed count or a claimed share)
+                     that shows claim information although the district has fewer than
+                     DISTRICT_MIN (5) claimed or fewer than 5 unclaimed orchards, 0 included;
+                     a missing count is derived from the total (n_orchards, n, ...) and the
+                     other count or the share (symmetric rule of 2026-12-07)
+    binary           a binary file / blob (BINARY_EXT or a NUL byte) whose SHA-256 is not
+                     listed in BINARY_ALLOWLIST (tools/release/binary_allowlist.tsv: path,
+                     sha256, date, review statement); binary content is not read otherwise
     value-interval   a decimal value in a row / column / line defined by claim status for
                      which 1-4 parcels have a value inside the rounding interval of the
                      published digits (see below)
@@ -33,7 +42,8 @@ Rules (any finding -> exit code 1)
     project-id       the Google Earth Engine project id (compared as a SHA-256 hash, so
                      the id itself is not in this file; FROST_GEE_PROJECT is added if set)
     secret           private keys, OAuth / API tokens
-    email            an e-mail address other than those in EMAIL_ALLOW
+    email            an e-mail address other than those in EMAIL_ALLOW (the Claude co-author
+                     address and the corresponding author's contact address)
 
 Value-interval rule
     A published value v with d decimals stands for the interval [v - 0.5e-d, v + 0.5e-d].
@@ -108,7 +118,7 @@ PRIVATE = {
 FORBIDDEN_SHA256 = {
     "b3b5c424635911e84178250efc5995f4c6c1e9db27474c64a835bceeb9303967": "GEE project id",
 }
-EMAIL_ALLOW = {"noreply@anthropic.com"}
+EMAIL_ALLOW = {"noreply@anthropic.com", "kuceramartin@fzp.czu.cz"}
 # Files that need parcel IDs to run a read-only Earth Engine probe (user decision 3); allowed
 # only while the file contains no word about claims (CLAIM_WORD).
 PROBE_ID_ALLOW = {
@@ -135,6 +145,16 @@ VALUE_MAP = {
 }
 
 BINARY_EXT = {".png", ".pdf", ".jpg", ".jpeg", ".gif", ".zip", ".parquet", ".gpkg", ".docx", ".xlsx", ".pyc"}
+# Reviewed binary files (one row per published version; SHA-256 of the file bytes).
+BINARY_ALLOWLIST = Path(__file__).resolve().with_name("binary_allowlist.tsv")
+# District rule (src/figures/data.py DISTRICT_MIN, tools/release/build_derived.py SUPPRESS).
+DISTRICT_MIN = 5
+DISTRICT_KEY_COL = re.compile(r"(?i)^(okres_kod|okres|district_code|district_id|district)$")
+D_CLAIMED_COL = re.compile(r"(?i)^(n_claimed.*|n_damaged.*|n1|n_label1|claimed_n|n_claim|claimed|damaged)$")
+D_UNCLAIMED_COL = re.compile(r"(?i)^(n_unclaimed.*|n_undamaged.*|n0|n_label0|unclaimed_n|unclaimed|undamaged)$")
+D_TOTAL_COL = re.compile(r"(?i)^(n_orchards|n_common_orchards|n|n_parcels|orchards|total)$")
+D_SHARE_COL = re.compile(r"(?i)^(share|share_claimed|share_damaged|claimed_share|damaged_share|frac_claimed|"
+                         r"frac_damaged)$")
 ID_RE = re.compile(r"(?<![0-9A-Za-z.])(\d{7,8})(?![0-9A-Za-z])")
 SQ_RE = re.compile(r"(?<![0-9-])(\d{3,4}-\d{3,4})(?![0-9-])")
 ZK_RE = re.compile(r"(?<![0-9/])(\d{3,4}/\d{0,3})(?![0-9])")
@@ -336,7 +356,8 @@ class Scanner:
         is_csv = relpath.endswith((".csv", ".tsv"))
         if is_csv:
             self.csv_rows(label, text, "\t" if relpath.endswith(".tsv") else ",")
-        for ln, line in enumerate(text.splitlines(), 1):
+        lines = text.splitlines()
+        for ln, line in enumerate(lines, 1):
             where = f"{label}:{ln}"
             for m in ID_RE.finditer(line):
                 if m.group(1) in self.p.ids:
@@ -371,12 +392,68 @@ class Scanner:
             if is_csv:
                 continue
             if line.lstrip().startswith("|"):
-                if not md_claim and ln > 1 and not text.splitlines()[ln - 2].lstrip().startswith("|"):
+                if not md_claim and ln > 1 and not lines[ln - 2].lstrip().startswith("|"):
                     md_claim = bool(CLAIM_WORD.search(line))
+                if ln == 1 or not lines[ln - 2].lstrip().startswith("|"):
+                    self.md_district_table(label, lines, ln)
             else:
                 md_claim = False
             if CLAIM_WORD.search(line) or md_claim:
                 self.line_values(where, line)
+
+    def district_rows(self, where_of, header: list[str], rows: list[list[str]]) -> None:
+        """district-cell rule for one table: header names, rows of cell strings.
+
+        ``where_of(k)`` names row k for the finding. A table is a district table when one column
+        is a district key and one carries claim information (claimed / unclaimed count, share).
+        """
+        names = [h.strip().strip("`*").strip() for h in header]
+        if not any(DISTRICT_KEY_COL.match(h) for h in names):
+            return
+        pick = lambda rx: next((i for i, h in enumerate(names) if rx.match(h)), None)  # noqa: E731
+        ic, iu, it, ish = pick(D_CLAIMED_COL), pick(D_UNCLAIMED_COL), pick(D_TOTAL_COL), pick(D_SHARE_COL)
+        if ic is None and iu is None and ish is None:
+            return
+
+        def num(row: list[str], i: int | None) -> float | None:
+            if i is None or i >= len(row):
+                return None
+            v = row[i].strip().strip("`*").replace(",", "").replace("\u202f", "").replace(" ", "").rstrip("%")
+            try:
+                x = float(v)
+            except ValueError:
+                return None
+            return x if np.isfinite(x) else None
+
+        for k, row in enumerate(rows):
+            c, u, t, sh = num(row, ic), num(row, iu), num(row, it), num(row, ish)
+            if c is None and u is None and sh is None:
+                continue                                    # no claim information shown
+            if sh is not None and sh > 1:
+                sh = sh / 100.0                             # share given in per cent
+            if c is None and t is not None:
+                c = round(sh * t) if sh is not None else (t - u if u is not None else None)
+            if u is None and t is not None and c is not None:
+                u = t - c
+            if (c is not None and c < DISTRICT_MIN) or (u is not None and u < DISTRICT_MIN):
+                self.add("district-cell", where_of(k),
+                         f"district with < {DISTRICT_MIN} claimed or < {DISTRICT_MIN} unclaimed orchards "
+                         "shows claim counts or share")
+
+    def md_district_table(self, label: str, lines: list[str], ln: int) -> None:
+        """district-cell rule for the markdown table whose header is line ``ln`` (1-based)."""
+        split = lambda s: [c for c in s.strip().strip("|").split("|")]  # noqa: E731
+        header = split(lines[ln - 1])
+        body: list[list[str]] = []
+        first = ln + 1                                      # line number of the first body row
+        for j in range(ln, len(lines)):                     # lines[ln] is the line after the header
+            if not lines[j].lstrip().startswith("|"):
+                break
+            if j == ln and re.fullmatch(r"\s*\|?[\s:|-]+\|?\s*", lines[j]):
+                first = ln + 2                              # separator row |---|---|
+                continue
+            body.append(split(lines[j]))
+        self.district_rows(lambda k: f"{label}:{first + k}", header, body)
 
     def csv_rows(self, label: str, text: str, sep: str) -> None:
         """Text value rule for CSV rows: the row is the unit; section-like columns are skipped."""
@@ -433,6 +510,7 @@ class Scanner:
         cols = [str(c) for c in df.columns]
         aggregated = len(df) < 1000 and not any(ID_COL.match(c) for c in cols)
         name = Path(relpath).name
+        self.district_rows(lambda k: f"{label}:{k + 2}", cols, df.astype(str).values.tolist())
         for c in cols:
             if LABEL_COL.match(c):
                 allowed = any(Path(relpath).match(g) and c == col for g, col in GROUP_KEY_ALLOW)
@@ -573,6 +651,20 @@ def iter_history() -> list[tuple[str, str, bytes]]:
     return out
 
 
+def load_binary_allowlist() -> set[str]:
+    """SHA-256 values of the reviewed binary files (tab-separated: path, sha256, date, review)."""
+    if not BINARY_ALLOWLIST.is_file():
+        return set()
+    out = set()
+    rd = csv.DictReader(io.StringIO(BINARY_ALLOWLIST.read_text(encoding="utf-8")), delimiter="\t")
+    for r in rd:
+        sha = (r.get("sha256") or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", sha) or not (r.get("review") or "").strip():
+            raise SystemExit(f"{BINARY_ALLOWLIST.name}: malformed row {r}")
+        out.add(sha)
+    return out
+
+
 # ----------------------------------------------------------------------------- main
 def emit(findings: list[Finding], path: Path) -> None:
     """git-filter-repo --replace-text expressions (path must be outside the repository)."""
@@ -610,11 +702,16 @@ def main() -> int:
 
     priv = Private(Path(a.private_root))
     sc = Scanner(priv)
+    allowed_bin = load_binary_allowlist()
     items = iter_history() if a.all_history else iter_paths(a.paths) if a.paths else iter_tracked()
-    n_text = n_skip = 0
+    n_text = n_skip = n_bin_ok = 0
     for label, rel, data in items:
         if Path(rel).suffix.lower() in BINARY_EXT or b"\0" in data[:4096]:
             n_skip += 1
+            if hashlib.sha256(data).hexdigest() in allowed_bin:
+                n_bin_ok += 1
+            else:
+                sc.add("binary", label, f"binary not in {BINARY_ALLOWLIST.name} (not reviewed)")
             continue
         text = data.decode("utf-8", "replace")
         n_text += 1
@@ -629,7 +726,7 @@ def main() -> int:
         by_rule[f.rule] += 1
     for f in sorted(sc.findings, key=lambda f: (f.where, f.rule))[: a.max_print]:
         print(f"FAIL\t{f.rule}\t{f.where}\t{f.detail}")
-    print(f"# scanned {n_text} text items ({n_skip} binary skipped); findings: "
+    print(f"# scanned {n_text} text items ({n_skip} binary: {n_bin_ok} in {BINARY_ALLOWLIST.name}); findings: "
           + (", ".join(f"{k}={v}" for k, v in sorted(by_rule.items())) or "none"))
     if a.emit_replacements:
         emit(sc.findings, Path(a.emit_replacements))
