@@ -5,17 +5,40 @@ Phase 0 are exactly the values written to figures/figNN_data.csv.
 
 Nothing here recomputes an AUC, a bootstrap interval, a score or a model.
 The only computations are descriptive medians / quartiles of existing
-parcel-level scores (Fig. 6) and a re-derivation of existing descriptive
-medians that is used as a gate (Fig. 3).
+parcel-level scores (Fig. 6), a re-derivation of existing descriptive
+medians that is used as a gate (Fig. 3) and counts of common orchards per
+district (Fig. 1b).
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from inputs import CLASSES, ORCHARD, P, YEAR_EVENT, YEARS_BASE, load_common, read_csv
+from inputs import CLASSES, ORCHARD, P, YEAR_EVENT, YEARS_BASE, load_common, load_eligible, read_csv
 
 PRODUCTS = ("AEF", "TESSERA")
+
+
+# --------------------------------------------------------------------------- Fig. 1b
+def orchards_by_district() -> pd.DataFrame:
+    """Common orchards per district (OKRES_KOD), before suppression.
+
+    One row per district with at least one common orchard: OKRES_KOD, n_orchards,
+    n_claimed (orchards with label 1) and eligible (in common_eligible_districts.csv).
+    Phase 0 checks the totals; fig01_study_area.py suppresses small cells before writing.
+    """
+    com = load_common()
+    orch = com[com["KULTURANAZ"] == ORCHARD]
+    if not orch["label"].isin([0, 1]).all():
+        raise ValueError("common orchards: label is not 0/1")
+    out = (orch.groupby("OKRES_KOD")
+               .agg(n_orchards=("label", "size"), n_claimed=("label", "sum"))
+               .reset_index())
+    out["OKRES_KOD"] = out["OKRES_KOD"].astype(int)
+    out["n_orchards"] = out["n_orchards"].astype(int)
+    out["n_claimed"] = out["n_claimed"].astype(int)
+    out["eligible"] = out["OKRES_KOD"].isin(load_eligible())
+    return out.sort_values("OKRES_KOD").reset_index(drop=True)
 
 
 # --------------------------------------------------------------------------- Fig. 3 (file fig02_gdd_frost_dose)

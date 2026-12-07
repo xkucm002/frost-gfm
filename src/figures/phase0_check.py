@@ -101,6 +101,15 @@ def phase_counts_fig1() -> None:
     check_value("counts", "eligible districts", 19, len(elig), 0)
     check_value("counts", "orchards in eligible districts", 3040, int(orch["OKRES_KOD"].isin(elig).sum()), 0)
 
+    # Fig. 1b district table (data.orchards_by_district, before suppression of 1-4 claimed orchards)
+    dist = D.orchards_by_district()
+    check_value("Fig1", "claimed orchards summed over districts (incl. suppressed 1-4)", 2219,
+                int(dist["n_claimed"].sum()), 0)
+    check_value("Fig1", "orchards summed over districts", 4792, int(dist["n_orchards"].sum()), 0)
+    check_value("Fig1", "eligible districts in the district table", 19, int(dist["eligible"].sum()), 0)
+    check_value("Fig1", "orchards in eligible districts (district table)", 3040,
+                int(dist.loc[dist["eligible"], "n_orchards"].sum()), 0)
+
     # LPIS parcels (geometry for centroids)
     info = pyogrio.read_info(P["lpis_gpkg"])
     ids = pyogrio.read_dataframe(P["lpis_gpkg"], columns=["ID_DPB"], read_geometry=False)["ID_DPB"]

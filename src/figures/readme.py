@@ -17,7 +17,8 @@ from fig01_study_area import map_extent, true_north_deg  # noqa: E402
 from inputs import FIG_DIR, RUN_ID, read_csv  # noqa: E402
 
 FIGS = [
-    ("fig01_study_area", "Study area: parcels by class, CHMI stations; orchards and eligible districts", False),
+    ("fig01_study_area", "Study area: (a) parcels by class, CHMI stations; (b) share of claimed orchards by "
+     "district, eligible districts", False),
     ("fig03_workflow", "Workflow and matched design (schematic)", True),
     ("fig02_gdd_frost_dose", "GDD vs spring frost dose per year, orchards", False),
     ("fig04_auc_by_year", "Within-district AUC by year, AEF and TESSERA", False),
@@ -60,11 +61,12 @@ def size_mm(png: str) -> str:
 
 
 def n_points(name: str) -> str:
-    d = read_csv(FIG_DIR / f"{name}_data.csv")
     if name == "fig01_study_area":
-        par = d[d["layer"] == "parcel_centroid"]
-        return (f"{len(par):,} centroids in (a) + {int((par['KULTURANAZ'] == 'ovocný sad').sum()):,} in (b); "
-                f"{int((d['layer'] == 'chmi_station_tmi_2024').sum())} stations")
+        d = read_csv(FIG_DIR / "fig01a_parcels_data.csv", low_memory=False)
+        b = read_csv(FIG_DIR / "fig01b_districts_data.csv")
+        return (f"{int((d['layer'] == 'parcel_centroid').sum()):,} centroids and "
+                f"{int((d['layer'] == 'chmi_station_tmi_2024').sum())} stations in (a); {len(b)} districts in (b)")
+    d = read_csv(FIG_DIR / f"{name}_data.csv")
     if name == "fig03_workflow":
         return "schematic (12 boxes, 30 grid cells)"
     if name == "fig5_s2_auc_2024":
@@ -78,7 +80,8 @@ def main() -> None:
     inp = read_csv(FIG_DIR / "phase0_inputs.csv")
     chk = read_csv(FIG_DIR / "phase0_checks.csv")
     codes = read_csv(FIG_DIR / "fig01_district_codes.csv")
-    f1 = read_csv(FIG_DIR / "fig01_study_area_data.csv", low_memory=False)
+    f1 = read_csv(FIG_DIR / "fig01a_parcels_data.csv", low_memory=False)
+    f1b = read_csv(FIG_DIR / "fig01b_districts_data.csv")
     f2 = read_csv(FIG_DIR / "fig02_gdd_frost_dose_data.csv")
     f4 = read_csv(FIG_DIR / "fig04_auc_by_year_data.csv")
     f5 = read_csv(FIG_DIR / "fig5_s2_auc_2024_data.csv")
@@ -91,18 +94,29 @@ def main() -> None:
     for name, what, svg in FIGS:
         row = {"Figure": fig_label(name), "Content": what,
                "Files": ", ".join(f"`figures/{name}.{e}`" for e in ("pdf", "png") + (("svg",) if svg else ())),
-               "Plotted values": f"`figures/{name}_data.csv`", "Size (mm)": size_mm(f"{name}.png"),
+               "Plotted values": ("`figures/fig01a_parcels_data.csv`, `figures/fig01b_districts_data.csv`"
+                                  if name == "fig01_study_area" else f"`figures/{name}_data.csv`"),
+               "Size (mm)": size_mm(f"{name}.png"),
                "Points plotted": n_points(name)}
         files.append(row)
     files = pd.DataFrame(files)
 
     par = f1[f1["layer"] == "parcel_centroid"]
     st = f1[f1["layer"] == "chmi_station_tmi_2024"]
-    orch = par[par["KULTURANAZ"] == "ovocný sad"]
-    el = orch[orch["eligible_district"].astype(str) == "True"]
+    el = f1b[f1b["eligible"].astype(str) == "True"]
     elig_tab = codes[codes["eligible"].astype(str) == "True"][["OKRES_KOD", "NAZEV", "n_orchards"]]
-    elig_tab = elig_tab.merge(el.groupby("OKRES_KOD")["claimed"].agg(claimed="sum").reset_index(), on="OKRES_KOD")
+    elig_tab = elig_tab.merge(el[["OKRES_KOD", "n_orchards", "n_claimed"]].rename(
+        columns={"n_orchards": "n_orchards_b", "n_claimed": "claimed"}), on="OKRES_KOD", validate="one_to_one")
+    if not (elig_tab["n_orchards"] == elig_tab["n_orchards_b"]).all():
+        raise ValueError("fig01b_districts_data.csv and fig01_district_codes.csv disagree on n_orchards")
+    elig_tab = elig_tab.drop(columns="n_orchards_b")
+    elig_tab["claimed"] = elig_tab["claimed"].astype(int)
     elig_tab["unclaimed"] = elig_tab["n_orchards"] - elig_tab["claimed"]
+    supp = f1b[(f1b["n_orchards"] > 0) & f1b["n_claimed"].isna()]
+    none = f1b[f1b["n_orchards"] == 0]
+    shown = f1b[f1b["share"].notna()]
+    cls = (5 * shown["n_claimed"].astype(int) // shown["n_orchards"]).clip(upper=4)
+    n_cls = [int((cls == k).sum()) for k in range(5)]
     unmatched = codes[codes["matched"].astype(str) != "True"]
 
     s8_aef_excl = int(((s8["diff_s2_aef_high"] < 0) | (s8["diff_s2_aef_low"] > 0)).sum())
@@ -119,7 +133,8 @@ def main() -> None:
         "(docs/audit/STATUS.md: \"Manuscript numbers come from R2b\"). The figures only plot existing results: "
         "no AUC, bootstrap interval, score, mixed model or Earth Engine / TESSERA / CHMI extraction is recomputed. "
         "The only computations are descriptive medians / IQRs of archived parcel tables (Fig. 6; Fig. 3 as a gate), "
-        "parcel centroids and station positions for the map (Fig. 1). This README is regenerated on every build.",
+        "parcel centroids and station positions for the map (Fig. 1a) and counts of common orchards per district "
+        "(Fig. 1b). This README is regenerated on every build.",
         "",
         "Rebuild from a fresh shell:",
         "",
@@ -133,7 +148,7 @@ def main() -> None:
         "`phase0_check.py`, `figNN_*.py`, `readme.py`, `make_all.py`). Style: Elsevier widths (90 / 140 / 190 mm), "
         "Arial 7 pt (panel labels 8 pt bold), Okabe–Ito colours (AEF #0072B2, TESSERA #D55E00, Sentinel-2 #4D4D4D; "
         "vineyards #CC79A7, orchards #009E73, hop gardens #E69F00), PDF with embedded TrueType fonts "
-        "(`pdf.fonttype = 42`) and PNG at 600 dpi; only the dense point layers of Fig. 1 are rasterized.",
+        "(`pdf.fonttype = 42`) and PNG at 600 dpi; only the dense point layers of Fig. 1a are rasterized.",
         "",
         "## Output files",
         "",
@@ -187,10 +202,15 @@ def main() -> None:
         f"- (a) CHMI stations qualifying for daily TMI in 2024: **n = {len(st)}** (valid TMI on ≥ 90 % of the "
         "45 days 1 Apr–15 May 2024, rule of src/06_chmi_frost_dose.py:525-534; equal to "
         "`results/06_chmi/interp_cv.csv`; positions from `data/raw/chmi/metadata/meta1.csv`, rule of 06:222-275).",
-        f"- (b) orchards: unclaimed n = {int((orch['claimed'] == 0).sum()):,}, claimed n = "
-        f"{int((orch['claimed'] == 1).sum()):,}; eligible districts n = 19 (≥ 20 claimed and ≥ 20 unclaimed common "
-        f"orchards) with {len(el):,} orchards ({int(el['claimed'].sum()):,} claimed, "
-        f"{int((el['claimed'] == 0).sum()):,} unclaimed).",
+        f"- (b) share of claimed common orchards per district (n_claimed / n_orchards; {len(f1b)} units: 76 okresy "
+        "and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %; 0 claimed in 0–20 %): "
+        + ", ".join(f"{lab} {n}" for lab, n in zip(("0–20 %", "20–40 %", "40–60 %", "60–80 %", "80–100 %"), n_cls))
+        + f" districts; {len(supp)} districts with 1–4 claimed orchards shown hatched without a share "
+        f"({int(supp['n_orchards'].sum()):,} orchards; `n_claimed` and `share` empty in the data file); "
+        f"{len(none)} districts without common orchards (white). Eligible districts n = {len(el)} (≥ 20 claimed and "
+        f"≥ 20 unclaimed common orchards) with {int(el['n_orchards'].sum()):,} orchards "
+        f"({int(elig_tab['claimed'].sum()):,} claimed, {int(elig_tab['unclaimed'].sum()):,} unclaimed). "
+        "No parcel or orchard points in (b).",
         f"- Boundaries: \"{ATTRIBUTION}\" (tolerance 50 m, `preserve_topology=True`). Note: the ČÚZK terms "
         "(https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/"
         "Podminky-poskytovani-prostorovych-dat-CUZK.aspx) ask printed outputs to cite the source as "
@@ -263,6 +283,12 @@ def main() -> None:
         "- Figs. 5 and S8: secondary marker shapes (Sentinel-2 square, embeddings circle; differences diamond "
         "in Fig. S8).",
         "- Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).",
+        "- Fig. 1b (2026-12-07): the former panel drew claimed orchards as black points; at the resolution of the "
+        "PNG they could be matched to LPIS parcels, the link for which the SZIF claims are not shared. It is now "
+        "a district map; districts with 1–4 claimed orchards show no share. Colours: one-hue blue ramp (steps "
+        "100, 250, 400, 550, 700 of the dataviz reference palette, OKLab L 0.907 to 0.370 in even steps); "
+        "eligible districts: 1.2 pt black outline on a 2.4 pt white casing. The former per-parcel data file "
+        "`fig01_study_area_data.csv` is no longer written and is not published (`.gitignore`).",
         "- Fonts: Arial is not installed in WSL; `style.py` registers `arial*.ttf` from `FROST_FONT_DIR` (default "
         "`/mnt/c/Windows/Fonts`, the Windows font folder seen from WSL) for the "
         "process only (no installation). Fallback: Helvetica, then DejaVu Sans. PDFs embed ArialMT subsets. "

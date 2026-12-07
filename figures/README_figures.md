@@ -1,6 +1,6 @@
 # Manuscript figures 1–7 and Supplementary Fig. S8
 
-Built by `python src/figures/make_all.py` from the archived final run `runs/R2b_20261027` (docs/audit/STATUS.md: "Manuscript numbers come from R2b"). The figures only plot existing results: no AUC, bootstrap interval, score, mixed model or Earth Engine / TESSERA / CHMI extraction is recomputed. The only computations are descriptive medians / IQRs of archived parcel tables (Fig. 6; Fig. 3 as a gate), parcel centroids and station positions for the map (Fig. 1). This README is regenerated on every build.
+Built by `python src/figures/make_all.py` from the archived final run `runs/R2b_20261027` (docs/audit/STATUS.md: "Manuscript numbers come from R2b"). The figures only plot existing results: no AUC, bootstrap interval, score, mixed model or Earth Engine / TESSERA / CHMI extraction is recomputed. The only computations are descriptive medians / IQRs of archived parcel tables (Fig. 6; Fig. 3 as a gate), parcel centroids and station positions for the map (Fig. 1a) and counts of common orchards per district (Fig. 1b). This README is regenerated on every build.
 
 Rebuild from a fresh shell:
 
@@ -10,13 +10,13 @@ source .venv/bin/activate
 python src/figures/make_all.py      # Phase 0 checks first; any FAIL stops the build
 ```
 
-Code: `src/figures/` (`inputs.py` paths, `data.py` assembly of plotted values, `style.py` shared style, `phase0_check.py`, `figNN_*.py`, `readme.py`, `make_all.py`). Style: Elsevier widths (90 / 140 / 190 mm), Arial 7 pt (panel labels 8 pt bold), Okabe–Ito colours (AEF #0072B2, TESSERA #D55E00, Sentinel-2 #4D4D4D; vineyards #CC79A7, orchards #009E73, hop gardens #E69F00), PDF with embedded TrueType fonts (`pdf.fonttype = 42`) and PNG at 600 dpi; only the dense point layers of Fig. 1 are rasterized.
+Code: `src/figures/` (`inputs.py` paths, `data.py` assembly of plotted values, `style.py` shared style, `phase0_check.py`, `figNN_*.py`, `readme.py`, `make_all.py`). Style: Elsevier widths (90 / 140 / 190 mm), Arial 7 pt (panel labels 8 pt bold), Okabe–Ito colours (AEF #0072B2, TESSERA #D55E00, Sentinel-2 #4D4D4D; vineyards #CC79A7, orchards #009E73, hop gardens #E69F00), PDF with embedded TrueType fonts (`pdf.fonttype = 42`) and PNG at 600 dpi; only the dense point layers of Fig. 1a are rasterized.
 
 ## Output files
 
 | Figure | Content | Files | Plotted values | Size (mm) | Points plotted |
 |---|---|---|---|---|---|
-| Fig. 1 | Study area: parcels by class, CHMI stations; orchards and eligible districts | `figures/fig01_study_area.pdf`, `figures/fig01_study_area.png` | `figures/fig01_study_area_data.csv` | 190 × 185 | 18,633 centroids in (a) + 4,792 in (b); 255 stations |
+| Fig. 1 | Study area: (a) parcels by class, CHMI stations; (b) share of claimed orchards by district, eligible districts | `figures/fig01_study_area.pdf`, `figures/fig01_study_area.png` | `figures/fig01a_parcels_data.csv`, `figures/fig01b_districts_data.csv` | 190 × 185 | 18,633 centroids and 255 stations in (a); 77 districts in (b) |
 | Fig. 2 | Workflow and matched design (schematic) | `figures/fig03_workflow.pdf`, `figures/fig03_workflow.png`, `figures/fig03_workflow.svg` | `figures/fig03_workflow_data.csv` | 190 × 136 | schematic (12 boxes, 30 grid cells) |
 | Fig. 3 | GDD vs spring frost dose per year, orchards | `figures/fig02_gdd_frost_dose.pdf`, `figures/fig02_gdd_frost_dose.png` | `figures/fig02_gdd_frost_dose_data.csv` | 90 × 104 | 12 |
 | Fig. 4 | Within-district AUC by year, AEF and TESSERA | `figures/fig04_auc_by_year.pdf`, `figures/fig04_auc_by_year.png` | `figures/fig04_auc_by_year_data.csv` | 190 × 66 | 24 |
@@ -62,7 +62,7 @@ Phase 0 tables: `figures/phase0_inputs.csv`, `figures/phase0_checks.csv`; distri
 
 `no archived checksum`: `season_by_year_class.csv` was added to the run directory in phase 4a (step 17), after `manifest.csv` was written. It is not a figure source: Fig. 3 is computed from `frost_dose_parcels.csv` (checksum OK), and the step-17 table is only compared with it (gate below).
 
-## Phase 0 checks (74/74 PASS)
+## Phase 0 checks (78/78 PASS)
 
 Found values at full precision; for range checks the found column is the actual min to max. Tolerances: ±0.0005 (AUCs, contrasts, cosine medians), ±0.5 °C·d (GDD, doses), exact (counts). `gate` = internal consistency between archived files.
 
@@ -75,6 +75,10 @@ Found values at full precision; for range checks the found column is the actual 
 | counts | claimed orchards | 2219 | 2219 | exact | PASS |
 | counts | eligible districts | 19 | 19 | exact | PASS |
 | counts | orchards in eligible districts | 3040 | 3040 | exact | PASS |
+| Fig1 | claimed orchards summed over districts (incl. suppressed 1-4) | 2219 | 2219 | exact | PASS |
+| Fig1 | orchards summed over districts | 4792 | 4792 | exact | PASS |
+| Fig1 | eligible districts in the district table | 19 | 19 | exact | PASS |
+| Fig1 | orchards in eligible districts (district table) | 3040 | 3040 | exact | PASS |
 | Fig1 | common-population ID_DPB found in LPIS gpkg; CRS EPSG:5514 | consistent | 18633 of 18633; EPSG:5514; 18718 features | gate | PASS |
 | Fig1 | qualifying TMI stations 2024 = interp_cv.csv; all with position | consistent | 255 recomputed, 255 in interp_cv.csv, 255 with position | gate | PASS |
 | Fig1 | input file: okres boundaries (OKRESY_P) | file in repository, EPSG:5514 | data/external/ruian/1/OKRESY_P.shp; EPSG:5514 | exists | PASS |
@@ -154,32 +158,32 @@ Eligible districts (names from RÚIAN):
 
 | OKRES_KOD | District | Orchards | Claimed | Unclaimed |
 |---|---|---|---|---|
-| 3205 | Kutná Hora | 75 | 46.0 | 29.0 |
-| 3306 | Prachatice | 226 | 176.0 | 50.0 |
-| 3505 | Liberec | 105 | 74.0 | 31.0 |
-| 3506 | Litoměřice | 183 | 117.0 | 66.0 |
-| 3604 | Jičín | 174 | 151.0 | 23.0 |
-| 3605 | Náchod | 56 | 29.0 | 27.0 |
-| 3606 | Pardubice | 71 | 50.0 | 21.0 |
-| 3608 | Semily | 70 | 46.0 | 24.0 |
-| 3703 | Brno-venkov | 129 | 50.0 | 79.0 |
-| 3704 | Břeclav | 364 | 109.0 | 255.0 |
-| 3705 | Zlín | 472 | 77.0 | 395.0 |
-| 3706 | Hodonín | 288 | 54.0 | 234.0 |
-| 3708 | Kroměříž | 105 | 25.0 | 80.0 |
-| 3711 | Uherské Hradiště | 172 | 31.0 | 141.0 |
-| 3713 | Znojmo | 159 | 50.0 | 109.0 |
-| 3801 | Bruntál | 82 | 33.0 | 49.0 |
-| 3805 | Olomouc | 160 | 102.0 | 58.0 |
-| 3808 | Přerov | 100 | 44.0 | 56.0 |
-| 3809 | Šumperk | 49 | 25.0 | 24.0 |
+| 3205 | Kutná Hora | 75 | 46 | 29 |
+| 3306 | Prachatice | 226 | 176 | 50 |
+| 3505 | Liberec | 105 | 74 | 31 |
+| 3506 | Litoměřice | 183 | 117 | 66 |
+| 3604 | Jičín | 174 | 151 | 23 |
+| 3605 | Náchod | 56 | 29 | 27 |
+| 3606 | Pardubice | 71 | 50 | 21 |
+| 3608 | Semily | 70 | 46 | 24 |
+| 3703 | Brno-venkov | 129 | 50 | 79 |
+| 3704 | Břeclav | 364 | 109 | 255 |
+| 3705 | Zlín | 472 | 77 | 395 |
+| 3706 | Hodonín | 288 | 54 | 234 |
+| 3708 | Kroměříž | 105 | 25 | 80 |
+| 3711 | Uherské Hradiště | 172 | 31 | 141 |
+| 3713 | Znojmo | 159 | 50 | 109 |
+| 3801 | Bruntál | 82 | 33 | 49 |
+| 3805 | Olomouc | 160 | 102 | 58 |
+| 3808 | Přerov | 100 | 44 | 56 |
+| 3809 | Šumperk | 49 | 25 | 24 |
 
 ## Numbers the captions need
 
 **Fig. 1** (EPSG:5514).
 - (a) common-population parcel centroids: vineyards n = 11,428, orchards n = 4,792, hop gardens n = 2,413 (total 18,633).
 - (a) CHMI stations qualifying for daily TMI in 2024: **n = 255** (valid TMI on ≥ 90 % of the 45 days 1 Apr–15 May 2024, rule of src/06_chmi_frost_dose.py:525-534; equal to `results/06_chmi/interp_cv.csv`; positions from `data/raw/chmi/metadata/meta1.csv`, rule of 06:222-275).
-- (b) orchards: unclaimed n = 2,573, claimed n = 2,219; eligible districts n = 19 (≥ 20 claimed and ≥ 20 unclaimed common orchards) with 3,040 orchards (1,289 claimed, 1,751 unclaimed).
+- (b) share of claimed common orchards per district (n_claimed / n_orchards; 77 units: 76 okresy and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %; 0 claimed in 0–20 %): 0–20 % 12, 20–40 % 12, 40–60 % 11, 60–80 % 17, 80–100 % 9 districts; 14 districts with 1–4 claimed orchards shown hatched without a share (189 orchards; `n_claimed` and `share` empty in the data file); 2 districts without common orchards (white). Eligible districts n = 19 (≥ 20 claimed and ≥ 20 unclaimed common orchards) with 3,040 orchards (1,289 claimed, 1,751 unclaimed). No parcel or orchard points in (b).
 - Boundaries: "District and state boundaries: RÚIAN, © ČÚZK, CC BY 4.0, simplified for display." (tolerance 50 m, `preserve_topology=True`). Note: the ČÚZK terms (https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx) ask printed outputs to cite the source as "ČÚZK, [rok]" (year of the data set; this file: 2026) and to describe modifications; the caption text above names ČÚZK and the modification but no year (details: `data/external/ruian/PROVENANCE.md`). Scale bar 50 km; the north arrow points to true north at the map centre (+6.99° from grid north in EPSG:5514).
 
 **Fig. 2** — schematic; section numbers as in the task (2.2–2.6, 3.2–3.7).
@@ -206,6 +210,7 @@ Eligible districts (names from RÚIAN):
 - Figs. 4 and 6 print the product name (AEF / TESSERA) inside each panel next to the panel label.
 - Figs. 5 and S8: secondary marker shapes (Sentinel-2 square, embeddings circle; differences diamond in Fig. S8).
 - Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).
+- Fig. 1b (2026-12-07): the former panel drew claimed orchards as black points; at the resolution of the PNG they could be matched to LPIS parcels, the link for which the SZIF claims are not shared. It is now a district map; districts with 1–4 claimed orchards show no share. Colours: one-hue blue ramp (steps 100, 250, 400, 550, 700 of the dataviz reference palette, OKLab L 0.907 to 0.370 in even steps); eligible districts: 1.2 pt black outline on a 2.4 pt white casing. The former per-parcel data file `fig01_study_area_data.csv` is no longer written and is not published (`.gitignore`).
 - Fonts: Arial is not installed in WSL; `style.py` registers `arial*.ttf` from `FROST_FONT_DIR` (default `/mnt/c/Windows/Fonts`, the Windows font folder seen from WSL) for the process only (no installation). Fallback: Helvetica, then DejaVu Sans. PDFs embed ArialMT subsets. The SVG keeps text as text (`svg.fonttype = none`), so it needs Arial where it is opened.
 - CSV inputs are read with `float_precision='round_trip'`, so the `figNN_data.csv` values equal the archived digits.
 - The colour validator of the dataviz skill could not run (`node` not installed); the colours are the Okabe–Ito values given in the task.
