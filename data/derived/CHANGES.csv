@@ -37,4 +37,4 @@ manuscript/descriptives/m_s2_pre_anomaly_2024.csv,q75,4,0,rounded: NDVI 3 / CIre
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,p10,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,p90,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
 manuscript/descriptives/m_s2_pre_anomaly_2024.csv,iqr,4,0,rounded: NDVI 3 / CIre 2 decimals (Supplementary S8)
-R2b_20261027/results/17_methods_facts/district_table.csv,n_claimed_orchards;n_unclaimed_orchards,14,14,suppressed (empty): 1-4 claimed orchards in the district
+R2b_20261027/results/17_methods_facts/district_table.csv,n_claimed_orchards;n_unclaimed_orchards,27,27,suppressed (empty): fewer than 5 claimed or fewer than 5 unclaimed orchards in the district

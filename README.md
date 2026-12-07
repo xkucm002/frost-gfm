@@ -89,8 +89,9 @@ downloads (`data/raw/`: LPIS, CHMI, Earth Engine exports, TESSERA extracts) or m
 
 The published tables in `data/derived/` are aggregates. Order statistics (medians, quantiles, IQR) of
 groups defined by claim status are rounded to the precision printed in the manuscript (one decimal fewer
-where the rounding interval still held 1–4 parcels), and the orchard counts of districts with 1–4
-claimed orchards are left empty. Every changed cell is listed in
+where the rounding interval still held 1–4 parcels), and the claimed and unclaimed orchard counts (and the
+claimed share) of a district are given only where it has at least 5 claimed and at least 5 unclaimed
+orchards; otherwise, 0 included, they are left empty. Every changed cell is listed in
 [data/derived/CHANGES.csv](data/derived/CHANGES.csv); the rules are in
 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md). Parcel identifiers and claim-related details were
 removed from the audit reports and logs; [docs/audit/REDACTIONS.md](docs/audit/REDACTIONS.md) lists the
@@ -154,7 +155,7 @@ Paths of result tables are relative to `data/derived/R2b_20261027/results/`; `ma
 
 | Item | Script | Source table (rows; columns) |
 |---|---|---|
-| Fig. 1 | `src/figures/fig01_study_area.py` | plotted values: `data/derived/figures/fig01a_parcels_data.csv` (panel a: centroids of the common-population parcels by class and CHMI stations; no claim information) and `data/derived/figures/fig01b_districts_data.csv` (panel b: `n_orchards`, `n_claimed`, `share`, `eligible` per district; `n_claimed` and `share` empty in the 14 districts with 1–4 claimed orchards); inputs: common population (not published), `R2b_20261027/data/processed/common_eligible_districts.csv`, CHMI station positions and `06_chmi/interp_cv.csv`, RÚIAN boundaries |
+| Fig. 1 | `src/figures/fig01_study_area.py` | plotted values: `data/derived/figures/fig01a_parcels_data.csv` (panel a: centroids of the common-population parcels by class and CHMI stations; no claim information) and `data/derived/figures/fig01b_districts_data.csv` (panel b: `n_orchards`, `n_claimed`, `n_unclaimed`, `share`, `eligible` per district; `n_claimed`, `n_unclaimed` and `share` empty in the 27 districts with fewer than 5 claimed or fewer than 5 unclaimed orchards); inputs: common population (not published), `R2b_20261027/data/processed/common_eligible_districts.csv`, CHMI station positions and `06_chmi/interp_cv.csv`, RÚIAN boundaries |
 | Fig. 2 | `src/figures/fig03_workflow.py` | schematic; text in `figures/fig03_workflow_data.csv` |
 | Fig. 3 | `src/figures/fig02_gdd_frost_dose.py` | per-parcel doses (not published); gate and values: `17_methods_facts/season_by_year_class.csv`; `figures/fig02_gdd_frost_dose_data.csv` |
 | Fig. 4 | `src/figures/fig04_auc_by_year.py` | `13_controls_ci/MAIN_auc_two_stage.csv`, `tessera/t05_controls_ci/MAIN_auc_two_stage.csv`; V0 pixel mean: `12_aggregation_test/AGG_auc.csv`, `tessera/t04_aggregation_test/AGG_auc.csv` |

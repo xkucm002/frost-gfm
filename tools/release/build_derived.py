@@ -13,8 +13,9 @@ What is published (user decision 1, variant A):
   * the aggregated outputs of ``tools/manuscript/`` (descriptives, Table 2, S1, S2, S4, S10);
   * the plotted values of Fig. 1 (``figures/fig01a_parcels_data.csv``: parcel centroids by class and
     CHMI stations, no claim information; ``figures/fig01b_districts_data.csv``: orchards and claimed
-    orchards per district, with n_claimed and share already left empty by
-    ``src/figures/fig01_study_area.py`` in districts with 1-4 claimed orchards; checked here).
+    orchards per district, with n_claimed, n_unclaimed and share already left empty by
+    ``src/figures/fig01_study_area.py`` in districts with fewer than 5 claimed or fewer than 5
+    unclaimed orchards; checked here).
 Run logs are not published (some name parcel IDs).
 
 Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md):
@@ -28,7 +29,8 @@ Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md
     manuscript v8 or its Supplementary would be published at the manuscript precision (same decision);
     none of the coarsened cells is printed there (text search of v8, 2026-12-04);
   * district_table.csv: n_claimed_orchards and n_unclaimed_orchards are left empty in districts
-    with 1-4 claimed orchards (SUPPRESS).
+    with fewer than 5 claimed or fewer than 5 unclaimed orchards, 0 included (SUPPRESS; symmetric
+    rule of 2026-12-07, which replaced the rule "1-4 claimed orchards").
 Every other file is a byte copy of the archived run folder. Three of them differ from the run's
 manifest.csv because the run folder was updated after the manifest was written: both
 MAIN_label_noise_bound.csv (text of the `assumption` column only) and
@@ -102,9 +104,15 @@ ROUND = [
     ("manuscript/descriptives/m_s2_pre_anomaly_2024.csv", "group", lambda r: 2 if "CIre" in r["score"] else 3,
      list(STATS), "NDVI 3 / CIre 2 decimals (Supplementary S8)"),
 ]
+# District rule (same as DISTRICT_MIN in src/figures/data.py): claim counts of a district are published
+# only if it has >= DISTRICT_MIN claimed AND >= DISTRICT_MIN unclaimed orchards; otherwise
+# (0 included) the named columns are left empty. Entries: file, claimed column, unclaimed column,
+# columns to empty, reason.
+DISTRICT_MIN = 5
 SUPPRESS = [
-    ("R2b_20261027/results/17_methods_facts/district_table.csv", "n_claimed_orchards",
-     ["n_claimed_orchards", "n_unclaimed_orchards"], "1-4 claimed orchards in the district"),
+    ("R2b_20261027/results/17_methods_facts/district_table.csv", "n_claimed_orchards", "n_unclaimed_orchards",
+     ["n_claimed_orchards", "n_unclaimed_orchards"],
+     f"fewer than {DISTRICT_MIN} claimed or fewer than {DISTRICT_MIN} unclaimed orchards in the district"),
 ]
 
 
@@ -253,9 +261,13 @@ def main() -> int:
     plan += [(MS / f, f"manuscript/{f}") for f in MS_FILES]
     plan += [(FIG / f, f"figures/{f}") for f in FIG_FILES]
     header, rows, _ = read_rows(FIG / "fig01b_districts_data.csv")
-    small = [r for r in rows if r[header.index("n_claimed")] != "" and 1 <= float(r[header.index("n_claimed")]) <= 4]
-    if small or any(r[header.index("n_claimed")] == "" and r[header.index("share")] != "" for r in rows):
-        raise SystemExit("figures/fig01b_districts_data.csv: 1-4 claimed orchards not suppressed; rebuild Fig. 1")
+    ic, iu, ish = header.index("n_claimed"), header.index("n_unclaimed"), header.index("share")
+    bad = [r for r in rows
+           if len({r[ic] == "", r[iu] == "", r[ish] == ""}) > 1                     # partly suppressed
+           or (r[ic] != "" and min(float(r[ic]), float(r[iu])) < DISTRICT_MIN)]       # small cell shown
+    if bad:
+        raise SystemExit(f"figures/fig01b_districts_data.csv: {len(bad)} districts break the rule "
+                         f">= {DISTRICT_MIN} claimed and >= {DISTRICT_MIN} unclaimed; rebuild Fig. 1")
     for src, dst in plan:
         d = out / dst
         d.parent.mkdir(parents=True, exist_ok=True)
@@ -275,14 +287,16 @@ def main() -> int:
                     changes.append([dst, c, str(n_coarse), "0", "rounded with fewer decimals: the rounding interval "
                                     "held 1-4 parcels (check_public value-interval rule)"])
                     print(f"  coarser: {n_coarse} cells", file=sys.stderr)
-    for dst, keycol, cols, why in SUPPRESS:
+    for dst, claimed_col, unclaimed_col, cols, why in SUPPRESS:
         p = out / dst
         header, rows, term = read_rows(p)
         idx = {c: i for i, c in enumerate(header)}
         n = 0
         for r in rows:
-            v = r[idx[keycol]]
-            if v != "" and 1 <= float(v) <= 4:
+            c_v, u_v = r[idx[claimed_col]], r[idx[unclaimed_col]]
+            if c_v == "" or u_v == "":
+                raise SystemExit(f"{dst}: empty {claimed_col} or {unclaimed_col} in the source run")
+            if min(float(c_v), float(u_v)) < DISTRICT_MIN:
                 for c in cols:
                     r[idx[c]] = ""
                 n += 1

@@ -118,19 +118,26 @@ a claim group. `build_derived.py` applies three rules; `CHANGES.csv` lists the r
    would be published at the manuscript precision. IQR cells are not coarsened (decision of 2026-12-04): an IQR
    is the difference of two order statistics, not the value of one parcel, and the release check does not
    test IQR columns. (A first build on 2026-12-04 had also coarsened 7 IQR cells.)
-3. **Suppression of small districts** (`bd` `SUPPRESS`). In `17_methods_facts/district_table.csv`, both
-   `n_claimed_orchards` and `n_unclaimed_orchards` are empty for the 14 districts with 1–4 claimed orchards.
-   The figure build applies the same rule to `figures/fig01b_districts_data.csv`: `n_claimed` and `share` are
-   empty for the same 14 districts (`f01`:99-124); `bd` stops if a published cell there holds 1–4 claimed
-   orchards. Its counts equal those of `district_table.csv`, so it publishes nothing new about the claims.
+3. **Suppression of small districts** (`bd` `SUPPRESS`, `DISTRICT_MIN`). Claim counts and the claimed share
+   of a district are published only if it has at least 5 claimed AND at least 5 unclaimed common orchards
+   (symmetric rule of 2026-12-07; 0 claimed or 0 unclaimed orchards count as fewer than 5). It replaced the
+   rule "1–4 claimed orchards", which still showed districts with 0 claimed or 1–4 unclaimed orchards. In
+   `17_methods_facts/district_table.csv`, `n_claimed_orchards` and `n_unclaimed_orchards` are empty for the
+   27 districts that fail the rule; `n_common_orchards` stays (the orchards are public LPIS). The figure
+   build applies the same rule to `figures/fig01b_districts_data.csv` (`fd`:22-54, `f01`:102-134):
+   `n_claimed`, `n_unclaimed` and `share` are empty for the same 27 districts and for the 2 units without
+   common orchards; `bd` stops if a district there breaks the rule. All 19 eligible districts pass it
+   (≥ 20 claimed and ≥ 20 unclaimed orchards by definition, §3). Its counts equal those of
+   `district_table.csv`, so it publishes nothing new about the claims. `tools/release/check_public.py`
+   tests the rule on every district table it scans (CSV and markdown; rule `district-cell`).
    Fig. 1b is a district map for the same reason: the former panel drew claimed orchards as points, which
    at the resolution of the PNG could be matched to LPIS parcels. `figures/fig01a_parcels_data.csv` (parcel
    centroids by class, panel a) has no claim column and no parcel identifier; its rows are sorted by class,
-   district and coordinates, not by parcel ID (`f01`:243-244).
+   district and coordinates, not by parcel ID (`f01`:253-254).
 
 The whole folder passes `tools/release/check_public.py --paths data/derived` without findings (parcel
-identifiers and LPIS codes, claim columns, claimed counts of 1–4, values inside a rounding interval of 1–4
-parcels, personal paths, secrets). The same check covers the tracked files of the repository; what was
+identifiers and LPIS codes, claim columns, claimed counts of 1–4, district rows with fewer than 5 claimed or
+unclaimed orchards, values inside a rounding interval of 1–4 parcels, personal paths, secrets). The same check covers the tracked files of the repository; what was
 removed from the audit reports and logs is listed in [docs/audit/REDACTIONS.md](audit/REDACTIONS.md).
 
 ## 3. Shared definitions
@@ -350,8 +357,8 @@ Each file exists as `…/13_controls_ci/<f>` and `…/tessera/t05_controls_ci/<f
 
 | Path | Producer : line | Row unit (n) | Content | Ms item |
 |---|---|---|---|---|
-| `figures/fig01a_parcels_data.csv` | `f01`:250 | parcel centroid (18,633) + CHMI station (255) | panel (a): common-population parcels by class and district, centroid in EPSG:5514; stations with daily TMI in 2024 (position as in 06:222-275); no claim information | Fig. 1a (`FIG`) |
-| `figures/fig01b_districts_data.csv` | `f01`:250; counts `fd`:23-41 | district (77: 76 okresy and Prague) | panel (b): common orchards, claimed orchards and their share per district, eligibility; suppressed cells (§2) | Fig. 1b (`FIG`) |
+| `figures/fig01a_parcels_data.csv` | `f01`:260 | parcel centroid (18,633) + CHMI station (255) | panel (a): common-population parcels by class and district, centroid in EPSG:5514; stations with daily TMI in 2024 (position as in 06:222-275); no claim information | Fig. 1a (`FIG`) |
+| `figures/fig01b_districts_data.csv` | `f01`:260; counts `fd`:29-49 | district (77: 76 okresy and Prague) | panel (b): common orchards, claimed and unclaimed orchards and the claimed share per district, eligibility; suppressed cells (§2) | Fig. 1b (`FIG`) |
 
 Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_checks.txt`. `CHANGES.csv` and `SHA256SUMS` are excluded.
 
@@ -421,8 +428,8 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `ci_high_stratified`, `ci_low_stratified` | fixed CI of `auc_stratified` | – | [0,1] | `ee`:81-162 |
 | `ci_high_two_stage`, `ci_low_two_stage` | two-stage CI | – | [0,1] or contrast scale | `ag`:441-499 |
 | `claim`, `claim_status` | claim group | – | `all`, `claimed`, `unclaimed` | `cr`:230-231; 17:374-395; `cd`:132-209 |
-| `class_en` | English class name | – | `Orchards`, `Vineyards`, `Hop gardens`; E255 in fig01a (station rows) | `aD`:23, 66; `f01`:240 |
-| `crs` (fig01a) | coordinate reference system of `x`, `y` | – | `EPSG:5514` | `f01`:248 |
+| `class_en` | English class name | – | `Orchards`, `Vineyards`, `Hop gardens`; E255 in fig01a (station rows) | `aD`:23, 66; `f01`:250 |
+| `crs` (fig01a) | coordinate reference system of `x`, `y` | – | `EPSG:5514` | `f01`:258 |
 | `cls`, `klass` | LPIS class (KULTURANAZ) | – | `vinice`, `ovocný sad`, `chmelnice` | `aD`:23; `c1a`:146-153 |
 | `coef` | model coefficient of `term` | log-distance or score units per SD | float | 04:529-592; 07:424-436; 10:648-734; t02:905-922 |
 | `coef_2024`, `se_2024` | 2024 M1 coefficient and SE | as coef | float | `cd`:391-441 |
@@ -452,7 +459,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `difference` | `equal_weight_estimate` − `planned_weighted_estimate` | estimand units | float | 15:247-279 |
 | `district_dropped` | OKRES_KOD left out | code | int | `di`:111-119 |
 | `district_name` | district name | – | always empty: no name attribute in the data (15:31-33) | 15:31-33; `docs/audit/11_methods_facts_addendum.md:27` |
-| `district_name` (fig01a) | district name from RÚIAN (`NAZEV`; Prague from the kraj layer) | – | 77 names; E255 (station rows) | `f01`:239-241 |
+| `district_name` (fig01a) | district name from RÚIAN (`NAZEV`; Prague from the kraj layer) | – | 77 names; E255 (station rows) | `f01`:249-251 |
 | `district_term` | per-district term of the estimand (see §3) | AUC or AUC difference | float | `di`:8-21 |
 | `dose` | dose variable | – | `tmi_fdd`, `tpm_fdd` | `aD`:30-31, 54 |
 | `dose_var` | dose in the model | – | `none` (M0), `tmi_fdd`, `tpm_fdd`, `tmi_fdd_ev`, `tpm_fdd_ev` (`_ev` 2024 only) | 07:438-503 |
@@ -460,7 +467,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `E2` | see `Contrast_fd` row | | | |
 | `element` (06) | CHMI element | – | `TMI`, `TMInoc`, `TPM` (diagnostics); `TMI`, `TPM`, `T` (interp_cv, station_network; E4) | 06:519-563, 931-936 |
 | `element` (C14) | dose field | – | `tmi_fdd`, `tpm_fdd` | 14:91-99 |
-| `eligible` | district is eligible (§3) | – | bool | 17:228-266; fig01b `fd`:40 |
+| `eligible` | district is eligible (§3) | – | bool | 17:228-266; fig01b `fd`:48 |
 | `eligible_districts` | `;`-joined OKRES_KOD of the eligible districts of the S2 pair | – | string | 13:507-520 |
 | `end_utc`, `start_utc`, `seconds`, `exit`, `n_outputs` | step end / start time (UTC), duration, exit code, output count | ISO time; s | exit 0 | steps.csv (pipeline-runner wrapper) |
 | `equal_weight_estimate` | mean of district terms | estimand units | float | `di`:106-108 |
@@ -487,8 +494,8 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `kind` (station_network) | distance type | – | `parcel_to_nearest_station`, `inter_station_nn`, `parcel_to_nearest_qualifying_station` | 17:286-359 |
 | `kind` (e_s2_anomalies) | S2 score type | – | `lvl`, `did` | `cd`:245-266 |
 | `KULTURANAZ` | LPIS class (§6) | – | `vinice`, `ovocný sad`, `chmelnice`; plus `all classes` (C14, 17, b_) or `all three classes` (lpis_class_totals); E in station_network; E255 in fig01a (station rows) | 01:72 |
-| `lat`, `lon` (fig01a) | station position (WGS 84) from CHMI `meta1.csv` | degrees | E18,633 (parcel rows) | `f01`:245-246; 06:222-275 |
-| `layer` (fig01a) | row type | – | `parcel_centroid`, `chmi_station_tmi_2024` | `f01`:240, 245 |
+| `lat`, `lon` (fig01a) | station position (WGS 84) from CHMI `meta1.csv` | degrees | E18,633 (parcel rows) | `f01`:255-256; 06:222-275 |
+| `layer` (fig01a) | row type | – | `parcel_centroid`, `chmi_station_tmi_2024` | `f01`:250, 255 |
 | `label` | claim label | – | `damaged`, `undamaged` | 10:806-822 |
 | `largest_share`, `largest_share_district` | largest district weight share and its OKRES_KOD | share; code | float; int | 15:247-279 |
 | `lbfgs_retry` (and `_m0`, `_m1`) | the fit was retried with L-BFGS | – | bool | 07:377-405 |
@@ -524,8 +531,8 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `n0`, `n1` (district_weights, 1a_strata) | unclaimed / claimed (A1: stable / changed **rows**) | parcels or rows | int | `di`:35-46, 90-98; `c1a`:111-113 |
 | `n_baseline_not_converged`, `n_baseline_years` | baseline fits not converged; baseline years available | count | 0-5; E12 | `cd`:391-441 |
 | `n_boot`, `seed` | bootstrap size, RNG seed | – | 2000; 42 | 16:270-275, 333-337 |
-| `n_claimed` (fig01b) | claimed common orchards in the district | parcels | int; E14 (suppressed: 1–4 claimed, §2) | `fd`:23-41; `f01`:99-124 |
-| `n_claimed_orchards`, `n_unclaimed_orchards` | common orchards by claim | parcels | int; E14 (suppressed, `bd` `SUPPRESS`) | 17:228-266 |
+| `n_claimed` (fig01b) | claimed common orchards in the district | parcels | int; E29 (27 suppressed: fewer than 5 claimed or unclaimed, §2; 2 without orchards) | `fd`:29-49; `f01`:102-134 |
+| `n_claimed_orchards`, `n_unclaimed_orchards` | common orchards by claim | parcels | int; E27 (suppressed: fewer than 5 claimed or unclaimed, `bd` `SUPPRESS`) | 17:228-266 |
 | `n_common_all_classes`, `n_common_chmelnice`, `n_common_orchards`, `n_common_vinice` | common parcels in the district | parcels | int | 17:228-266 |
 | `n_damaged`, `n_undamaged` | claimed / unclaimed orchards in the row | parcels | int | 04:479-488 |
 | `n_days_in_gdd_window`, `n_days_total`, `n_days_used` | days in window / days interpolated | days | int | 06:591-614, 891-896 |
@@ -543,7 +550,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `n_neg`, `n_pos` | A1 negative / positive **pool rows** | parcel-years | int | `ct`:386-430 |
 | `n_obs` | observations in the fit | parcels | int | 07:424-436 |
 | `n_orchard_total`, `n_orchard_valid`, `share_orchard_valid` | orchards; with a finite 2024 score; share (all parcels) | parcels; share | int; [0,1] | 10:446-453 |
-| `n_orchards` | common orchards in the district | parcels | int; 0 in fig01b for the 2 districts without common orchards | 05:548-556; fig01b `fd`:23-41 |
+| `n_orchards` | common orchards in the district | parcels | int; 0 in fig01b for the 2 districts without common orchards | 05:548-556; fig01b `fd`:29-49 |
 | `n_orchards_population`, `n_orchards_with_pixel_rows`, `n_orchards_without_pixel_rows`, `n_parcel_years_set_missing_npx_lt5`, `n_parcel_years_valid` | pixel coverage counts | parcels | int | `cd`:449-484 |
 | `n_parcels` | LPIS parcels | parcels | int | 17:196-220 |
 | `n_qualifying_stations` | stations ≥ 90 % complete in the window | stations | int | 06:891-896 |
@@ -552,6 +559,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `n_stations_with_position` | stations with coordinates | stations | int; E4 | 17:286-359 |
 | `n_strata` | A1 strata in the district / class | strata | int; E114 in district_weights (non-A1) | 15:247-279; `c1a`:146-153 |
 | `n_strata_3704`, `share_3704_class_of_total`, `share_3704_within_class` | strata in OKRES_KOD 3704 and its weight shares | count; share | int; [0,1] | `c1a`:146-153 |
+| `n_unclaimed` (fig01b) | unclaimed common orchards in the district (`n_orchards` − `n_claimed`) | parcels | int; E29 (27 suppressed: fewer than 5 claimed or unclaimed, §2; 2 without orchards) | `fd`:29-49; `f01`:102-134 |
 | `n_vinice_total`, `n_vinice_valid`, `share_vinice_valid` | as the orchard columns, for vineyards | parcels; share | int; [0,1] | 10:446-453 |
 | `n_vymera_nan` | NaN VYMERA | parcels | 0 | 17:209 |
 | `n_zero_nn` | zero nearest-neighbour distances | count | 0; E84 | 17:286-359 |
@@ -559,7 +567,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `note` (D3) | `sign reversed: colder = higher` on `tmi_min_rev`; else empty | – | string; E5 | 07:563-643 |
 | `note` (17) | `descriptive (Methods), not part of the analysis plan` | – | 1 string | 17:76 |
 | `OKRES_KOD` | LPIS district code (§6) | code | 4-digit int; E255 in fig01a (station rows) | 04:52, 178-179 |
-| `panel` (fig01a) | figure panel | – | `(a)` | `f01`:240, 245 |
+| `panel` (fig01a) | figure panel | – | `(a)` | `f01`:250, 255 |
 | `old_contrast` | v1 unmatched contrast in the simulation | – | float; E600 | `aB`:76-95 |
 | `p` | p-value of the coefficient | – | [0,1] | 04:529-592; 07:424-436 |
 | `p10`, `p90` | 10th / 90th percentiles | as variable | float | 06:519-563; `cd`:72-79 |
@@ -595,7 +603,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `score_used` | score per year | – | `loo_d_2019`…`loo_d_2023`, `d_raw` (`d_raw_B4` in R1) | 04:497-506 |
 | `se` (models) | SE of `coef` | as coef | float | 07:424-436 |
 | `series` | P2 series | – | `fd (a)`, `pseudo (b)` | 16:322-327 |
-| `share` (fig01b) | `n_claimed` / `n_orchards`; the map class is floor(5 × share), 100 % in the top class | share | [0,1]; E16 (14 suppressed, 2 without orchards) | `f01`:117-120 |
+| `share` (fig01b) | `n_claimed` / `n_orchards`; the map class is floor(5 × share), 100 % in the top class | share | [0,1]; E29 (27 suppressed, 2 without orchards) | `f01`:121-125 |
 | `share_covered`, `share_covered_eligible`, `share_orchards_covered` | share of the row's orchards in eligible districts | share | [0,1] | `ee`:145; `ag`:499 |
 | `share_damaged` | `n_damaged` / `n_orchards` | share | [0,1] | 05:548-556 |
 | `share_gt_threshold`, `threshold` | share of ratio > threshold; threshold | share; ratio | [0,1]; 1.05 | 14:39, 73-74 |
@@ -609,7 +617,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `spearman_rho` | Spearman correlation of var1, var2 | – | [−1,1] | 07:344-357 |
 | `split_type`, `split_value` | A1 split | – | `overall`/`by_class`; `all`, `vinice`, `ovocný sad`, `chmelnice` | `ct`:670-718 |
 | `stat` | pixel statistic | – | `pmean`, `p90`, `exc` | 12:541-558 |
-| `station_id` (fig01a) | CHMI station identifier (WSI) | – | E18,633 (parcel rows) | `f01`:245 |
+| `station_id` (fig01a) | CHMI station identifier (WSI) | – | E18,633 (parcel rows) | `f01`:255 |
 | `station_set` | station selection text | – | 5 strings | 17:286-359 |
 | `stratified_auc` | stratified AUC (fixed CI in ci_*) | – | [0,1] | 05:520-544 |
 | `subset` (04/05) | `all` orchards or `stable` = stability_flag ≠ `changed_after_2019` (**includes `unknown`**) | – | `all`, `stable` | 04:360; 01:219-243 |
@@ -635,7 +643,7 @@ Total: 109 documented files: 104 CSV, 3 `tau.txt`, `appA_check.txt` and `appD_ch
 | `window` (event_by_class_claim) | text | – | `event 2024-04-17..2024-04-27` | 17:379 |
 | `window_end`, `window_start` | window dates | date | E4 | 17:286-359 |
 | `Y` | A1 change year | year | 2020-2024 | `c1a`:111 |
-| `x`, `y` (fig01a) | parcel centroid (LPIS polygon) or station position in EPSG:5514 | m | float | `f01`:83-96, 245 |
+| `x`, `y` (fig01a) | parcel centroid (LPIS polygon) or station position in EPSG:5514 | m | float | `f01`:86-99, 255 |
 | `year` | year of the score, model or row (2024 = event) | year | 2019-2024 | many |
 | `z_auc`, `z_ci_high_two_stage`, `z_ci_low_two_stage` | z-version AUC and two-stage CI (A2 summary rows) | – | [0,1]; E21 | `ct`:498-597 |
 | `z_auc_2024`, `z_auc_2024_ci_low_two_stage` | 2024 AUC of the z-version (cond3) | – | [0,1] | 13:370-394 |
