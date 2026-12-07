@@ -13,9 +13,9 @@
 | 3c Cleanup + post-hoc + R2b | done | 2026-10-27 | D16 3960ca4 (12 on common orchards); D18 422f471 (A1 rule text, A2 pseudo label); D21 src/**/__pycache__ deleted (no commit); CLAUDE.md 95a3959; step 15 post hoc f2b630c (test_15 PASS); 07 D17 notes fd6cd00; run_plan_R2b.md e6bbd40; runs/R2b_20261027/RUN_REPORT.md (16 run steps exit 0, F.1–F.9 PASS); 11_r2_vs_r2b.md; 09 and 08 moved to R2b; 10_methods_facts_v2.md. **Manuscript numbers come from R2b.** |
 | 3c addendum: post hoc P1/P2 + 15 fix | done | 2026-10-27 | 15 round_trip fix dbb3677, 15 rerun into R2b (only lodo_summary.csv `pipeline_value` changed, 4 cells); step 16 post hoc 7ea06a8 (test_16 PASS); R2b steps 18_15 rerun and 19_16 in runs/R2b_20261027/RUN_REPORT.md "Addendum (post hoc)"; 09 section 12; 11 §4 east-of-18 scatter code check |
 | 4a Methods facts | done | 2026-11-16 | step 17 `src/17_methods_facts.py` (D23, descriptive, not in the analysis plan) bb1712e + 53c1cec (test_17 PASS), run into runs/R2b_20261027/results/17_methods_facts/ (6 CSV + run_log, all gates pass); EE probe 10e81ab (D24, 2 getInfo, `runs/R2b_20261027/ee_calls_17.log`): 09_evidence/aef_versions_cz.csv, s2_grid_probe.json; 11_methods_facts_addendum.md |
-| Release R1 audit, R2 preparation | R2 done | 2026-12-04 | public-release edits 978cf8b…46f8a0e (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
-| Release R3 history rewrite | done (not pushed, no remote) | 2026-12-04 | git-filter-repo 2.47.0 outside .venv; backups (bundle + .git copy) outside the repo; 88/88 commits rewritten, HEAD tree identical; hashes in tracked .md remapped fe21f28; old → new map docs/audit/COMMIT_MAP.md 80a510f |
-| Release R4 history rewrite | done (not pushed) | 2026-12-07 | symmetric district rule (≥ 5 claimed and ≥ 5 unclaimed orchards; Fig. 1b, fig01b, district_table.csv: 27 districts suppressed, was 14) 1252003, fcdda15; check_public district-cell + binary allowlist b216aa0; ORCIDs 2674900; git-filter-repo `--strip-blobs-with-ids` (6 blobs: old Fig. 1 PNG/PDF, old fig01b and district_table.csv); 34/101 commits rewritten from 4dafc83 on, 67 unchanged incl. all manuscript-cited hashes; backups (bundle + .git copy) outside the repo; --all-history no findings, fsck clean, make_all 79/79 PASS; map docs/audit/COMMIT_MAP.md |
+| Release R1 audit, R2 preparation | R2 done | 2026-12-04 | public-release edits 978cf8b…aeaaea2 (one commit each, no history rewrite): .gitignore, FROST_GEE_PROJECT, absolute paths, Fig. 2 ↔ Fig. 3 labels, svg.hashsalt, tools/release/check_public.py, redactions (docs/audit/REDACTIONS.md), tools/manuscript/, data/derived/ (tools/release/build_derived.py), requirements-lock.txt, figures/, LICENSE, LICENSE-DATA, CITATION.cff, docs/DATA_DICTIONARY.md, README.md |
+| Release R3 history rewrite | done (not pushed, no remote) | 2026-12-04 | git-filter-repo 2.47.0 outside .venv; backups (bundle + .git copy) outside the repo; 88/88 commits rewritten, HEAD tree identical; hashes in tracked .md remapped c553fdb; old → new map docs/audit/COMMIT_MAP.md 7302746 |
+| Release R4 history rewrite | done (not pushed) | 2026-12-07 | symmetric district rule (≥ 5 claimed and ≥ 5 unclaimed orchards; Fig. 1b, fig01b, district_table.csv: 27 districts suppressed, was 14) 1252003, fcdda15; check_public district-cell + binary allowlist b216aa0; ORCIDs 2674900; git-filter-repo `--strip-blobs-with-ids` (6 blobs: old Fig. 1 PNG/PDF, old fig01b and district_table.csv); 34/101 commits rewritten from 4dafc83 on, 67 unchanged incl. all manuscript-cited hashes; backups (bundle + .git copy) outside the repo; --all-history no findings, fsck clean, make_all 79/79 PASS; map docs/audit/COMMIT_MAP.md; pre-R4 hashes in STATUS, REDACTIONS and the R3 part of COMMIT_MAP remapped to R4 hashes in one commit (36 whole-token references) |
 
 ## Release preparation R2 (2026-12-04; evidence: README.md, docs/audit/REDACTIONS.md, docs/DATA_DICTIONARY.md)
 - `tools/release/check_public.py` on the tracked files: no findings (parcel IDs, LPIS codes, claim columns,
@@ -55,9 +55,9 @@
   AEF, with 4,792 orchards in both series, shows the same reference effect: 0.020367767059317754 (Fig. 4 data)
   vs 0.020456638712492148 (AGG_diff `diff`). README.md, Table S6.1 row, now names AGG_auc.csv as the source of
   the range row.
-- Items A1, A2, A4 (2026-12-04, before the history rewrite): f7e4589 (IQR not tested), c092b82 (data/derived
+- Items A1, A2, A4 (2026-12-04, before the history rewrite): f969192 (IQR not tested), f86cf53 (data/derived
   rebuilt: 7 IQR cells back to quantile precision, 6 cells remain coarsened, none printed in v8),
-  97bea79 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 10078db (CHMI reading times, steps.csv writer,
+  3fc6e70 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), cd3fb3b (CHMI reading times, steps.csv writer,
   Copernicus attribution).
 
 ## Release R3: history rewrite (2026-12-04; evidence: docs/audit/COMMIT_MAP.md)
@@ -69,7 +69,7 @@
   identifiers). Replacement counts per rule class, protected files and the two changed messages: COMMIT_MAP.md.
   The probe files `tools/verify/ee_17_probe.py` and `docs/audit/09_evidence/s2_grid_probe.json` were excluded
   from the global expressions; data/derived/ and every checksum list are unchanged in all 88 commits.
-- Commit hashes in the tracked Markdown files remapped in one commit (fe21f28; 271 whole-token references in 24
+- Commit hashes in the tracked Markdown files remapped in one commit (c553fdb; 271 whole-token references in 24
   files). Manuscript v8 and its Supplementary cite old hashes; the new ones are in COMMIT_MAP.md (plan eedbcdd,
   amendment A e58ac70, correction note c3f28a3, eleven S3 hashes).
 - Checks after the rewrite: `tools/release/check_public.py --all-history` no findings (573 text items);

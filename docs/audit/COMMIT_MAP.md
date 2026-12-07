@@ -87,6 +87,13 @@ installation as R3):
 | 7ba54db | 2674900 | 2026-12-07 17:23:46 +0100 | docs: ORCIDs in CITATION.cff and README |
 
 
+## Hash references after R4 (2026-12-07)
+
+The pre-R4 hashes that the R4 section lists as remaining in `docs/audit/STATUS.md` (8), `docs/audit/REDACTIONS.md`
+(4) and the R3 part of this file (24) were remapped to the R4 hashes in one later commit, as in R3: whole hex
+tokens only, never inside a longer hex string, a sha256 or a file name. The R4 section and the hashes cited in
+the manuscript were not changed. The R3 tables below therefore give the current hashes.
+
 ## R3: what the rewrite changed
 
 - **Rules** (`--file-info-callback`, `--message-callback`; the expressions are in git-filter-repo
@@ -109,11 +116,11 @@ installation as R3):
   75d6873) states that the AEF collection ID is defined in `config.py:7` and that manuscript v8 Table 1
   does not give it (the old message said Table 1 did); 7d24797 (now dc0e7e6) has a parcel ID and a ZKOD
   code replaced by `[redacted: parcel ID]`.
-- **Empty commits**: 5805d8a (now 5df361d), c349878 (now a1a607e), 9a581de (now d642197), a50fd71 (now ebc7c94), b562239 (now 3a9f348) only made redactions that the
+- **Empty commits**: 5805d8a (now 1514aa4), c349878 (now a1a607e), 9a581de (now d642197), a50fd71 (now ebc7c94), b562239 (now 3a9f348) only made redactions that the
   rewrite also applied to the earlier versions; they are kept as empty commits so that every old commit has a
   new one.
 - **References in files**: commit hashes in the tracked Markdown files were replaced by the new ones in a
-  single commit (fe21f28; 271 references in 24 files; whole tokens only, never inside a longer hex string, a
+  single commit (c553fdb; 271 references in 24 files; whole tokens only, never inside a longer hex string, a
   sha256 or a file name). Other files
   keep the old hashes and are read with this map: comments in `tools/manuscript/appB_rerun.py`,
   `calc_1a_a1_class_weights.py`, `check_results.py` (65461fe), the vendored file names
@@ -138,7 +145,7 @@ installation as R3):
 | Supplementary S3 | 11cd75c | 53c1cec | 2026-11-16 13:48:38 +0100 | 17: write station_network.csv count and year columns as integers |
 | Supplementary S3 | 7f4e3a6 | 10e81ab | 2026-11-16 13:48:51 +0100 | Phase 4a EE probe (D24): AEF versions of the Czech tiles, S2 reduction grid |
 
-## R3: all commits (oldest first; from c0f6ddd on, "New" is the pre-R4 hash, see the R4 map)
+## R3: all commits (oldest first; "New" is the current hash: for the commits from 4dafc83 on, the hash after R4)
 
 | Old | New | Author date | Subject |
 |---|---|---|---|
@@ -209,24 +216,24 @@ installation as R3):
 | b3f57bb | 1a4adbf | 2026-12-04 16:50:05 +0100 | tools/manuscript: add the scripts behind manuscript tables and statements |
 | ea35554 | 9237049 | 2026-12-04 16:55:52 +0100 | check_public: name the published path of the S2 time-course table in GROUP_KEY_ALLOW |
 | 039df57 | 916bff1 | 2026-12-04 16:56:09 +0100 | .gitignore: anchor the root-level output folders to the repository root |
-| 5592a50 | c0f6ddd | 2026-12-04 16:56:48 +0100 | data/derived: publish the aggregated R2b tables and manuscript outputs (decision 1, variant A) |
-| da4f843 | 0db3c10 | 2026-12-04 16:57:08 +0100 | requirements-lock.txt: exact package versions of the R2b environment (Python 3.14.4) |
-| cce4ad1 | 54128d7 | 2026-12-04 16:58:00 +0100 | .gitignore: also exclude the data table of the superseded two-panel Fig. 5 |
-| 5bf3399 | 4d165bb | 2026-12-04 16:58:00 +0100 | check_public: allow the class display-name column of the Fig. 6 data table |
-| 646f0c7 | 4992b69 | 2026-12-04 16:58:58 +0100 | figures/readme: the superseded fig05_sentinel2_vs_embeddings* files are not published |
-| 6e659ef | 3e34330 | 2026-12-04 16:59:16 +0100 | figures: add the manuscript figures, their data tables and the Phase 0 check files |
-| 8dcb568 | 6768a51 | 2026-12-04 17:08:40 +0100 | LICENSE (MIT, code) and LICENSE-DATA (CC BY 4.0, tables, figures, docs) |
-| 472475c | b159057 | 2026-12-04 17:08:40 +0100 | CITATION.cff: software 1.0.0 (Martin Kučera); preferred citation = the article |
-| e7308d3 | 17e77b2 | 2026-12-04 17:41:37 +0100 | build_derived: correct the docstring on manifest hashes |
-| 13de1f9 | 4ad1bc5 | 2026-12-04 17:46:16 +0100 | docs/DATA_DICTIONARY.md: files and columns of data/derived, disclosure control, LPIS attributes |
-| c61a1ad | 619ca6e | 2026-12-04 17:46:16 +0100 | docs/audit/REDACTIONS.md: what was removed for the release, by file, line and reason |
-| c9f0aff | 46f8a0e | 2026-12-04 17:46:16 +0100 | README.md: summary, pipeline and manuscript sections, data, reproduction, verification |
-| 067be24 | 6d03f1e | 2026-12-04 17:47:36 +0100 | STATUS, CLAUDE.md, PIPELINE.md: release preparation R2 done |
-| 5b13d76 | f7e4589 | 2026-12-04 20:33:54 +0100 | check_public: do not test IQR columns in the value-interval rule |
-| 10619dc | c092b82 | 2026-12-04 20:33:59 +0100 | data/derived: IQR cells at the precision of the quantiles, no coarsening (A1) |
-| 3511a78 | 97bea79 | 2026-12-04 20:34:05 +0100 | data/derived/MANIFEST_ADDENDUM.md: three R2b files changed after the manifest (A2) |
-| 50e5a8c | 10078db | 2026-12-04 20:34:10 +0100 | DATA_DICTIONARY, LICENSE-DATA: CHMI reading times, steps.csv writer, Copernicus attribution (A4) |
-| 7dfa70b | 9c63fc2 | 2026-12-04 20:34:23 +0100 | STATUS: items A1-A4 of the release before the history rewrite |
-| d3627dd | 7ce80e2 | 2026-12-04 20:46:03 +0100 | check_public: report a Cursor project folder named after the home directory |
-| 5805d8a | 5df361d | 2026-12-04 20:46:03 +0100 | docs: replace the user name in the Cursor project folder by <user> |
-| 648d23a | 4204e5c | 2026-12-04 20:46:13 +0100 | REDACTIONS: the Cursor project folder lines of 5df361d |
+| 5592a50 | 4dafc83 | 2026-12-04 16:56:48 +0100 | data/derived: publish the aggregated R2b tables and manuscript outputs (decision 1, variant A) |
+| da4f843 | ae95891 | 2026-12-04 16:57:08 +0100 | requirements-lock.txt: exact package versions of the R2b environment (Python 3.14.4) |
+| cce4ad1 | 5e16c52 | 2026-12-04 16:58:00 +0100 | .gitignore: also exclude the data table of the superseded two-panel Fig. 5 |
+| 5bf3399 | 427eb52 | 2026-12-04 16:58:00 +0100 | check_public: allow the class display-name column of the Fig. 6 data table |
+| 646f0c7 | e896239 | 2026-12-04 16:58:58 +0100 | figures/readme: the superseded fig05_sentinel2_vs_embeddings* files are not published |
+| 6e659ef | 29fea04 | 2026-12-04 16:59:16 +0100 | figures: add the manuscript figures, their data tables and the Phase 0 check files |
+| 8dcb568 | 0129d32 | 2026-12-04 17:08:40 +0100 | LICENSE (MIT, code) and LICENSE-DATA (CC BY 4.0, tables, figures, docs) |
+| 472475c | f30a6b1 | 2026-12-04 17:08:40 +0100 | CITATION.cff: software 1.0.0 (Martin Kučera); preferred citation = the article |
+| e7308d3 | eb03850 | 2026-12-04 17:41:37 +0100 | build_derived: correct the docstring on manifest hashes |
+| 13de1f9 | ac72dff | 2026-12-04 17:46:16 +0100 | docs/DATA_DICTIONARY.md: files and columns of data/derived, disclosure control, LPIS attributes |
+| c61a1ad | 5b0f9ee | 2026-12-04 17:46:16 +0100 | docs/audit/REDACTIONS.md: what was removed for the release, by file, line and reason |
+| c9f0aff | aeaaea2 | 2026-12-04 17:46:16 +0100 | README.md: summary, pipeline and manuscript sections, data, reproduction, verification |
+| 067be24 | f76e089 | 2026-12-04 17:47:36 +0100 | STATUS, CLAUDE.md, PIPELINE.md: release preparation R2 done |
+| 5b13d76 | f969192 | 2026-12-04 20:33:54 +0100 | check_public: do not test IQR columns in the value-interval rule |
+| 10619dc | f86cf53 | 2026-12-04 20:33:59 +0100 | data/derived: IQR cells at the precision of the quantiles, no coarsening (A1) |
+| 3511a78 | 3fc6e70 | 2026-12-04 20:34:05 +0100 | data/derived/MANIFEST_ADDENDUM.md: three R2b files changed after the manifest (A2) |
+| 50e5a8c | cd3fb3b | 2026-12-04 20:34:10 +0100 | DATA_DICTIONARY, LICENSE-DATA: CHMI reading times, steps.csv writer, Copernicus attribution (A4) |
+| 7dfa70b | bcd8434 | 2026-12-04 20:34:23 +0100 | STATUS: items A1-A4 of the release before the history rewrite |
+| d3627dd | 79387a1 | 2026-12-04 20:46:03 +0100 | check_public: report a Cursor project folder named after the home directory |
+| 5805d8a | 1514aa4 | 2026-12-04 20:46:03 +0100 | docs: replace the user name in the Cursor project folder by <user> |
+| 648d23a | 327f8e1 | 2026-12-04 20:46:13 +0100 | REDACTIONS: the Cursor project folder lines of 1514aa4 |

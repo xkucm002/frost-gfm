@@ -54,15 +54,15 @@ change outside the lines listed).
 | `config.py` | 1–5 | Earth Engine project id: read from FROST_GEE_PROJECT instead of a literal | db275af |
 | `docs/PIPELINE.md` | 128 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/PIPELINE.md` | 132 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
-| `docs/audit/01_inventory.md` | 12 | personal path (user name in the Cursor project folder) replaced by `<user>` | 5df361d |
+| `docs/audit/01_inventory.md` | 12 | personal path (user name in the Cursor project folder) replaced by `<user>` | 1514aa4 |
 | `docs/audit/01_inventory.md` | 14 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/01_inventory.md` | 26 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/01_inventory.md` | 28–30 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/01_inventory.md` | 147 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/01_inventory.md` | 197 | parcel ID | 58cee3b |
 | `docs/audit/01_inventory.md` | 201 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
-| `docs/audit/01_inventory.md` | 230 | personal path (user name in the Cursor project folder) replaced by `<user>` | 5df361d |
-| `docs/audit/01_inventory.md` | 241 | personal path (user name in the Cursor project folder) replaced by `<user>` | 5df361d |
+| `docs/audit/01_inventory.md` | 230 | personal path (user name in the Cursor project folder) replaced by `<user>` | 1514aa4 |
+| `docs/audit/01_inventory.md` | 241 | personal path (user name in the Cursor project folder) replaced by `<user>` | 1514aa4 |
 | `docs/audit/02_methods_facts.md` | 14 | parcel ID | 58cee3b |
 | `docs/audit/02_methods_facts.md` | 34 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/02_methods_facts.md` | 46–47 | parcel ID | 58cee3b |
@@ -91,7 +91,7 @@ change outside the lines listed).
 | `docs/audit/06_refactor_note.md` | 269 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/07_v2_changes.md` | 17 | parcel ID | 58cee3b |
 | `docs/audit/07_v2_changes.md` | 40 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
-| `docs/audit/07_v2_changes.md` | 41 | personal path (user name in the Cursor project folder) replaced by `<user>` | 5df361d |
+| `docs/audit/07_v2_changes.md` | 41 | personal path (user name in the Cursor project folder) replaced by `<user>` | 1514aa4 |
 | `docs/audit/07_v2_changes.md` | 42 | absolute personal path or Earth Engine project id replaced by a placeholder | a1a607e |
 | `docs/audit/07_v2_changes.md` | 63 | parcel ID | 58cee3b |
 | `docs/audit/07_v2_changes.md` | 65 | parcel ID | 58cee3b |
