@@ -4,13 +4,16 @@
     for daily TMI in 2024 (>= 90 % of the days 1 Apr-15 May; hollow triangles).
 (b) District map (choropleth) of the share of claimed common orchards,
     n_claimed / n_orchards, in five classes of 20 % (0-20, 20-40, 40-60, 60-80,
-    80-100 %; lower bound included, 100 % in the top class; a district with
-    0 claimed orchards is in 0-20 %). Districts with 1-4 claimed orchards are
-    drawn grey and hatched without a share (suppressed); districts without
-    common orchards are white. The 19 eligible districts have a thick black
-    outline (on a thin white casing) and no fill of their own. No parcel or
-    orchard points: at the resolution of the PNG they could be matched to LPIS
-    parcels, which would link the claims to individual land users.
+    80-100 %; lower bound included, 100 % in the top class). The share and the
+    claim counts are shown only for districts with >= 5 claimed AND >= 5
+    unclaimed common orchards (data.district_published); every other district
+    with orchards (including 0 claimed or 0 unclaimed) is drawn grey and
+    hatched without a share; districts without common orchards are white. The
+    19 eligible districts have a thick black outline (on a thin white casing)
+    and no fill of their own. No parcel or orchard points: at the resolution of
+    the PNG they could be matched to LPIS parcels, which would link the claims
+    to individual land users; a district with 0-4 claimed or 0-4 unclaimed
+    orchards would reveal the claim status of (almost) all its orchards.
 Both panels: Czechia outline (RÚIAN STATY_P) and all okres boundaries (RÚIAN
 OKRESY_P; Prague from the kraj layer VUSC_P, KOD 19), thin grey, simplified for
 display (50 m, preserve_topology=True). Parcels are linked to districts only by
@@ -19,8 +22,9 @@ District and state boundaries: RÚIAN, © ČÚZK, CC BY 4.0, simplified for disp
 
 Plotted values: figures/fig01a_parcels_data.csv (panel a: parcel centroids by class
 and the stations; no claim information) and figures/fig01b_districts_data.csv
-(panel b: OKRES_KOD, n_orchards, n_claimed, share, eligible; n_claimed and share
-empty for districts with 1-4 claimed orchards).
+(panel b: OKRES_KOD, n_orchards, n_claimed, n_unclaimed, share, eligible;
+n_claimed, n_unclaimed and share empty for districts with fewer than 5 claimed or
+fewer than 5 unclaimed orchards).
 """
 from __future__ import annotations
 
@@ -52,7 +56,6 @@ DRAW_ORDER = ["vinice", "chmelnice", ORCHARD]          # orchards last (on top)
 # palette; OKLab L 0.907, 0.771, 0.636, 0.511, 0.370, even steps), one colour per 20 % class.
 SHARE_RAMP = ["#CCE3FD", "#84B9F3", "#338CED", "#1B64BE", "#0E3D7E"]
 SHARE_LABELS = ["0–20 %", "20–40 %", "40–60 %", "60–80 %", "80–100 %"]
-SUPPRESS_MIN, SUPPRESS_MAX = 1, 4                      # claimed orchards shown without a share
 FILL_SUPP, HATCH_SUPP, HATCH = "#D9D9D9", "#808080", "//////"
 FILL_NONE = "#FFFFFF"
 EDGE_ELIG, LW_ELIG, LW_CASING = "#000000", 1.2, 2.4
@@ -99,9 +102,10 @@ def load_points() -> tuple[pd.DataFrame, pd.DataFrame]:
 def district_table(units: gpd.GeoDataFrame) -> pd.DataFrame:
     """Panel (b) values for every RÚIAN unit (76 okresy + Prague), with suppression applied.
 
-    Columns: OKRES_KOD, n_orchards, n_claimed, share, eligible (written to the data file) and
-    the plotting class `cls`: 0-4 = share class, -1 = suppressed (1-4 claimed), -2 = no orchards.
-    n_claimed and share are empty (NA) where 1-4 orchards are claimed; share is empty without orchards.
+    Columns: OKRES_KOD, n_orchards, n_claimed, n_unclaimed, share, eligible (written to the data
+    file) and the plotting class `cls`: 0-4 = share class, -1 = suppressed (fewer than 5 claimed or
+    fewer than 5 unclaimed orchards), -2 = no orchards. n_claimed, n_unclaimed and share are empty
+    (NA) in suppressed districts and in districts without orchards; n_orchards is always given.
     """
     d = D.orchards_by_district()
     unmatched = sorted(set(d["OKRES_KOD"]) - set(units["KOD"]))
@@ -111,16 +115,22 @@ def district_table(units: gpd.GeoDataFrame) -> pd.DataFrame:
                                                                      validate="one_to_one")
     t["n_orchards"] = t["n_orchards"].fillna(0).astype(int)
     n_cl = t["n_claimed"].fillna(0).astype(int)
+    n_un = t["n_unclaimed"].fillna(0).astype(int)
     t["eligible"] = t["eligible"].fillna(False).astype(bool)
-    supp = n_cl.between(SUPPRESS_MIN, SUPPRESS_MAX)
     has = t["n_orchards"] > 0
+    pub = has & D.district_published(n_cl, n_un)
     # class by integer arithmetic (no float edge cases): floor(5 * n_claimed / n_orchards), 100 % -> top class
     cls = np.minimum(4, (5 * n_cl) // t["n_orchards"].where(has, 1))
-    t["cls"] = np.where(~has, -2, np.where(supp, -1, cls)).astype(int)
-    t["share"] = (n_cl / t["n_orchards"]).where(has & ~supp)
-    t["n_claimed"] = n_cl.astype("Int64").mask(supp)
-    if t["n_claimed"].between(SUPPRESS_MIN, SUPPRESS_MAX).any() or t.loc[supp, "share"].notna().any():
-        raise ValueError("suppression failed: a published cell holds 1-4 claimed orchards")
+    t["cls"] = np.where(~has, -2, np.where(~pub, -1, cls)).astype(int)
+    t["share"] = (n_cl / t["n_orchards"]).where(pub)
+    t["n_claimed"] = n_cl.astype("Int64").where(pub)
+    t["n_unclaimed"] = n_un.astype("Int64").where(pub)
+    shown = t["n_claimed"].notna()
+    if (shown != pub).any() or (t["n_unclaimed"].notna() != pub).any() or (t["share"].notna() != pub).any() \
+            or (t.loc[shown, "n_claimed"] < D.DISTRICT_MIN).any() or (t.loc[shown, "n_unclaimed"] < D.DISTRICT_MIN).any():
+        raise ValueError("suppression failed: a published district has fewer than 5 claimed or unclaimed orchards")
+    if (t["eligible"] & ~pub).any():
+        raise ValueError("an eligible district would be suppressed")
     return t.sort_values("OKRES_KOD").reset_index(drop=True)
 
 
@@ -227,12 +237,12 @@ def main() -> None:
     n_elig, n_elig_orch = int(tab["eligible"].sum()), int(tab.loc[tab["eligible"], "n_orchards"].sum())
     h_b = [Patch(fc=col, ec=GREY_OKRES, lw=0.3, label=lab) for col, lab in zip(SHARE_RAMP, SHARE_LABELS)]
     h_b += [Patch(fc=FILL_SUPP, ec=GREY_OKRES, lw=0.3, hatch=HATCH, hatchcolor=HATCH_SUPP, hatch_linewidth=0.3,
-                  label=f"{SUPPRESS_MIN}–{SUPPRESS_MAX} claimed orchards"),
+                  label=f"Fewer than {D.DISTRICT_MIN} claimed or\nunclaimed orchards"),
             Patch(fc=FILL_NONE, ec=GREY_OKRES, lw=0.3, label="No orchards"),
             Patch(fc="none", ec=EDGE_ELIG, lw=LW_ELIG,
                   label=f"Eligible districts (n = {n_elig};\n{n_elig_orch:,} orchards)")]
     ax.legend(handles=h_b, loc="upper left", bbox_to_anchor=(1.01, 0.98), borderaxespad=0, labelspacing=0.7,
-              title="Share of orchards\nclaimed", alignment="left")
+              title="Share of claimed orchards", alignment="left")
     S.panel_label(ax, "(b)", dx_mm=-3, dy_mm=-3)
 
     # plotted values: (a) parcels and stations, no claim information; (b) districts, suppressed
@@ -246,7 +256,7 @@ def main() -> None:
                           "x": st["x"], "y": st["y"], "lon": st["lon"], "lat": st["lat"]})
     out_a = pd.concat([p_out, s_out], ignore_index=True)
     out_a["crs"] = CRS
-    out_b = tab[["OKRES_KOD", "n_orchards", "n_claimed", "share", "eligible"]]
+    out_b = tab[["OKRES_KOD", "n_orchards", "n_claimed", "n_unclaimed", "share", "eligible"]]
     files = S.save(fig, NAME) + [S.write_data(out_a, DATA_A), S.write_data(out_b, DATA_B)]
     in_cz = gpd.GeoSeries(gpd.points_from_xy(st["x"], st["y"]), crs=CRS).within(state.union_all().buffer(0))
     n_by = tab["cls"].value_counts()

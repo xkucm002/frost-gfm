@@ -105,13 +105,16 @@ def main() -> None:
     st = f1[f1["layer"] == "chmi_station_tmi_2024"]
     el = f1b[f1b["eligible"].astype(str) == "True"]
     elig_tab = codes[codes["eligible"].astype(str) == "True"][["OKRES_KOD", "NAZEV", "n_orchards"]]
-    elig_tab = elig_tab.merge(el[["OKRES_KOD", "n_orchards", "n_claimed"]].rename(
-        columns={"n_orchards": "n_orchards_b", "n_claimed": "claimed"}), on="OKRES_KOD", validate="one_to_one")
+    elig_tab = elig_tab.merge(el[["OKRES_KOD", "n_orchards", "n_claimed", "n_unclaimed"]].rename(
+        columns={"n_orchards": "n_orchards_b", "n_claimed": "claimed", "n_unclaimed": "unclaimed"}),
+        on="OKRES_KOD", validate="one_to_one")
     if not (elig_tab["n_orchards"] == elig_tab["n_orchards_b"]).all():
         raise ValueError("fig01b_districts_data.csv and fig01_district_codes.csv disagree on n_orchards")
     elig_tab = elig_tab.drop(columns="n_orchards_b")
     elig_tab["claimed"] = elig_tab["claimed"].astype(int)
-    elig_tab["unclaimed"] = elig_tab["n_orchards"] - elig_tab["claimed"]
+    elig_tab["unclaimed"] = elig_tab["unclaimed"].astype(int)
+    if not (elig_tab["claimed"] + elig_tab["unclaimed"] == elig_tab["n_orchards"]).all():
+        raise ValueError("fig01b_districts_data.csv: n_claimed + n_unclaimed != n_orchards in an eligible district")
     supp = f1b[(f1b["n_orchards"] > 0) & f1b["n_claimed"].isna()]
     none = f1b[f1b["n_orchards"] == 0]
     shown = f1b[f1b["share"].notna()]
@@ -203,10 +206,12 @@ def main() -> None:
         "45 days 1 Apr–15 May 2024, rule of src/06_chmi_frost_dose.py:525-534; equal to "
         "`results/06_chmi/interp_cv.csv`; positions from `data/raw/chmi/metadata/meta1.csv`, rule of 06:222-275).",
         f"- (b) share of claimed common orchards per district (n_claimed / n_orchards; {len(f1b)} units: 76 okresy "
-        "and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %; 0 claimed in 0–20 %): "
+        "and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %), shown only for districts "
+        "with ≥ 5 claimed and ≥ 5 unclaimed common orchards: "
         + ", ".join(f"{lab} {n}" for lab, n in zip(("0–20 %", "20–40 %", "40–60 %", "60–80 %", "80–100 %"), n_cls))
-        + f" districts; {len(supp)} districts with 1–4 claimed orchards shown hatched without a share "
-        f"({int(supp['n_orchards'].sum()):,} orchards; `n_claimed` and `share` empty in the data file); "
+        + f" districts; {len(supp)} districts with fewer than 5 claimed or fewer than 5 unclaimed orchards "
+        f"(including 0) shown grey and hatched without a share ({int(supp['n_orchards'].sum()):,} orchards; "
+        "`n_claimed`, `n_unclaimed` and `share` empty in the data file); "
         f"{len(none)} districts without common orchards (white). Eligible districts n = {len(el)} (≥ 20 claimed and "
         f"≥ 20 unclaimed common orchards) with {int(el['n_orchards'].sum()):,} orchards "
         f"({int(elig_tab['claimed'].sum()):,} claimed, {int(elig_tab['unclaimed'].sum()):,} unclaimed). "
@@ -285,7 +290,9 @@ def main() -> None:
         "- Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).",
         "- Fig. 1b (2026-12-07): the former panel drew claimed orchards as black points; at the resolution of the "
         "PNG they could be matched to LPIS parcels, the link for which the SZIF claims are not shared. It is now "
-        "a district map; districts with 1–4 claimed orchards show no share. Colours: one-hue blue ramp (steps "
+        "a district map. Share and counts are shown only for districts with ≥ 5 claimed and ≥ 5 unclaimed "
+        "common orchards (symmetric rule of 2026-12-07; it replaced suppression of 1–4 claimed orchards, which "
+        "still showed districts with 0 claimed or 1–4 unclaimed orchards). Colours: one-hue blue ramp (steps "
         "100, 250, 400, 550, 700 of the dataviz reference palette, OKLab L 0.907 to 0.370 in even steps); "
         "eligible districts: 1.2 pt black outline on a 2.4 pt white casing. The former per-parcel data file "
         "`fig01_study_area_data.csv` is no longer written and is not published (`.gitignore`).",

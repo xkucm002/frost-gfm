@@ -20,12 +20,19 @@ PRODUCTS = ("AEF", "TESSERA")
 
 
 # --------------------------------------------------------------------------- Fig. 1b
+# Disclosure rule for district rows (2026-12-07): claimed and unclaimed counts and the share of
+# claimed orchards are published only where a district has >= 5 claimed AND >= 5 unclaimed common
+# orchards (0 included in "fewer"); n_orchards (public LPIS) is always published.
+DISTRICT_MIN = 5
+
+
 def orchards_by_district() -> pd.DataFrame:
     """Common orchards per district (OKRES_KOD), before suppression.
 
     One row per district with at least one common orchard: OKRES_KOD, n_orchards,
-    n_claimed (orchards with label 1) and eligible (in common_eligible_districts.csv).
-    Phase 0 checks the totals; fig01_study_area.py suppresses small cells before writing.
+    n_claimed (orchards with label 1), n_unclaimed (label 0) and eligible (in
+    common_eligible_districts.csv). Phase 0 checks the totals; fig01_study_area.py
+    suppresses the cells of districts that fail district_published() before writing.
     """
     com = load_common()
     orch = com[com["KULTURANAZ"] == ORCHARD]
@@ -37,8 +44,14 @@ def orchards_by_district() -> pd.DataFrame:
     out["OKRES_KOD"] = out["OKRES_KOD"].astype(int)
     out["n_orchards"] = out["n_orchards"].astype(int)
     out["n_claimed"] = out["n_claimed"].astype(int)
+    out["n_unclaimed"] = out["n_orchards"] - out["n_claimed"]
     out["eligible"] = out["OKRES_KOD"].isin(load_eligible())
     return out.sort_values("OKRES_KOD").reset_index(drop=True)
+
+
+def district_published(n_claimed: pd.Series, n_unclaimed: pd.Series) -> pd.Series:
+    """True where a district's claim counts and share may be published (>= 5 claimed and >= 5 unclaimed)."""
+    return (n_claimed >= DISTRICT_MIN) & (n_unclaimed >= DISTRICT_MIN)
 
 
 # --------------------------------------------------------------------------- Fig. 3 (file fig02_gdd_frost_dose)

@@ -6,10 +6,11 @@ counts,hop gardens (parcels),2413,2413,exact,PASS
 counts,claimed orchards,2219,2219,exact,PASS
 counts,eligible districts,19,19,exact,PASS
 counts,orchards in eligible districts,3040,3040,exact,PASS
-Fig1,claimed orchards summed over districts (incl. suppressed 1-4),2219,2219,exact,PASS
-Fig1,orchards summed over districts,4792,4792,exact,PASS
+Fig1,claimed orchards summed over districts (published + suppressed),2219,2219,exact,PASS
+Fig1,orchards summed over districts (published + suppressed),4792,4792,exact,PASS
 Fig1,eligible districts in the district table,19,19,exact,PASS
 Fig1,orchards in eligible districts (district table),3040,3040,exact,PASS
+Fig1,eligible districts all published (>= 5 claimed and >= 5 unclaimed orchards),consistent,19 of 19 published,gate,PASS
 Fig1,common-population ID_DPB found in LPIS gpkg; CRS EPSG:5514,consistent,18633 of 18633; EPSG:5514; 18718 features,gate,PASS
 Fig1,qualifying TMI stations 2024 = interp_cv.csv; all with position,consistent,"255 recomputed, 255 in interp_cv.csv, 255 with position",gate,PASS
 Fig1,input file: okres boundaries (OKRESY_P),"file in repository, EPSG:5514",data/external/ruian/1/OKRESY_P.shp; EPSG:5514,exists,PASS

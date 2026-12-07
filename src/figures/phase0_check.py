@@ -101,14 +101,21 @@ def phase_counts_fig1() -> None:
     check_value("counts", "eligible districts", 19, len(elig), 0)
     check_value("counts", "orchards in eligible districts", 3040, int(orch["OKRES_KOD"].isin(elig).sum()), 0)
 
-    # Fig. 1b district table (data.orchards_by_district, before suppression of 1-4 claimed orchards)
+    # Fig. 1b district table (data.orchards_by_district). The data file shows n_claimed and
+    # n_unclaimed only where both are >= 5 (data.district_published); the sums add the published
+    # and the suppressed districts, the suppressed counts are computed here and not written out.
     dist = D.orchards_by_district()
-    check_value("Fig1", "claimed orchards summed over districts (incl. suppressed 1-4)", 2219,
-                int(dist["n_claimed"].sum()), 0)
-    check_value("Fig1", "orchards summed over districts", 4792, int(dist["n_orchards"].sum()), 0)
+    pub = D.district_published(dist["n_claimed"], dist["n_unclaimed"])
+    check_value("Fig1", "claimed orchards summed over districts (published + suppressed)", 2219,
+                int(dist.loc[pub, "n_claimed"].sum()) + int(dist.loc[~pub, "n_claimed"].sum()), 0)
+    check_value("Fig1", "orchards summed over districts (published + suppressed)", 4792,
+                int(dist.loc[pub, "n_orchards"].sum()) + int(dist.loc[~pub, "n_orchards"].sum()), 0)
     check_value("Fig1", "eligible districts in the district table", 19, int(dist["eligible"].sum()), 0)
     check_value("Fig1", "orchards in eligible districts (district table)", 3040,
                 int(dist.loc[dist["eligible"], "n_orchards"].sum()), 0)
+    n_el_pub = int((dist["eligible"] & pub).sum())
+    check_gate("Fig1", "eligible districts all published (>= 5 claimed and >= 5 unclaimed orchards)",
+               n_el_pub == len(elig), f"{n_el_pub} of {len(elig)} published")
 
     # LPIS parcels (geometry for centroids)
     info = pyogrio.read_info(P["lpis_gpkg"])

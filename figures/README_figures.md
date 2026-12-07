@@ -62,7 +62,7 @@ Phase 0 tables: `figures/phase0_inputs.csv`, `figures/phase0_checks.csv`; distri
 
 `no archived checksum`: `season_by_year_class.csv` was added to the run directory in phase 4a (step 17), after `manifest.csv` was written. It is not a figure source: Fig. 3 is computed from `frost_dose_parcels.csv` (checksum OK), and the step-17 table is only compared with it (gate below).
 
-## Phase 0 checks (78/78 PASS)
+## Phase 0 checks (79/79 PASS)
 
 Found values at full precision; for range checks the found column is the actual min to max. Tolerances: ±0.0005 (AUCs, contrasts, cosine medians), ±0.5 °C·d (GDD, doses), exact (counts). `gate` = internal consistency between archived files.
 
@@ -75,10 +75,11 @@ Found values at full precision; for range checks the found column is the actual 
 | counts | claimed orchards | 2219 | 2219 | exact | PASS |
 | counts | eligible districts | 19 | 19 | exact | PASS |
 | counts | orchards in eligible districts | 3040 | 3040 | exact | PASS |
-| Fig1 | claimed orchards summed over districts (incl. suppressed 1-4) | 2219 | 2219 | exact | PASS |
-| Fig1 | orchards summed over districts | 4792 | 4792 | exact | PASS |
+| Fig1 | claimed orchards summed over districts (published + suppressed) | 2219 | 2219 | exact | PASS |
+| Fig1 | orchards summed over districts (published + suppressed) | 4792 | 4792 | exact | PASS |
 | Fig1 | eligible districts in the district table | 19 | 19 | exact | PASS |
 | Fig1 | orchards in eligible districts (district table) | 3040 | 3040 | exact | PASS |
+| Fig1 | eligible districts all published (>= 5 claimed and >= 5 unclaimed orchards) | consistent | 19 of 19 published | gate | PASS |
 | Fig1 | common-population ID_DPB found in LPIS gpkg; CRS EPSG:5514 | consistent | 18633 of 18633; EPSG:5514; 18718 features | gate | PASS |
 | Fig1 | qualifying TMI stations 2024 = interp_cv.csv; all with position | consistent | 255 recomputed, 255 in interp_cv.csv, 255 with position | gate | PASS |
 | Fig1 | input file: okres boundaries (OKRESY_P) | file in repository, EPSG:5514 | data/external/ruian/1/OKRESY_P.shp; EPSG:5514 | exists | PASS |
@@ -183,7 +184,7 @@ Eligible districts (names from RÚIAN):
 **Fig. 1** (EPSG:5514).
 - (a) common-population parcel centroids: vineyards n = 11,428, orchards n = 4,792, hop gardens n = 2,413 (total 18,633).
 - (a) CHMI stations qualifying for daily TMI in 2024: **n = 255** (valid TMI on ≥ 90 % of the 45 days 1 Apr–15 May 2024, rule of src/06_chmi_frost_dose.py:525-534; equal to `results/06_chmi/interp_cv.csv`; positions from `data/raw/chmi/metadata/meta1.csv`, rule of 06:222-275).
-- (b) share of claimed common orchards per district (n_claimed / n_orchards; 77 units: 76 okresy and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %; 0 claimed in 0–20 %): 0–20 % 12, 20–40 % 12, 40–60 % 11, 60–80 % 17, 80–100 % 9 districts; 14 districts with 1–4 claimed orchards shown hatched without a share (189 orchards; `n_claimed` and `share` empty in the data file); 2 districts without common orchards (white). Eligible districts n = 19 (≥ 20 claimed and ≥ 20 unclaimed common orchards) with 3,040 orchards (1,289 claimed, 1,751 unclaimed). No parcel or orchard points in (b).
+- (b) share of claimed common orchards per district (n_claimed / n_orchards; 77 units: 76 okresy and Prague) in five classes of 20 % (lower bound included, 100 % in 80–100 %), shown only for districts with ≥ 5 claimed and ≥ 5 unclaimed common orchards: 0–20 % 4, 20–40 % 12, 40–60 % 11, 60–80 % 15, 80–100 % 6 districts; 27 districts with fewer than 5 claimed or fewer than 5 unclaimed orchards (including 0) shown grey and hatched without a share (339 orchards; `n_claimed`, `n_unclaimed` and `share` empty in the data file); 2 districts without common orchards (white). Eligible districts n = 19 (≥ 20 claimed and ≥ 20 unclaimed common orchards) with 3,040 orchards (1,289 claimed, 1,751 unclaimed). No parcel or orchard points in (b).
 - Boundaries: "District and state boundaries: RÚIAN, © ČÚZK, CC BY 4.0, simplified for display." (tolerance 50 m, `preserve_topology=True`). Note: the ČÚZK terms (https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx) ask printed outputs to cite the source as "ČÚZK, [rok]" (year of the data set; this file: 2026) and to describe modifications; the caption text above names ČÚZK and the modification but no year (details: `data/external/ruian/PROVENANCE.md`). Scale bar 50 km; the north arrow points to true north at the map centre (+6.99° from grid north in EPSG:5514).
 
 **Fig. 2** — schematic; section numbers as in the task (2.2–2.6, 3.2–3.7).
@@ -210,7 +211,7 @@ Eligible districts (names from RÚIAN):
 - Figs. 4 and 6 print the product name (AEF / TESSERA) inside each panel next to the panel label.
 - Figs. 5 and S8: secondary marker shapes (Sentinel-2 square, embeddings circle; differences diamond in Fig. S8).
 - Fig. 1: the legends sit to the right of the maps (map width 140 mm, figure 190 mm).
-- Fig. 1b (2026-12-07): the former panel drew claimed orchards as black points; at the resolution of the PNG they could be matched to LPIS parcels, the link for which the SZIF claims are not shared. It is now a district map; districts with 1–4 claimed orchards show no share. Colours: one-hue blue ramp (steps 100, 250, 400, 550, 700 of the dataviz reference palette, OKLab L 0.907 to 0.370 in even steps); eligible districts: 1.2 pt black outline on a 2.4 pt white casing. The former per-parcel data file `fig01_study_area_data.csv` is no longer written and is not published (`.gitignore`).
+- Fig. 1b (2026-12-07): the former panel drew claimed orchards as black points; at the resolution of the PNG they could be matched to LPIS parcels, the link for which the SZIF claims are not shared. It is now a district map. Share and counts are shown only for districts with ≥ 5 claimed and ≥ 5 unclaimed common orchards (symmetric rule of 2026-12-07; it replaced suppression of 1–4 claimed orchards, which still showed districts with 0 claimed or 1–4 unclaimed orchards). Colours: one-hue blue ramp (steps 100, 250, 400, 550, 700 of the dataviz reference palette, OKLab L 0.907 to 0.370 in even steps); eligible districts: 1.2 pt black outline on a 2.4 pt white casing. The former per-parcel data file `fig01_study_area_data.csv` is no longer written and is not published (`.gitignore`).
 - Fonts: Arial is not installed in WSL; `style.py` registers `arial*.ttf` from `FROST_FONT_DIR` (default `/mnt/c/Windows/Fonts`, the Windows font folder seen from WSL) for the process only (no installation). Fallback: Helvetica, then DejaVu Sans. PDFs embed ArialMT subsets. The SVG keeps text as text (`svg.fonttype = none`), so it needs Arial where it is opened.
 - CSV inputs are read with `float_precision='round_trip'`, so the `figNN_data.csv` values equal the archived digits.
 - The colour validator of the dataviz skill could not run (`node` not installed); the colours are the Okabe–Ito values given in the task.
