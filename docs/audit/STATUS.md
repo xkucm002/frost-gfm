@@ -42,10 +42,18 @@
   give 0.0138 for 2024 (range 0.014-0.033); the paired 2024 difference in AGG_diff_vs_parcel_mean.csv is 0.015.
   Item A3 (2026-12-04): per year, V0 mean minus parcel mean (fig04 data, `auc` of series "V0 pixel mean" minus
   "parcel mean"): AEF 2019-2024 0.0215, 0.0242, 0.0169, 0.0248, 0.0250, 0.0204 (range 0.017-0.025, as printed);
-  TESSERA 0.0284, 0.0187, 0.0262, 0.0184, 0.0333, 0.0138. In 2024 the parcel-mean series is m-bar (d_event_m,
-  4,792 orchards) and V0 the five-year centroid (4,791); the like-for-like paired value (pmean_V0 vs d_raw, same
-  4,791 orchards; tessera/t04_aggregation_test/AGG_diff_vs_parcel_mean.csv `diff`) is 0.0151, which gives the
-  printed 0.015-0.033.
+  TESSERA 0.0284, 0.0187, 0.0262, 0.0184, 0.0333, 0.0138. In 2024 the parcel-mean series of Fig. 4 is m-bar
+  (d_event_m) and V0 the five-year centroid; the like-for-like value (pmean_V0 vs d_raw, the parcel mean to the
+  same five-year centroid; tessera/t04_aggregation_test/AGG_diff_vs_parcel_mean.csv `diff`, equal to AGG_auc.csv
+  pmean_V0 minus parcel_mean) is 0.0151, which gives the printed 0.015-0.033.
+  Corrected 2026-12-07: the cause of the 0.0138 vs 0.0151 gap (0.0013411540388126308) is the different 2024
+  reference (t05 MAIN_auc_two_stage.csv cosine 2024: d_event_m 0.5813418003781085, d_raw 0.5800006463392958),
+  not the orchard count (4,792 vs 4,791). The orchard without a TESSERA V0 value lies in a district that is not
+  eligible (fewer than 20 orchards in one class; src/common/agg_eval.py:340), so `auc_b` of
+  AGG_diff_vs_parcel_mean.csv (4,791 orchards) equals AGG_auc.csv parcel_mean 2024 (4,792) at full precision.
+  AEF, with 4,792 orchards in both series, shows the same reference effect: 0.020367767059317754 (Fig. 4 data)
+  vs 0.020456638712492148 (AGG_diff `diff`). README.md, Table S6.1 row, now names AGG_auc.csv as the source of
+  the range row.
 - Items A1, A2, A4 (2026-12-04, before the history rewrite): f7e4589 (IQR not tested), c092b82 (data/derived
   rebuilt: 7 IQR cells back to quantile precision, 6 cells remain coarsened, none printed in v8),
   97bea79 (MANIFEST_ADDENDUM.md, verify_ms_table3_s1_s10.py), 10078db (CHMI reading times, steps.csv writer,
