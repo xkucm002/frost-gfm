@@ -10,7 +10,11 @@ What is published (user decision 1, variant A):
     parcel-ID lists (EXCLUDE), plus the three ``tau.txt`` files;
   * ``runs/R2b_20261027/data/processed/common_eligible_districts.csv`` (district codes);
   * ``runs/R2b_20261027/manifest.csv`` and ``runs/R2_20261023/steps.csv`` (no parcel IDs);
-  * the aggregated outputs of ``tools/manuscript/`` (descriptives, Table 2, S1, S2, S4, S10).
+  * the aggregated outputs of ``tools/manuscript/`` (descriptives, Table 2, S1, S2, S4, S10);
+  * the plotted values of Fig. 1 (``figures/fig01a_parcels_data.csv``: parcel centroids by class and
+    CHMI stations, no claim information; ``figures/fig01b_districts_data.csv``: orchards and claimed
+    orchards per district, with n_claimed and share already left empty by
+    ``src/figures/fig01_study_area.py`` in districts with 1-4 claimed orchards; checked here).
 Run logs are not published (some name parcel IDs).
 
 Disclosure control (written to data/derived/CHANGES.csv; docs/DATA_DICTIONARY.md):
@@ -54,6 +58,8 @@ REPO = Path(__file__).resolve().parents[2]
 R2B = REPO / "runs" / "R2b_20261027"
 R2 = REPO / "runs" / "R2_20261023"
 MS = REPO / "tools" / "manuscript" / "out"
+FIG = REPO / "figures"
+FIG_FILES = ["fig01a_parcels_data.csv", "fig01b_districts_data.csv"]  # figures/ -> data/derived/figures
 
 EXCLUDE = {  # parcel-level tables and parcel-ID lists (results/...)
     "04_validate_szif/parcel_scores.csv",
@@ -229,7 +235,7 @@ def main() -> int:
     out = Path(a.out)
     if out.exists() and any(out.iterdir()) and not a.force:
         raise SystemExit(f"{out} is not empty; use --force to overwrite its files")
-    missing = [p for p in (R2B, R2 / "steps.csv", MS) if not p.exists()]
+    missing = [p for p in (R2B, R2 / "steps.csv", MS, *(FIG / f for f in FIG_FILES)) if not p.exists()]
     if missing:
         print("build_derived: private inputs missing (maintainer tool):", *missing, sep="\n  ", file=sys.stderr)
         return 2
@@ -245,6 +251,11 @@ def main() -> int:
              (R2B / "manifest.csv", "R2b_20261027/manifest.csv"),
              (R2 / "steps.csv", "R2_20261023/steps.csv")]
     plan += [(MS / f, f"manuscript/{f}") for f in MS_FILES]
+    plan += [(FIG / f, f"figures/{f}") for f in FIG_FILES]
+    header, rows, _ = read_rows(FIG / "fig01b_districts_data.csv")
+    small = [r for r in rows if r[header.index("n_claimed")] != "" and 1 <= float(r[header.index("n_claimed")]) <= 4]
+    if small or any(r[header.index("n_claimed")] == "" and r[header.index("share")] != "" for r in rows):
+        raise SystemExit("figures/fig01b_districts_data.csv: 1-4 claimed orchards not suppressed; rebuild Fig. 1")
     for src, dst in plan:
         d = out / dst
         d.parent.mkdir(parents=True, exist_ok=True)

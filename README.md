@@ -154,7 +154,7 @@ Paths of result tables are relative to `data/derived/R2b_20261027/results/`; `ma
 
 | Item | Script | Source table (rows; columns) |
 |---|---|---|
-| Fig. 1 | `src/figures/fig01_study_area.py` | parcel centroids and classes of the common population (not published); `R2b_20261027/data/processed/common_eligible_districts.csv`; CHMI station positions and `06_chmi/interp_cv.csv`; RÚIAN boundaries |
+| Fig. 1 | `src/figures/fig01_study_area.py` | plotted values: `data/derived/figures/fig01a_parcels_data.csv` (panel a: centroids of the common-population parcels by class and CHMI stations; no claim information) and `data/derived/figures/fig01b_districts_data.csv` (panel b: `n_orchards`, `n_claimed`, `share`, `eligible` per district; `n_claimed` and `share` empty in the 14 districts with 1–4 claimed orchards); inputs: common population (not published), `R2b_20261027/data/processed/common_eligible_districts.csv`, CHMI station positions and `06_chmi/interp_cv.csv`, RÚIAN boundaries |
 | Fig. 2 | `src/figures/fig03_workflow.py` | schematic; text in `figures/fig03_workflow_data.csv` |
 | Fig. 3 | `src/figures/fig02_gdd_frost_dose.py` | per-parcel doses (not published); gate and values: `17_methods_facts/season_by_year_class.csv`; `figures/fig02_gdd_frost_dose_data.csv` |
 | Fig. 4 | `src/figures/fig04_auc_by_year.py` | `13_controls_ci/MAIN_auc_two_stage.csv`, `tessera/t05_controls_ci/MAIN_auc_two_stage.csv`; V0 pixel mean: `12_aggregation_test/AGG_auc.csv`, `tessera/t04_aggregation_test/AGG_auc.csv` |
