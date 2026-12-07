@@ -1,13 +1,93 @@
-# Commit map of the history rewrite (release R3, 2026-12-04)
+# Commit maps of the history rewrites (release R3, 2026-12-04; release R4, 2026-12-07)
 
-The history of this repository was rewritten once, before its first publication, with git-filter-repo 2.47.0
+The history of this repository was rewritten twice. R3 (sections below R4), before its first publication, with git-filter-repo 2.47.0
 (installed outside the project environment). Earlier versions of files still held what the release audit had
 removed from the current files (docs/audit/REDACTIONS.md): parcel identifiers and LPIS squares, SZIF record
 details (table B.3 and the list of parcels below the area filter in `05_sanity_checks.md`), full-precision
 order statistics of claim groups, absolute personal paths and the Earth Engine project id. Every commit was
-rewritten, so every commit hash changed. This file maps the old hashes to the new ones.
+rewritten, so every commit hash changed. R4 (next section) removed old versions of Fig. 1 and two district
+tables and changed the 34 newest commits. This file maps the old hashes to the new ones.
 
-## What the rewrite changed
+## Release R4: removal of the old Fig. 1 versions and district tables (2026-12-07)
+
+The second rewrite, after the first push to GitHub (origin/main was 83217d0, now b741aa0), removed six blobs
+and nothing else (`git filter-repo --force --strip-blobs-with-ids`, git-filter-repo a40bce548d2c, the same
+installation as R3):
+
+| Blob | Path | Introduced in (pre-R4 → R4) | Why removed |
+|---|---|---|---|
+| 383c4a6d | `figures/fig01_study_area.png` | 3e34330 → 29fea04 | panel (b) drew claimed orchards as points (matchable to LPIS parcels) |
+| 2870260b | `figures/fig01_study_area.pdf` | 3e34330 → 29fea04 | as above |
+| 923c00db | `figures/fig01_study_area.png` | 2a2f55b → cb180ad | district map under the former rule (1–4 claimed orchards hidden; 0 claimed and 1–4 unclaimed shown) |
+| 6094bb16 | `figures/fig01_study_area.pdf` | 2a2f55b → cb180ad | as above |
+| 4e2bf2a2 | `figures/fig01b_districts_data.csv`, `data/derived/figures/fig01b_districts_data.csv` | 2a2f55b → cb180ad, d698490 → 1056b1e | 15 rows break the rule ≥ 5 claimed and ≥ 5 unclaimed orchards |
+| 43758750 | `data/derived/R2b_20261027/results/17_methods_facts/district_table.csv` | c0f6ddd → 4dafc83 | 13 rows break the same rule |
+
+- **Commits**: 34 of 101 rewritten, every commit from c0f6ddd (2026-12-04 16:56:48, now 4dafc83) on; the 67
+  earlier commits keep their hashes, among them all eleven hashes cited in the manuscript (table below:
+  their "New" column is valid after R4). No commit became empty (101 before and after). Authors, committers,
+  dates and trees are unchanged except for the six blobs; the tree of the last commit is identical before and
+  after (2674900). One message changed: git-filter-repo remapped the hash it cites, 4204e5c (now 327f8e1)
+  "of 5df361d" → "of 1514aa4".
+- **Old commits without the files**: `figures/fig01_study_area.png` and `.pdf` are absent from 29fea04 up to
+  1056b1e and come back in 1252003; `figures/fig01b_districts_data.csv` is absent in cb180ad and 1056b1e;
+  `data/derived/figures/fig01b_districts_data.csv` (in 1056b1e) and `district_table.csv` (from 4dafc83 on) are
+  absent until fcdda15. `data/derived/SHA256SUMS` and `figures/README_figures.md` of those commits still
+  name them.
+- **Hashes in files**: unlike R3, file contents were not edited. Pre-R4 hashes of the 34 rewritten commits
+  remain in `docs/audit/STATUS.md` (8), `docs/audit/REDACTIONS.md` (4) and in the R3 tables of this file (24,
+  "New" column); translate them with the table below.
+- **Backups** before the rewrite, outside the repository and never pushed: `git bundle --all` (`git bundle
+  verify` OK, complete history, sha256 recorded) and a copy of `.git` (`git fsck --full` clean). A dry run on a
+  scratch clone gave the same commit map byte for byte.
+- **Checks after the rewrite**: `tools/release/check_public.py --all-history` no findings (620 text items,
+  16 binary blobs, all in `tools/release/binary_allowlist.tsv`); on HEAD no findings (301); `--paths
+  data/derived` no findings; `git fsck --full` clean; `src/figures/make_all.py` 79/79 checks PASS, figures/
+  byte-identical to the committed files.
+- **Remote**: git-filter-repo removed `origin` and its remote-tracking refs; the URL was added back without a
+  fetch. GitHub still holds the pre-R4 history until a force push (`--force-with-lease` against 83217d0).
+
+### R4 map (rewritten commits, oldest first)
+
+| Pre-R4 | R4 | Author date | Subject |
+|---|---|---|---|
+| c0f6ddd | 4dafc83 | 2026-12-04 16:56:48 +0100 | data/derived: publish the aggregated R2b tables and manuscript outputs (decision 1, variant A) |
+| 0db3c10 | ae95891 | 2026-12-04 16:57:08 +0100 | requirements-lock.txt: exact package versions of the R2b environment (Python 3.14.4) |
+| 54128d7 | 5e16c52 | 2026-12-04 16:58:00 +0100 | .gitignore: also exclude the data table of the superseded two-panel Fig. 5 |
+| 4d165bb | 427eb52 | 2026-12-04 16:58:00 +0100 | check_public: allow the class display-name column of the Fig. 6 data table |
+| 4992b69 | e896239 | 2026-12-04 16:58:58 +0100 | figures/readme: the superseded fig05_sentinel2_vs_embeddings* files are not published |
+| 3e34330 | 29fea04 | 2026-12-04 16:59:16 +0100 | figures: add the manuscript figures, their data tables and the Phase 0 check files |
+| 6768a51 | 0129d32 | 2026-12-04 17:08:40 +0100 | LICENSE (MIT, code) and LICENSE-DATA (CC BY 4.0, tables, figures, docs) |
+| b159057 | f30a6b1 | 2026-12-04 17:08:40 +0100 | CITATION.cff: software 1.0.0 (Martin Kučera); preferred citation = the article |
+| 17e77b2 | eb03850 | 2026-12-04 17:41:37 +0100 | build_derived: correct the docstring on manifest hashes |
+| 4ad1bc5 | ac72dff | 2026-12-04 17:46:16 +0100 | docs/DATA_DICTIONARY.md: files and columns of data/derived, disclosure control, LPIS attributes |
+| 619ca6e | 5b0f9ee | 2026-12-04 17:46:16 +0100 | docs/audit/REDACTIONS.md: what was removed for the release, by file, line and reason |
+| 46f8a0e | aeaaea2 | 2026-12-04 17:46:16 +0100 | README.md: summary, pipeline and manuscript sections, data, reproduction, verification |
+| 6d03f1e | f76e089 | 2026-12-04 17:47:36 +0100 | STATUS, CLAUDE.md, PIPELINE.md: release preparation R2 done |
+| f7e4589 | f969192 | 2026-12-04 20:33:54 +0100 | check_public: do not test IQR columns in the value-interval rule |
+| c092b82 | f86cf53 | 2026-12-04 20:33:59 +0100 | data/derived: IQR cells at the precision of the quantiles, no coarsening (A1) |
+| 97bea79 | 3fc6e70 | 2026-12-04 20:34:05 +0100 | data/derived/MANIFEST_ADDENDUM.md: three R2b files changed after the manifest (A2) |
+| 10078db | cd3fb3b | 2026-12-04 20:34:10 +0100 | DATA_DICTIONARY, LICENSE-DATA: CHMI reading times, steps.csv writer, Copernicus attribution (A4) |
+| 9c63fc2 | bcd8434 | 2026-12-04 20:34:23 +0100 | STATUS: items A1-A4 of the release before the history rewrite |
+| 7ce80e2 | 79387a1 | 2026-12-04 20:46:03 +0100 | check_public: report a Cursor project folder named after the home directory |
+| 5df361d | 1514aa4 | 2026-12-04 20:46:03 +0100 | docs: replace the user name in the Cursor project folder by <user> |
+| 4204e5c | 327f8e1 | 2026-12-04 20:46:13 +0100 | REDACTIONS: the Cursor project folder lines of 1514aa4 |
+| fe21f28 | c553fdb | 2026-12-04 20:48:53 +0100 | docs: map commit hashes in Markdown files to the rewritten history (R3) |
+| 80a510f | 7302746 | 2026-12-04 20:50:36 +0100 | docs/audit/COMMIT_MAP.md: old -> new commit hashes of the history rewrite (R3) |
+| f0e8981 | a944a49 | 2026-12-04 20:53:45 +0100 | STATUS: release R3 (history rewrite) done, with the checks after the rewrite |
+| 003a427 | 14df980 | 2026-12-04 20:53:45 +0100 | CLAUDE.md: mission list, R3 history rewrite done |
+| 3766292 | 5d77720 | 2026-12-07 12:07:51 +0100 | docs: add contact e-mail to README |
+| 10a76cb | d236bac | 2026-12-07 15:21:15 +0100 | docs: Table S6.1 sources in README; correct cause of the 2024 TESSERA gap in STATUS |
+| 83217d0 | b741aa0 | 2026-12-07 15:46:13 +0100 | docs: repository URL in CITATION.cff and README |
+| 2a2f55b | cb180ad | 2026-12-07 16:39:10 +0100 | Fig. 1b: district map of the share of claimed orchards instead of orchard points |
+| d698490 | 1056b1e | 2026-12-07 16:39:10 +0100 | data/derived: publish the Fig. 1 data files |
+| 0bbe8f2 | 1252003 | 2026-12-07 17:23:30 +0100 | Fig. 1b: symmetric district rule (>= 5 claimed and >= 5 unclaimed orchards) |
+| 5433951 | fcdda15 | 2026-12-07 17:23:46 +0100 | data/derived: symmetric district rule in district_table.csv and fig01b |
+| dad8f73 | b216aa0 | 2026-12-07 17:23:46 +0100 | check_public: district-cell rule, binary allowlist, contact e-mail |
+| 7ba54db | 2674900 | 2026-12-07 17:23:46 +0100 | docs: ORCIDs in CITATION.cff and README |
+
+
+## R3: what the rewrite changed
 
 - **Rules** (`--file-info-callback`, `--message-callback`; the expressions are in git-filter-repo
   `--replace-text` format and are kept outside the repository because they contain the identifiers):
@@ -42,7 +122,7 @@ rewritten, so every commit hash changed. This file maps the old hashes to the ne
   hashes), `tools/verify/test_v2_F2.py`, `test_v2_F3.py`, `test_v2_F6.py`, `test_v2_F8.py`, and the run records
   of the archived runs (not published).
 
-## Hashes cited in the manuscript (v8 and its Supplementary, S3)
+## Hashes cited in the manuscript (v8 and its Supplementary, S3; unchanged by R4)
 
 | Item | Old | New | Date | Subject |
 |---|---|---|---|---|
@@ -58,7 +138,7 @@ rewritten, so every commit hash changed. This file maps the old hashes to the ne
 | Supplementary S3 | 11cd75c | 53c1cec | 2026-11-16 13:48:38 +0100 | 17: write station_network.csv count and year columns as integers |
 | Supplementary S3 | 7f4e3a6 | 10e81ab | 2026-11-16 13:48:51 +0100 | Phase 4a EE probe (D24): AEF versions of the Czech tiles, S2 reduction grid |
 
-## All commits (oldest first)
+## R3: all commits (oldest first; from c0f6ddd on, "New" is the pre-R4 hash, see the R4 map)
 
 | Old | New | Author date | Subject |
 |---|---|---|---|
