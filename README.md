@@ -3,7 +3,8 @@
 **Status:** [STATUS] · **Code:** [github.com/xkucm002/frost-gfm](https://github.com/xkucm002/frost-gfm) · **Archive:** [![DOI](https://zenodo.org/badge/DOI/[ADD: Zenodo DOI].svg)](https://doi.org/[ADD: Zenodo DOI])
 
 Code, analysis plan, audit reports and anonymised derived tables for the article of the same title
-(Martin Kučera, Ondřej Lhotka).
+(Martin Kučera, ORCID [0009-0007-3423-4293](https://orcid.org/0009-0007-3423-4293); Ondřej Lhotka, ORCID
+[0000-0001-5129-1272](https://orcid.org/0000-0001-5129-1272)).
 
 ## Summary
 
@@ -263,4 +264,4 @@ The instructions and prompts given to the assistants are part of the repository 
 
 ## Contact
 
-Martin Kučera, kuceramartin@fzp.czu.cz
+Martin Kučera, kuceramartin@fzp.czu.cz, ORCID [0009-0007-3423-4293](https://orcid.org/0009-0007-3423-4293)

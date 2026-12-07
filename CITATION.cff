@@ -10,7 +10,7 @@ version: 1.0.0
 authors:
   - family-names: Kučera
     given-names: Martin
-    # orcid: "https://orcid.org/[ADD: ORCID]"
+    orcid: "https://orcid.org/0009-0007-3423-4293"
 # doi: "[ADD: Zenodo DOI]"
 repository-code: "https://github.com/xkucm002/frost-gfm"
 # date-released: "[ADD: YYYY-MM-DD]"
@@ -33,9 +33,10 @@ preferred-citation:
   authors:
     - family-names: Kučera
       given-names: Martin
-      # orcid: "https://orcid.org/[ADD: ORCID]"
+      orcid: "https://orcid.org/0009-0007-3423-4293"
     - family-names: Lhotka
       given-names: Ondřej
+      orcid: "https://orcid.org/0000-0001-5129-1272"
   journal: Science of Remote Sensing
   # year: [ADD: year]
   # volume: [ADD: volume]
