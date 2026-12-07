@@ -12,7 +12,7 @@ authors:
     given-names: Martin
     # orcid: "https://orcid.org/[ADD: ORCID]"
 # doi: "[ADD: Zenodo DOI]"
-# repository-code: "[ADD: repository URL]"
+repository-code: "https://github.com/xkucm002/frost-gfm"
 # date-released: "[ADD: YYYY-MM-DD]"
 license:
   - MIT

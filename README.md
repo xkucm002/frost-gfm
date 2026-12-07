@@ -1,6 +1,6 @@
 # Do annual geospatial foundation-model embeddings detect false-spring frost damage in orchards? A national parcel-level benchmark in Czechia
 
-**Status:** [STATUS] · **Archive:** [![DOI](https://zenodo.org/badge/DOI/[ADD: Zenodo DOI].svg)](https://doi.org/[ADD: Zenodo DOI])
+**Status:** [STATUS] · **Code:** [github.com/xkucm002/frost-gfm](https://github.com/xkucm002/frost-gfm) · **Archive:** [![DOI](https://zenodo.org/badge/DOI/[ADD: Zenodo DOI].svg)](https://doi.org/[ADD: Zenodo DOI])
 
 Code, analysis plan, audit reports and anonymised derived tables for the article of the same title
 (Martin Kučera, Ondřej Lhotka).
@@ -101,6 +101,8 @@ files, lines and reasons.
 Environment (Linux / WSL2, Python 3.14.4):
 
 ```bash
+git clone https://github.com/xkucm002/frost-gfm.git
+cd frost-gfm
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt
 export PYTHONPYCACHEPREFIX=/tmp/frost-gfm-pycache   # keep caches out of src/
