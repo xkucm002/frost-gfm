@@ -11,6 +11,7 @@ authors:
   - family-names: Kučera
     given-names: Martin
     orcid: "https://orcid.org/0009-0007-3423-4293"
+doi: "10.5281/zenodo.25529187"
 repository-code: "https://github.com/xkucm002/frost-gfm"
 date-released: "2026-12-22"
 license: MIT
