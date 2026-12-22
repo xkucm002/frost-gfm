@@ -13,9 +13,8 @@ authors:
     orcid: "https://orcid.org/0009-0007-3423-4293"
 repository-code: "https://github.com/xkucm002/frost-gfm"
 date-released: "2026-12-22"
-license:
-  - MIT
-  - CC-BY-4.0
+license: MIT
+# Code: MIT. Licence of the derived tables and documentation: see README, section Licence.
 keywords:
   - late spring frost
   - fruit orchards
