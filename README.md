@@ -1,6 +1,6 @@
 # Do annual geospatial foundation-model embeddings detect false-spring frost damage in orchards? A national parcel-level benchmark in Czechia
 
-**Status:** [STATUS] · **Code:** [github.com/xkucm002/frost-gfm](https://github.com/xkucm002/frost-gfm) · **Archive:** [![DOI](https://zenodo.org/badge/DOI/[ADD: Zenodo DOI].svg)](https://doi.org/[ADD: Zenodo DOI])
+**Status:** v1.0.0 · code and derived data for a manuscript in preparation for submission to *Science of Remote Sensing* · **Code:** [github.com/xkucm002/frost-gfm](https://github.com/xkucm002/frost-gfm)
 
 Code, analysis plan, audit reports and anonymised derived tables for the article of the same title
 (Martin Kučera, ORCID [0009-0007-3423-4293](https://orcid.org/0009-0007-3423-4293); Ondřej Lhotka, ORCID
@@ -236,10 +236,10 @@ in manuscript v8 (e.g. 4ddfbe1 for the analysis plan) are those of the old histo
 
 Please cite the article and, for the code and tables, this archive (see [CITATION.cff](CITATION.cff)):
 
-- Kučera, M., Lhotka, O. [ADD: year]. Do annual geospatial foundation-model embeddings detect
-  false-spring frost damage in orchards? A national parcel-level benchmark in Czechia. Science of Remote
-  Sensing [ADD: volume, article number, DOI].
-- Kučera, M. 2026. frost-gfm: code and derived data, version 1.0.0. Zenodo. [ADD: Zenodo DOI].
+- Kučera, M., Lhotka, O. Do annual geospatial foundation-model embeddings detect
+  false-spring frost damage in orchards? A national parcel-level benchmark in Czechia. In preparation for submission to
+  Science of Remote Sensing.
+- Kučera, M. 2026. frost-gfm: code and derived data, version 1.0.0. Zenodo.
 
 ## Licence
 
